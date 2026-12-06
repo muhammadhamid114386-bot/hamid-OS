@@ -31,7 +31,9 @@ test("assistant endpoint validates scope, proposals, provider errors and blocks 
   );
   const originalFetch = globalThis.fetch,
     originalKey = process.env.GEMINI_API_KEY,
-    originalModel = process.env.GEMINI_MODEL;
+    originalModel = process.env.GEMINI_MODEL,
+    originalBudget = process.env.AI_DAILY_TOKEN_BUDGET;
+  process.env.AI_DAILY_TOKEN_BUDGET = "100000";
   process.env.GEMINI_API_KEY = "test-only";
   process.env.GEMINI_MODEL = "test-model";
   const request = (message: string) =>
@@ -89,5 +91,7 @@ test("assistant endpoint validates scope, proposals, provider errors and blocks 
     else process.env.GEMINI_API_KEY = originalKey;
     if (originalModel === undefined) delete process.env.GEMINI_MODEL;
     else process.env.GEMINI_MODEL = originalModel;
+    if (originalBudget === undefined) delete process.env.AI_DAILY_TOKEN_BUDGET;
+    else process.env.AI_DAILY_TOKEN_BUDGET = originalBudget;
   }
 });

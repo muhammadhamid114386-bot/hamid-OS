@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { proposalSchema, applyAction } from "@/lib/assistant-actions";
+import {
+  proposalSchema,
+  applyAction,
+  validateTarget,
+} from "@/lib/assistant-actions";
+import { validatePlan } from "@/lib/planner";
+import { recurrenceCommandForProposal } from "@/lib/planning-copilot";
 import { verifiedWorkspace, WorkspaceError } from "@/lib/supabase/access";
 import { serverSupabase, privateHeaders } from "@/lib/supabase/server";
 import { loadWorkspace, databaseError } from "@/lib/supabase/workspace";
@@ -18,7 +24,7 @@ export async function POST(req: NextRequest) {
   try {
     const identity = await verifiedWorkspace(),
       raw = await req.text();
-    if (raw.length > 10000)
+    if (raw.length > 128000)
       throw new WorkspaceError("Invalid action.", 422, "validation");
     const p = schema.parse(JSON.parse(raw));
     if (p.proposal.workspaceId !== identity.workspaceId)
@@ -33,6 +39,66 @@ export async function POST(req: NextRequest) {
         409,
         "conflict",
       );
+    if (["plan_day", "create_recurrence"].includes(p.proposal.action.type)) {
+      try {
+        validateTarget(p.proposal, before);
+      } catch (e) {
+        throw new WorkspaceError(
+          e instanceof Error ? e.message : "Review this proposal.",
+          422,
+          "validation",
+        );
+      }
+      const a = p.proposal.action;
+      let command: unknown;
+      if (a.type === "plan_day") {
+        const plan = p.proposal.plan;
+        if (!plan || plan.date !== a.date || plan.baseRevision !== p.revision)
+          throw new WorkspaceError(
+            "Review a fresh timeline before approving.",
+            422,
+            "validation",
+          );
+        try {
+          validatePlan(
+            before,
+            a.date,
+            plan.blocks,
+            plan.unlockIds,
+            p.proposal.acknowledgeAssumptions,
+            new Date(),
+            a.availableMinutes,
+          );
+        } catch (e) {
+          throw new WorkspaceError(
+            e instanceof Error ? e.message : "Review the timeline.",
+            422,
+            "validation",
+          );
+        }
+        command = {
+          action: "accept",
+          date: a.date,
+          blocks: plan.blocks,
+          unlockIds: plan.unlockIds,
+          acknowledgeAssumptions: !!p.proposal.acknowledgeAssumptions,
+          ...(a.availableMinutes
+            ? { availableMinutes: a.availableMinutes }
+            : {}),
+        };
+      } else command = recurrenceCommandForProposal(p.proposal);
+      const { error } = await client.rpc("hamid_approve_intelligence", {
+        p_workspace: identity.workspaceId,
+        p_revision: p.revision,
+        p_operation: p.proposal.id,
+        p_feature: a.type === "plan_day" ? "planner" : "recurrence",
+        p_command: command as Json,
+      });
+      if (error) databaseError(error);
+      return NextResponse.json(await loadWorkspace(client, identity), {
+        headers: privateHeaders,
+      });
+    }
     const next = applyAction(before, p.proposal),
       changes = workspaceChanges(before, next);
     const { error } = await client.rpc("hamid_commit_workspace", {

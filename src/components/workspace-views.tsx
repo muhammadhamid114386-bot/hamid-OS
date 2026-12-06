@@ -40,6 +40,7 @@ import {
 import { DistributionChart, MomentumChart, TrendChart } from "./charts";
 import { RecurrencePanel } from "./recurrence-builder";
 import { SmartPlanner } from "./smart-planner";
+import { ProductivityInsights, DailyReview } from "./productivity-insights";
 export function PageHeading({
   title,
   description,
@@ -334,6 +335,7 @@ export function MyDayView() {
       <div className="today-layout">
         <div>
           <SmartPlanner />
+          <DailyReview />
           <section className="glass workspace-panel priority-panel">
             <div className="card-heading">
               <h2>Your three next steps</h2>
@@ -795,6 +797,7 @@ export function AnalyticsView() {
         ))}
       </div>
       <div className="analytics-grid">
+        <ProductivityInsights start={start} end={today} />
         <section className="glass workspace-panel">
           <div className="card-heading">
             <h2>This week’s output</h2>

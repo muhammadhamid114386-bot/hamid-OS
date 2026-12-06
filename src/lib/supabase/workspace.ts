@@ -58,6 +58,9 @@ export function databaseError(error: {
 export function mapFocus(rows: RawFocus[]): FocusSession[] {
   return rows.map((f) => ({
     id: f.id,
+    source: f.source as FocusSession["source"],
+    startedAt: f.started_at,
+    endedAt: f.ended_at ?? undefined,
     date: f.recorded_date ?? dateKey(new Date(f.started_at)),
     minutes: Number(f.duration_seconds) / 60,
     durationSeconds: Number(f.duration_seconds),

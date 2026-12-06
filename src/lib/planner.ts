@@ -58,6 +58,20 @@ export interface PlanDraft {
   baseRevision: number;
   unlockIds: string[];
 }
+export const planDraftSchema = z.object({
+  date: calendarDate,
+  timezone: timeZone,
+  blocks: z.array(planBlockSchema).max(100),
+  capacity: z.number().min(0).max(1440),
+  used: z.number().min(0).max(1440),
+  overflow: z
+    .array(z.object({ id: z.string(), reason: z.string().max(240) }))
+    .max(1000),
+  warnings: z.array(z.string().max(300)).max(1000),
+  assumptions: z.array(z.string().max(300)).max(1000),
+  baseRevision: z.number().int().nonnegative(),
+  unlockIds: z.array(z.uuid()).max(100),
+});
 export const plannerCommand = z.discriminatedUnion("action", [
   z
     .object({ action: z.literal("settings"), settings: planningSettingsSchema })
@@ -69,6 +83,7 @@ export const plannerCommand = z.discriminatedUnion("action", [
       blocks: z.array(planBlockSchema).max(100),
       unlockIds: z.array(z.uuid()).max(100),
       acknowledgeAssumptions: z.boolean(),
+      availableMinutes: z.number().int().min(15).max(1440).optional(),
     })
     .strict(),
   z
@@ -130,6 +145,7 @@ export function validatePlan(
   unlockIds: string[] = [],
   acknowledgeAssumptions = false,
   now = new Date(),
+  availableMinutes?: number,
 ) {
   const s = planningSettings(data),
     w = planWindow(data, date),
@@ -197,8 +213,9 @@ export function validatePlan(
       !blocks.some((x) => JSON.stringify(x) === JSON.stringify(b))
     )
       throw Error("Unlock a commitment before changing it.");
-  const cap = Math.floor(
-    data.preferences.capacity * 60 * (1 - s.bufferPercent / 100),
+  const cap = Math.min(
+    availableMinutes ?? 1440,
+    Math.floor(data.preferences.capacity * 60 * (1 - s.bufferPercent / 100)),
   );
   if (used > cap + 0.001)
     throw Error("The plan exceeds your available capacity.");
@@ -212,6 +229,7 @@ export function buildPlan(
     taskIds?: string[];
     fixed?: PlanBlock[];
     unlockIds?: string[];
+    availableMinutes?: number;
   } = {},
 ): PlanDraft {
   const now = options.now ?? new Date(),
@@ -223,9 +241,14 @@ export function buildPlan(
     ...(old?.blocks.filter((b) => b.locked && !unlockIds.includes(b.id)) ?? []),
     ...(options.fixed ?? []),
   ];
-  const capacity = Math.max(
-      0,
-      Math.floor(data.preferences.capacity * 60 * (1 - s.bufferPercent / 100)),
+  const capacity = Math.min(
+      options.availableMinutes ?? 1440,
+      Math.max(
+        0,
+        Math.floor(
+          data.preferences.capacity * 60 * (1 - s.bufferPercent / 100),
+        ),
+      ),
     ),
     warnings: string[] = [],
     assumptions: string[] = [],

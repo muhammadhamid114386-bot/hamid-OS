@@ -4,7 +4,21 @@ import { Check, X } from "lucide-react";
 import { AssistantMessage, useAssistant } from "./assistant-provider";
 import { useWorkspace } from "./provider";
 import { Proposal } from "@/lib/assistant-actions";
-export function ProposalCard({ message: m }: { message: AssistantMessage }) {
+import { IntelligenceProposalCard } from "./intelligence-proposal-card";
+export function ProposalCard({ message }: { message: AssistantMessage }) {
+  return [
+    "plan_day",
+    "breakdown_project",
+    "update_project_deadline",
+    "update_milestone",
+    "create_recurrence",
+  ].includes(message.proposal!.action.type) ? (
+    <IntelligenceProposalCard message={message} />
+  ) : (
+    <BasicProposalCard message={message} />
+  );
+}
+function BasicProposalCard({ message: m }: { message: AssistantMessage }) {
   const { approve, dismiss } = useAssistant(),
     { data } = useWorkspace(),
     [editing, setEditing] = useState(false);

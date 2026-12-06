@@ -60,6 +60,9 @@ export interface Activity {
   kind: "task" | "project" | "focus" | "goal";
 }
 export interface FocusSession {
+  source?: "timer" | "legacy_import";
+  startedAt?: string;
+  endedAt?: string;
   durationSeconds?: number;
   daySeconds?: Record<string, number>;
   status?: "running" | "paused" | "completed" | "stopped";

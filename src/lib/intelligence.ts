@@ -12,6 +12,8 @@ import {
   notificationReminder,
   defaultNotificationSettings,
 } from "./notifications";
+import { buildPlan, planningSettings, taskReadiness } from "./planner";
+import { reviewFacts } from "./productivity";
 export const FOUNDER = {
   workspaceId: "hamid-personal",
   userId: "hamid-founder",
@@ -274,10 +276,56 @@ export function assistantContext(
         a.id.localeCompare(b.id),
     )
     .slice(0, 12);
+  const planningDate = /\btomorrow\b|\bkal\b/i.test(message)
+      ? shiftDate(dateKey(now), 1)
+      : dateKey(now),
+    settings = planningSettings(d),
+    plan = buildPlan(d, planningDate, { now });
+  const requestedDate = message.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0],
+    reviewDate =
+      requestedDate && validDate(requestedDate) ? requestedDate : dateKey(now),
+    facts = reviewFacts(d, reviewDate, now);
   return {
     workspaceId: (data.identity ?? FOUNDER).workspaceId,
     today: dateKey(now),
     timezone: "Asia/Karachi",
+    productivity: {
+      date: reviewDate,
+      completed: facts.completed,
+      pending: facts.pending.length,
+      focusMinutes: facts.focusMinutes,
+      plannedMinutes: facts.plannedMinutes,
+      plannedTasks: facts.plannedTasks,
+      plannedCompleted: facts.plannedCompleted,
+      onTime: facts.onTime,
+      datedCompleted: facts.datedCompleted,
+      sampleCount: facts.sampleCount,
+      milestonesCompleted: facts.milestonesCompleted,
+    },
+    planning: {
+      date: planningDate,
+      workStart: d.preferences.workStart,
+      workEnd: d.preferences.workEnd,
+      timezone: settings.timezone,
+      capacityMinutes: plan.capacity,
+      focusMinutes: settings.focusMinutes,
+      breakMinutes: settings.breakMinutes,
+      workingDays: settings.workdays,
+      plannedMinutes: plan.used,
+      overflow: plan.overflow.length,
+      locked: (
+        d.intelligence?.plans?.find((p) => p.date === planningDate)?.blocks ??
+        []
+      )
+        .filter((b) => b.locked)
+        .slice(0, 12)
+        .map((b) => ({
+          taskId: b.taskId,
+          title: b.title.slice(0, 100),
+          start: b.start,
+          end: b.end,
+        })),
+    },
     summary: {
       dueToday: brief.tasksDueToday,
       completedToday: brief.tasksCompletedToday,
@@ -298,7 +346,18 @@ export function assistantContext(
       deadline: g.deadline,
     })),
     tasks: relevant.map(
-      ({ id, title, status, priority, due, projectId, workspaceId }) => ({
+      ({
+        id,
+        title,
+        status,
+        priority,
+        due,
+        projectId,
+        workspaceId,
+        minutes,
+        dueAt,
+        category,
+      }) => ({
         id,
         title: title.slice(0, 160),
         status,
@@ -306,6 +365,17 @@ export function assistantContext(
         due: validDate(due) ? due : "",
         projectId,
         workspaceId,
+        minutes,
+        dueAt: dueAt ?? null,
+        category,
+        pinned: !!d.intelligence?.traits?.[id]?.pinned,
+        ready:
+          !taskReadiness(
+            d.tasks.find((t) => t.id === id)!,
+            d,
+          ) &&
+          status !== "Blocked" &&
+          status !== "Done",
       }),
     ),
     projects: d.projects
@@ -323,6 +393,15 @@ export function assistantContext(
         progress: projectProgress(d.tasks, p.id),
         target: p.target,
         status: p.status,
+        milestones: p.milestones
+          .filter((m) => !!m.id)
+          .slice(0, 6)
+          .map((m) => ({
+            id: m.id!,
+            title: m.title.slice(0, 100),
+            done: m.done,
+            due: m.due ?? "",
+          })),
       })),
     weather: brief.weatherSummary ?? null,
   };

@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useWorkspace } from "./provider";
 import { useWeather } from "./weather-provider";
 import { assistantContext, localCommand } from "@/lib/intelligence";
+import { localPlanningCommand } from "@/lib/planning-copilot";
 import {
   Proposal,
   proposalSchema,
@@ -112,9 +113,19 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     try {
       const fresh = status === "live" || status === "cached" ? weather : null;
       let answer: Answer | null = null;
-      const local = localCommand(text, data, now, fresh);
+      const local: {
+        reply: string;
+        route?: string;
+        proposal?: Proposal;
+      } | null =
+        localPlanningCommand(text, data, now) ??
+        localCommand(text, data, now, fresh);
       if (local) {
-        answer = { reply: local.reply, source: "local" };
+        answer = {
+          reply: local.reply,
+          source: "local",
+          proposal: local.proposal,
+        };
         if (local.route) router.push(local.route);
       } else {
         if (data.preferences.aiEnabled === false)
@@ -123,6 +134,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           );
         const context = assistantContext(data, now, text, fresh);
         const key = JSON.stringify({
+          revision: data.revision,
           text,
           context,
           detailed: !!data.preferences.detailedPlanning,

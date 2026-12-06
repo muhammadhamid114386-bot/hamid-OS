@@ -22,12 +22,15 @@ import { loadWorkspace } from "@/lib/supabase/workspace";
 import { serverSupabase } from "@/lib/supabase/server";
 import { assistantContext } from "@/lib/intelligence";
 import { currentWeather } from "@/lib/weather-server";
+import { materializeProposal } from "@/lib/planning-copilot";
+import type { WorkspaceData } from "@/lib/domain";
 export const maxDuration = 45;
 export async function POST(req: NextRequest) {
   const { denied, identity, scope } = await integrationAccess(req, 10);
   if (denied) return denied;
   let body;
   let workspaceRevision: number | undefined;
+  let workspace: WorkspaceData | undefined;
   try {
     const raw = await req.text();
     if (raw.length > 20000)
@@ -37,7 +40,7 @@ export async function POST(req: NextRequest) {
       );
     body = assistantInput.parse(JSON.parse(raw));
     if (identity) {
-      const workspace = await loadWorkspace(await serverSupabase(), identity);
+      workspace = await loadWorkspace(await serverSupabase(), identity);
       workspaceRevision = workspace.revision;
       body.context = assistantInput.shape.context.parse(
         assistantContext(
@@ -162,16 +165,20 @@ export async function POST(req: NextRequest) {
     const action = parsed.action
       ? validateServerAction(parsed.action, body.context)
       : null;
+    const proposal = action
+      ? {
+          id: body.requestId,
+          workspaceId: body.context.workspaceId,
+          baseRevision: workspaceRevision,
+          action,
+        }
+      : null;
     const answer = {
       reply: parsed.reply,
-      proposal: action
-        ? {
-            id: body.requestId,
-            workspaceId: body.context.workspaceId,
-            baseRevision: workspaceRevision,
-            action,
-          }
-        : null,
+      proposal:
+        proposal && workspace
+          ? materializeProposal(proposal, workspace)
+          : proposal,
       model,
       tokens: usage?.totalTokenCount ?? null,
       providerUsage: usage

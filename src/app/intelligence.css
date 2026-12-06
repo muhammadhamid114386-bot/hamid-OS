@@ -475,6 +475,187 @@
 .workflow-builder .form-grid {
   align-items: start;
 }
+.intelligence-proposal .task-form {
+  margin-top: 16px;
+}
+.proposal-block {
+  padding: 15px 0;
+  border-top: 1px solid rgba(159, 207, 225, 0.16);
+  display: grid;
+  gap: 12px;
+}
+.proposal-block small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.proposal-block input {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 12px;
+}
+.proposal-block > button {
+  justify-self: start;
+}
+.intelligence-proposal ul {
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.proposal-note {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.productivity-insights {
+  grid-column: 1/-1;
+}
+.productivity-insights .card-heading p {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.insight-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 20px;
+  border-block: 1px solid rgba(159, 207, 225, 0.15);
+}
+.insight-metrics > div {
+  padding: 20px 18px;
+  border-bottom: 1px solid rgba(159, 207, 225, 0.1);
+}
+.insight-metrics > div:nth-child(3n + 1) {
+  padding-left: 0;
+}
+.insight-metrics span,
+.insight-metrics small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.insight-metrics strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  margin: 8px 0;
+}
+.insight-detail {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 24px;
+}
+.insight-detail h3 {
+  font-size: 15px;
+}
+.insight-detail p,
+.insight-detail small {
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--muted);
+  margin: 10px 0;
+  display: block;
+}
+.insight-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 0;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(159, 207, 225, 0.1);
+}
+.insight-row strong {
+  text-align: right;
+  font-weight: 600;
+}
+.daily-review .card-heading > label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  max-width: 180px;
+}
+.daily-review-content {
+  margin-top: 16px;
+}
+.review-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font-size: 12px;
+  margin: 15px 0 24px;
+}
+.review-facts > span {
+  padding: 12px 0;
+  border-block: 1px solid rgba(159, 207, 225, 0.12);
+}
+.review-facts strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 650;
+  display: block;
+  margin-bottom: 5px;
+}
+.daily-review fieldset {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgba(159, 207, 225, 0.17);
+  border-radius: 12px;
+  min-width: 0;
+}
+.daily-review fieldset p {
+  font-size: 12px;
+  line-height: 1.8;
+}
+.daily-review legend {
+  font-size: 13px;
+  font-weight: 650;
+  padding: 0 6px;
+}
+.daily-review .inline-choice {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.carry-preview {
+  margin-top: 20px;
+}
+.carry-preview > button {
+  margin: 10px 8px 0 0;
+}
+@media (max-width: 640px) {
+  .insight-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .insight-metrics > div {
+    padding: 16px 10px;
+  }
+  .insight-metrics > div:nth-child(3n + 1) {
+    padding-left: 10px;
+  }
+  .insight-metrics > div:nth-child(odd) {
+    padding-left: 0;
+  }
+  .insight-detail {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .insight-metrics strong {
+    font-size: 23px;
+  }
+  .daily-review > .card-heading {
+    align-items: start;
+    gap: 12px;
+  }
+  .daily-review .card-heading > label {
+    max-width: 155px;
+  }
+  .intelligence-proposal .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 640px) {
   .workflow-builder fieldset {
     padding: 14px;

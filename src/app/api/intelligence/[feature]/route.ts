@@ -8,6 +8,7 @@ import {
 } from "@/lib/intelligence-types";
 import { plannerCommand, validatePlan } from "@/lib/planner";
 import { notificationCommand } from "@/lib/notifications";
+import { reflectionCommand } from "@/lib/productivity";
 import { workflowCommand } from "@/lib/workflows";
 import { z } from "zod";
 import { guard } from "@/lib/server-access";
@@ -54,7 +55,13 @@ export async function POST(
     const identity = await verifiedWorkspace(),
       { feature } = await ctx.params;
     if (
-      !["recurrence", "planner", "notifications", "workflows"].includes(feature)
+      ![
+        "recurrence",
+        "planner",
+        "notifications",
+        "workflows",
+        "reflection",
+      ].includes(feature)
     )
       throw new WorkspaceError("Unknown command.", 422, "validation");
     const raw = await req.text();
@@ -69,7 +76,9 @@ export async function POST(
           ? plannerCommand
           : feature === "notifications"
             ? notificationCommand
-            : workflowCommand
+            : feature === "workflows"
+              ? workflowCommand
+              : reflectionCommand
     ).parse(p.command);
     if (feature === "planner" && command.action === "accept") {
       const current = await loadWorkspace(client, identity);
@@ -86,6 +95,8 @@ export async function POST(
           command.blocks,
           command.unlockIds,
           command.acknowledgeAssumptions,
+          new Date(),
+          command.availableMinutes,
         );
       } catch (e) {
         throw new WorkspaceError(
@@ -102,7 +113,9 @@ export async function POST(
           ? "hamid_planner_command"
           : feature === "notifications"
             ? "hamid_notification_command"
-            : "hamid_workflow_command",
+            : feature === "workflows"
+              ? "hamid_workflow_command"
+              : "hamid_reflection_command",
       {
         p_workspace: identity.workspaceId,
         p_revision: p.revision,
