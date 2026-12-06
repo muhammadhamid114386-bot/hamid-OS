@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Roboto } from "next/font/google";
+import { Manrope } from "next/font/google";
 import { WorkspaceProvider } from "@/components/provider";
 import { Shell } from "@/components/shell";
 import { WeatherProvider } from "@/components/weather-provider";
@@ -10,7 +10,9 @@ import "./globals.css";
 import "./reference.css";
 import "./phase02.css";
 import "./weather-scenes.css";
-const workspaceFont = Roboto({
+import "./dashboard-polish.css";
+import "./voice-dock.css";
+const workspaceFont = Manrope({
   subsets: ["latin"],
   variable: "--font-workspace",
   display: "swap",

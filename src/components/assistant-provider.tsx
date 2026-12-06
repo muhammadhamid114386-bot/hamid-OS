@@ -27,6 +27,7 @@ export type AssistantMessage = {
   error?: boolean;
 };
 export type Answer = {
+  error?: boolean;
   reply: string;
   proposal?: Proposal | null;
   source: "local" | "gemini" | "cache";
@@ -192,7 +193,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           error: true,
         },
       ]);
-      return { reply, source: "local" as const };
+      return { reply, source: "local" as const, error: true };
     } finally {
       if (version === revision.current) {
         pending.current = false;

@@ -77,6 +77,7 @@ export interface Preferences {
   fixedAtmosphere?: boolean;
   effectsIntensity?: number;
   speakBriefing?: boolean;
+  voiceGreeting?: boolean;
   speechLanguage?: "en-PK" | "ur-PK";
   speechVoice?: string;
   speechRate?: number;

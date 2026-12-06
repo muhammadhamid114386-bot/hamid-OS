@@ -1,0 +1,316 @@
+.reference-shell .voice-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 40px;
+  width: 295px;
+  z-index: 32;
+}
+.reference-shell .voice-dock .voice-trigger {
+  position: relative;
+  bottom: auto;
+  right: auto;
+  width: 100%;
+}
+.voice-dock .voice-caption {
+  position: absolute;
+  bottom: calc(100% + 25px);
+  right: 0;
+  width: min(380px, calc(100vw - 38px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e3f4fb;
+  pointer-events: none;
+}
+.voice-caption > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  background: #102b3aee;
+  border: 1px solid #aad7e633;
+  border-radius: 15px;
+  padding: 11px 14px;
+  backdrop-filter: blur(18px);
+}
+.voice-caption button {
+  pointer-events: auto;
+  background: #102b3aee;
+  padding: 9px;
+  border: 1px solid #aad7e633;
+  border-radius: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.voice-dock-actions {
+  position: absolute;
+  right: 12px;
+  top: calc(100% + 8px);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #adc9d8;
+}
+.voice-dock-actions button {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 2px;
+  font-size: 11px;
+}
+.voice-dock-actions small {
+  font-size: 10px;
+}
+.voice-equalizer {
+  position: absolute;
+  inset: 24px 20px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.voice-equalizer i {
+  display: block;
+  width: 4px;
+  height: 35%;
+  border-radius: 4px;
+  background: #b7f1ff;
+  transform-origin: center;
+}
+.voice-dock:is(
+    .state-listening,
+    .state-speaking,
+    .state-thinking-ai,
+    .state-processing-local,
+    .state-transcribing,
+    .state-requesting-permission
+  )
+  .voice-idle-icon {
+  display: none;
+}
+.voice-dock:is(
+    .state-listening,
+    .state-speaking,
+    .state-thinking-ai,
+    .state-processing-local,
+    .state-transcribing,
+    .state-requesting-permission
+  )
+  .voice-equalizer {
+  display: flex;
+}
+.voice-dock.state-listening .voice-equalizer i {
+  background: #8fe9d9;
+  animation: voice-listen-bars 0.8s ease-in-out infinite;
+  animation-delay: calc(var(--bar-index) * -0.12s);
+  height: calc(12% + var(--voice-level, 0) * 65%);
+}
+.voice-dock.state-speaking .voice-equalizer i {
+  animation: voice-speak-bars 0.5s ease-in-out infinite;
+  animation-delay: calc(var(--bar-index) * -0.09s);
+  height: calc(25% + var(--voice-level, 0) * 65%);
+}
+.voice-dock:is(
+    .state-thinking-ai,
+    .state-processing-local,
+    .state-transcribing,
+    .state-requesting-permission
+  )
+  .voice-equalizer
+  i {
+  animation: voice-think-bars 1.4s ease-in-out infinite;
+  animation-delay: calc(var(--bar-index) * -0.15s);
+}
+.voice-dock.state-listening .mini-orb {
+  border-color: #a2f4df;
+  box-shadow:
+    0 0 8px #76edce,
+    0 0 32px #36c8b373,
+    inset 0 0 16px #48c1ff79;
+}
+.voice-dock.state-speaking .mini-orb {
+  box-shadow:
+    0 0 9px #c2f7ff,
+    0 0 38px #28b5ff9e,
+    inset 0 0 12px #48c1ff79;
+}
+.voice-dock.state-error .mini-orb {
+  border-color: #d6cbbb;
+  box-shadow: 0 0 15px #7cb4d244;
+}
+.voice-dock .voice-inline-panel {
+  position: absolute;
+  bottom: calc(100% + 110px);
+  right: 0;
+  width: min(370px, calc(100vw - 30px));
+  padding: 17px;
+  background: #102b3af5;
+  max-height: min(520px, 65svh);
+  overflow: auto;
+}
+.voice-inline-panel .card-heading {
+  margin-bottom: 14px;
+  align-items: center;
+}
+.voice-inline-panel form > p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.voice-inline-panel form > button {
+  margin-top: 12px;
+}
+.voice-inline-panel label {
+  font-size: 12px;
+}
+.voice-inline-panel input {
+  width: 100%;
+}
+.voice-inline-input {
+  display: flex;
+  gap: 8px;
+}
+.voice-inline-input input {
+  flex: 1;
+  min-width: 0;
+}
+.voice-inline-input button {
+  width: 38px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.voice-inline-panel .voice-inline-input > button {
+  margin-top: 0;
+}
+.voice-inline-panel .action-proposal {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.voice-privacy {
+  font-size: 10px;
+  line-height: 1.5;
+  color: #a9c7d8;
+  margin-top: 14px;
+}
+@keyframes voice-listen-bars {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1.5);
+  }
+}
+@keyframes voice-speak-bars {
+  0%,
+  100% {
+    transform: scaleY(0.6);
+  }
+  35% {
+    transform: scaleY(1.7);
+  }
+  65% {
+    transform: scaleY(0.9);
+  }
+}
+@keyframes voice-think-bars {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(0.7);
+    opacity: 1;
+  }
+}
+@media (max-width: 1390px) {
+  .reference-shell .voice-dock {
+    width: 275px;
+  }
+  .reference-shell .voice-dock .voice-trigger {
+    padding-left: 78px;
+  }
+}
+@media (max-width: 1000px) {
+  .reference-shell .voice-dock {
+    width: 255px;
+    bottom: 45px;
+  }
+  .voice-equalizer {
+    inset: 20px 15px;
+    gap: 3px;
+  }
+  .reference-shell .voice-dock .voice-trigger {
+    padding-left: 73px;
+  }
+}
+@media (max-width: 700px) {
+  .reference-shell .voice-dock {
+    right: 20px;
+    bottom: 105px;
+    width: 210px;
+  }
+  .reference-shell .voice-dock .voice-trigger {
+    right: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    height: 60px;
+    padding-left: 64px;
+    padding-right: 10px;
+  }
+  .reference-shell .voice-dock .mini-orb {
+    width: 72px;
+    height: 72px;
+    left: -17px;
+  }
+  .voice-dock .voice-trigger-copy strong {
+    font-size: 15px;
+  }
+  .voice-dock .voice-trigger-copy small {
+    font-size: 9px;
+    max-width: 133px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .voice-dock .voice-caption {
+    bottom: calc(100% + 16px);
+    width: min(330px, calc(100vw - 32px));
+  }
+  .voice-dock .voice-inline-panel {
+    bottom: calc(100% + 95px);
+  }
+  .voice-equalizer {
+    inset: 17px 13px;
+    gap: 3px;
+  }
+  .voice-equalizer i {
+    width: 3px;
+  }
+  .voice-dock .voice-dock-actions {
+    gap: 9px;
+    top: calc(100% + 7px);
+  }
+  .voice-dock .voice-caption > span {
+    font-size: 11px;
+    padding: 9px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-dock .voice-equalizer i {
+    animation: none !important;
+  }
+  .voice-dock.state-listening .voice-equalizer i:nth-child(odd) {
+    transform: scaleY(0.6);
+  }
+  .voice-dock.state-speaking .voice-equalizer i:nth-child(even) {
+    transform: scaleY(1.5);
+  }
+}
+.reduce-motion .voice-equalizer i {
+  animation: none !important;
+}

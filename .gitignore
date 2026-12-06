@@ -7,3 +7,4 @@ playwright-report/
 *.tsbuildinfo
 .taste-skill/
 artifacts/
+.hamid-private-access.txt

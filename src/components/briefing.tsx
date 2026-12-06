@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import {
   X,
   Volume2,
@@ -76,7 +75,6 @@ export function BriefingPanel({ enabled }: { enabled: boolean }) {
   const { briefing, dismissed, dismissBriefing } = useBriefing(),
     { data } = useWorkspace(),
     speech = useSpeech();
-  const attempted = useRef(false);
   const text = [
     briefing.greeting,
     briefing.summary,
@@ -85,12 +83,6 @@ export function BriefingPanel({ enabled }: { enabled: boolean }) {
   ]
     .filter(Boolean)
     .join(" ");
-  useEffect(() => {
-    if (enabled && data.preferences.speakBriefing && !attempted.current) {
-      attempted.current = true;
-      if (navigator.userActivation?.hasBeenActive) speech.speak(text);
-    }
-  }, [enabled, data.preferences.speakBriefing, speech, text]);
   if (!enabled || dismissed) return null;
   return (
     <aside className="briefing-panel glass" aria-label="Daily briefing">

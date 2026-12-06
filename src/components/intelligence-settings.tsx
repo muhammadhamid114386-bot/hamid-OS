@@ -24,9 +24,33 @@ export function IntelligenceSettings() {
       <div className="glass settings-panel">
         <label className="switch-row">
           <span>
+            Speak my greeting
+            <small>
+              A short welcome after the intro. If your browser blocks autoplay,
+              press Play Greeting once.
+            </small>
+          </span>
+          <input
+            type="checkbox"
+            checked={p.voiceGreeting !== false}
+            onChange={(e) =>
+              setPreferences({ voiceGreeting: e.target.checked })
+            }
+          />
+        </label>
+        <p className="small muted">
+          {speech.cloud === "ready"
+            ? "Google natural voice and transcription are ready."
+            : speech.cloud === "locked"
+              ? "Unlock Google voice with the private password."
+              : "Browser voice is available while Google speech is unavailable."}
+        </p>
+        <label className="switch-row">
+          <span>
             Speak my daily briefing
             <small>
-              Off by default. Use Play Briefing to initialize audio playback.
+              Play the greeting after the intro. Browsers may need one Play
+              Greeting click to enable sound.
             </small>
           </span>
           <input

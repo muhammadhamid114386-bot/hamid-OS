@@ -1,11 +1,27 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+process.loadEnvFile(".env.local");
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const page = await browser.newPage({
   viewport: { width: 1440, height: 900 },
   reducedMotion: "reduce",
 });
 const errors = [];
+if (process.env.APP_ACCESS_PASSWORD)
+  await page
+    .context()
+    .addCookies([
+      {
+        name: "hamid-access",
+        value: createHmac("sha256", process.env.APP_ACCESS_PASSWORD)
+          .update("hamid-os-private-workspace-v1")
+          .digest("hex"),
+        url: "http://127.0.0.1:3001",
+        httpOnly: true,
+        sameSite: "Strict",
+      },
+    ]);
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => {
   if (m.type() === "error") errors.push(m.text());
@@ -56,18 +72,16 @@ await page.waitForTimeout(1200);
 assert.notEqual(await page.locator(".focus-clock").innerText(), "25:00");
 await page.getByRole("button", { name: "Pause", exact: true }).click();
 await page.keyboard.press("Escape");
-await page.locator(".voice-trigger").click();
-await page.getByRole("dialog", { name: "HAMID Voice" }).waitFor();
-await page.locator(".speech-toggle input").uncheck();
 await page
-  .getByLabel("Voice transcript or typed command")
-  .fill("What time is it?");
+  .getByRole("button", { name: "Voice controls and typing", exact: true })
+  .click();
+await page.getByLabel("Type to HAMID Voice").fill("What time is it?");
 await page.getByRole("button", { name: "Send voice command" }).click();
 await page
-  .locator(".voice-response")
+  .locator(".voice-caption")
   .filter({ hasText: "Islamabad time" })
   .waitFor();
-await page.keyboard.press("Escape");
+await page.getByRole("button", { name: "Close voice controls" }).click();
 await page.emulateMedia({ reducedMotion: "no-preference" });
 await page.reload();
 await page.locator(".intro[data-ready=true]").waitFor();

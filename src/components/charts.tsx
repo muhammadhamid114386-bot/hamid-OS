@@ -25,7 +25,7 @@ function subscribeMotion(callback: () => void) {
   media.addEventListener("change", callback);
   return () => media.removeEventListener("change", callback);
 }
-function useChartAnimation() {
+export function useChartAnimation() {
   const { data } = useWorkspace();
   const reduced = useSyncExternalStore(
     subscribeMotion,

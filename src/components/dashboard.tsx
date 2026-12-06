@@ -20,6 +20,7 @@ import {
 import { useWorkspace } from "./provider";
 import { useBriefing } from "./briefing-provider";
 import { BriefingPanel } from "./briefing";
+import { TodayOverview } from "./today-overview";
 import {
   dateKey,
   dateLabel,
@@ -28,12 +29,7 @@ import {
   relativeTime,
   Task,
 } from "@/lib/domain";
-import {
-  DistributionChart,
-  MomentumChart,
-  ProgressRing,
-  DayFlow,
-} from "./charts";
+import { DistributionChart, MomentumChart, ProgressRing } from "./charts";
 
 const modes = [
   { name: "Focus", icon: Focus },
@@ -50,14 +46,6 @@ export function Dashboard() {
   const today = dateKey(now);
   const [offset, setOffset] = useState(0);
   const [mode, setMode] = useState<Mode>("Focus");
-  const todayTasks = data.tasks.filter((t) => t.due === today);
-  const done = todayTasks.filter((t) => t.status === "Done").length;
-  const percent = todayTasks.length
-    ? Math.round((done / todayTasks.length) * 100)
-    : 0;
-  const focus = data.sessions
-    .filter((s) => s.date === today)
-    .reduce((sum, s) => sum + s.minutes, 0);
   const ranked = priorities(data.tasks, today);
   const active = data.tasks.find((t) => t.status === "In progress");
   const project =
@@ -292,48 +280,7 @@ export function Dashboard() {
         </div>
       </section>
       <aside className="dashboard-stack">
-        <section className="glass day-card">
-          <div className="card-heading">
-            <div className="card-title-icon">
-              <CalendarDays size={23} />
-              <div>
-                <h2>Today Overview</h2>
-                <p>Your daily progress at a glance.</p>
-              </div>
-            </div>
-            <Link
-              href="/today"
-              className="icon-button"
-              aria-label="Open My Day"
-            >
-              <ArrowUpRight size={20} />
-            </Link>
-          </div>
-          <div className="overview-metrics">
-            <div className="overview-metric">
-              <span>Tasks Done</span>
-              <strong>
-                {done} <small>/ {todayTasks.length}</small>
-              </strong>
-              <span className="completion-chip">
-                <Check size={12} />
-                {todayTasks.length - done} remaining
-              </span>
-            </div>
-            <div className="overview-metric">
-              <span>Focus Time</span>
-              <strong>
-                {Math.floor(focus / 60)}h {focus % 60}m
-              </strong>
-            </div>
-            <div className="overview-metric">
-              <span>Productivity</span>
-              <strong>{percent}%</strong>
-              <ProgressRing value={percent} compact />
-            </div>
-            <DayFlow sessions={data.sessions} today={today} />
-          </div>
-        </section>
+        <TodayOverview featured={featured} />
         {project && (
           <section className="glass active-project">
             <div className="card-heading">

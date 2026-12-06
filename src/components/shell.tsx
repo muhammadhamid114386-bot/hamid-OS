@@ -27,7 +27,6 @@ import {
   Check,
   Menu,
   Trees,
-  AudioLines,
   Users,
   Quote,
 } from "lucide-react";
@@ -42,7 +41,7 @@ import { TaskEditor } from "./task-editor";
 import { useWeather } from "./weather-provider";
 import { atmosphereWeather } from "@/lib/weather";
 import { WeatherWidget } from "./weather-widget";
-import { VoiceDialog } from "./voice-dialog";
+import { VoiceControl } from "./voice-control";
 import { ReminderList } from "./briefing";
 import { useBriefing } from "./briefing-provider";
 import { forestScene } from "@/lib/forest-scenes";
@@ -156,7 +155,6 @@ export function Shell({ children }: { children: ReactNode }) {
   const [query, setQuery] = useState("");
   const [notifications, setNotifications] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [voice, setVoice] = useState(false);
   const [focus, setFocus] = useState(false);
   const { weather } = useWeather();
   const { finishIntro } = useBriefing();
@@ -352,25 +350,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <Quote size={27} fill="currentColor" />
           <span>Small wins. Bigger vision.</span>
         </blockquote>
-        <button
-          className="voice-trigger"
-          aria-label="Open HAMID Voice"
-          onClick={() => setVoice(true)}
-        >
-          <span className="voice-waves" aria-hidden="true">
-            <svg viewBox="0 0 460 100" preserveAspectRatio="none">
-              <path d="M0 90 C140 -10 220 90 460 25" />
-              <path d="M0 65 C120 40 240 110 460 45" />
-            </svg>
-          </span>
-          <span className="mini-orb">
-            <AudioLines size={39} />
-          </span>
-          <span className="voice-trigger-copy">
-            <strong>HAMID Voice</strong>
-            <small>Tap to talk · Ask · Plan · Create</small>
-          </span>
-        </button>
+        <VoiceControl />
       </footer>
       {notifications && (
         <div className="notification-popover glass">
@@ -552,7 +532,6 @@ export function Shell({ children }: { children: ReactNode }) {
         </Dialog.Portal>
       </Dialog.Root>
       <FocusDialog open={focus} setOpen={setFocus} />
-      <VoiceDialog open={voice} setOpen={setVoice} />
       <TaskEditor />
       <Intro onDone={onIntroDone} />
       {notice && (

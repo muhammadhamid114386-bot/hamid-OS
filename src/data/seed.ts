@@ -187,6 +187,7 @@ export function createSeed(now = new Date()): WorkspaceData {
       weekStart: "Monday",
       defaultView: "list",
       reminders: true,
+      speakBriefing:true,
     },
   };
 }

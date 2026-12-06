@@ -7,6 +7,9 @@ const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   reducedMotion: "reduce",
 });
+await context.route("**/api/speech/status", (route) =>
+  route.fulfill({ json: { ready: false, configured: false } }),
+);
 await context.addInitScript(() => {
   window.__speech = {
     starts: 0,
@@ -171,41 +174,34 @@ await page.getByRole("dialog", { name: "Islamabad weather" }).waitFor();
 assert.match(await page.locator(".weather-grid").innerText(), /Humidity/);
 await page.getByRole("button", { name: "Close weather details" }).click();
 await page.locator(".voice-trigger").click();
-await page.getByRole("button", { name: "Start microphone" }).click();
-await page.waitForFunction(
-  () =>
-    document.querySelector("#voice-transcript")?.value === "Agla kaam kya hai?",
-);
-await page.getByRole("button", { name: "Send voice command" }).click();
-await page.locator(".voice-response").waitFor();
-assert.match(await page.locator(".voice-response").innerText(), /Next:/);
+await page.locator(".voice-dock.state-speaking").waitFor();
+assert.match(await page.locator(".voice-caption").innerText(), /Next:/);
 assert.equal(aiCalls, 0, "simple Roman Urdu commands stay local");
-await page.waitForFunction(
-  () => document.querySelector(".voice-orb")?.dataset.state === "speaking",
-);
-await page.getByRole("button", { name: "Pause speech", exact: true }).click();
-await page.waitForFunction(
-  () => document.querySelector(".voice-orb")?.dataset.state === "paused",
-);
-await page.getByRole("button", { name: "Resume", exact: true }).click();
-await page.getByRole("button", { name: "Cancel", exact: true }).click();
+assert.equal(await page.locator(".voice-dialog").count(), 0);
+await page
+  .getByRole("button", { name: "End voice session", exact: true })
+  .click();
 await page.evaluate(() => {
   window.__speech.mode = "denied";
 });
-await page.getByRole("button", { name: "Start microphone" }).click();
+await page.locator(".voice-trigger").click();
 await page
   .getByRole("status")
   .filter({ hasText: /Microphone permission was denied/ })
   .waitFor();
 await page
-  .getByLabel("Voice transcript or typed command")
-  .fill("What time is it?");
+  .getByRole("button", { name: "Voice controls and typing", exact: true })
+  .click();
+await page.getByLabel("Type to HAMID Voice").fill("What time is it?");
 await page.getByRole("button", { name: "Send voice command" }).click();
 await page
-  .locator(".voice-response")
+  .locator(".voice-caption")
   .filter({ hasText: /Islamabad time/ })
   .waitFor();
-await page.getByRole("button", { name: "Close voice assistant" }).click();
+await page
+  .getByRole("button", { name: "End voice session", exact: true })
+  .click();
+await page.getByRole("button", { name: "Close voice controls" }).click();
 assert.ok(
   await page.evaluate(() => window.__speech.aborts > 0),
   "recognition must abort on cancellation",
@@ -288,12 +284,14 @@ for (const [width, height] of [
     fullPage: false,
   });
   await page.getByRole("button", { name: "Close weather details" }).click();
-  await page.locator(".voice-trigger").click();
+  await page
+    .getByRole("button", { name: "Voice controls and typing", exact: true })
+    .click();
   await page.screenshot({
     path: `artifacts/phase02-voice-${width}.png`,
     fullPage: false,
   });
-  await page.getByRole("button", { name: "Close voice assistant" }).click();
+  await page.getByRole("button", { name: "Close voice controls" }).click();
 }
 weatherFailure = true;
 await page.evaluate(() => {
@@ -330,17 +328,17 @@ await fallback.addInitScript(() => {
     value: undefined,
   });
 });
+await fallback.route("**/api/speech/status", (route) =>
+  route.fulfill({ json: { ready: false, configured: false } }),
+);
 await fallback.goto("http://127.0.0.1:3001");
 await fallback.locator(".dashboard").waitFor();
 await fallback.locator(".voice-trigger").click();
 await fallback
-  .getByText(
-    "Speech recognition is unavailable in this browser. Typed commands work below.",
-  )
+  .getByText(/This browser cannot start speech recognition/)
   .waitFor();
-await fallback.getByRole("button", { name: "Close voice assistant" }).click();
 assert.deepEqual(errors, []);
 console.log(
-  "PASS: zero startup AI, local voice commands, transcript editing, speech events, denial/unsupported fallbacks, cancellation, explicit action approval/editing, reminder snooze, weather caching/stale fallback, fixed atmosphere, and 6 viewport checks. Speech APIs were simulated; physical microphone/audio was not tested.",
+  "PASS: zero startup AI, automatic local voice commands, inline typing, speech events, denial/unsupported fallbacks, cancellation, explicit action approval/editing, reminder snooze, weather caching/stale fallback, fixed atmosphere, and 6 viewport checks. Browser speech APIs simulated.",
 );
 await browser.close();

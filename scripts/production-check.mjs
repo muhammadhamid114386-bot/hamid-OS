@@ -41,6 +41,17 @@ try {
   );
   const denied = await fetch(base + "/api/assistant/usage");
   assert.equal(denied.status, 401);
+  for (const [route, method] of [
+    ["status", "GET"],
+    ["synthesize", "POST"],
+    ["transcribe", "POST"],
+  ]) {
+    const speech = await fetch(base + "/api/speech/" + route, {
+      method,
+      headers: { Origin: base },
+    });
+    assert.equal(speech.status, 401, "speech is private before unlock");
+  }
   const unlock = await fetch(base + "/api/unlock", {
     method: "POST",
     headers: { Origin: base, "Content-Type": "application/json" },
@@ -66,6 +77,19 @@ try {
     body: "{}",
   });
   assert.equal(foreign.status, 403);
+  const foreignSpeech = await fetch(base + "/api/speech/synthesize", {
+    method: "POST",
+    headers: {
+      Origin: "https://untrusted.example",
+      Cookie: cookie.split(";")[0],
+    },
+    body: "{}",
+  });
+  assert.equal(foreignSpeech.status, 403);
+  const speechStatus = await fetch(base + "/api/speech/status", {
+    headers: { Cookie: cookie.split(";")[0] },
+  });
+  assert.equal(speechStatus.status, 200);
   const malformed = await fetch(base + "/api/assistant", {
     method: "POST",
     headers: {

@@ -55,3 +55,62 @@ test("server budget reserves atomically, tracks actual usage, caches and blocks 
     Object.assign(process.env, previous);
   }
 });
+test("speech reservations can overlap safely and have a separate finite daily allowance", async () => {
+  const previous = { ...process.env };
+  Object.assign(process.env, {
+    NODE_ENV: "development",
+    APP_ACCESS_PASSWORD: "speech-test-scope",
+    SPEECH_DAILY_REQUEST_LIMIT: "2",
+    SPEECH_DAILY_TOKEN_BUDGET: "5000",
+  });
+  delete process.env.KV_REST_API_URL;
+  delete process.env.KV_REST_API_TOKEN;
+  try {
+    const first = await reserveBudget("speech-a", 2000, "tts", "speech");
+    const second = await reserveBudget("speech-b", 2000, "asr", "speech");
+    assert.equal(first, second);
+    assert.equal((await readUsage("speech")).reservedTokens, 4000);
+    assert.equal(
+      (await readUsage()).requests,
+      0,
+      "speech never spends the text AI allowance",
+    );
+    await assert.rejects(
+      reserveBudget("speech-c", 2000, "asr", "speech"),
+      /budget/,
+    );
+    await settleBudget(
+      "speech-a",
+      2000,
+      { totalTokenCount: 120 },
+      false,
+      first,
+    );
+    await settleBudget(
+      "speech-a",
+      2000,
+      { totalTokenCount: 120 },
+      false,
+      first,
+    );
+    await settleBudget(
+      "speech-b",
+      2000,
+      { totalTokenCount: 80 },
+      false,
+      second,
+    );
+    const usage = await readUsage("speech");
+    assert.equal(usage.reservedTokens, 0);
+    assert.equal(usage.totalTokens, 200);
+    await saveAnswer("audio", { audio: "cached" }, "speech");
+    assert.equal(await cachedAnswer("audio"), null);
+    assert.deepEqual(await cachedAnswer("audio", "speech"), {
+      audio: "cached",
+    });
+  } finally {
+    for (const key of Object.keys(process.env))
+      if (!(key in previous)) delete process.env[key];
+    Object.assign(process.env, previous);
+  }
+});

@@ -1,0 +1,514 @@
+/* The user's supplied reference calls for cyan-edged glass, tinted data and a stronger typeface. */
+body {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+button,
+select {
+  font-weight: 600;
+}
+.reference-shell p,
+.reference-shell label,
+.reference-shell small {
+  font-weight: 550;
+}
+.reference-shell .nav-item,
+.reference-shell .search-trigger {
+  font-weight: 600;
+}
+.reference-dashboard .greeting h1 {
+  font-weight: 750;
+  letter-spacing: -1.05px;
+}
+.reference-dashboard .greeting > p {
+  font-weight: 550;
+}
+.reference-dashboard .glass {
+  background:
+    radial-gradient(ellipse at 4% 0%, #65dcec17, transparent 58%),
+    linear-gradient(135deg, #102c38ed, #051b25ef 72%);
+  border: 1px solid #79c9e348;
+  box-shadow:
+    inset 0 1px 0 #cbf6ff24,
+    inset 0 -1px 0 #72dffb09,
+    0 12px 32px #00121d35;
+  backdrop-filter: blur(22px);
+  border-radius: 23px;
+}
+.reference-dashboard .card-heading h2 {
+  font-weight: 750;
+  letter-spacing: -0.55px;
+}
+.reference-dashboard .card-heading p {
+  color: #afd2e0;
+  font-weight: 600;
+}
+.reference-dashboard .scene-copy strong {
+  font-weight: 700;
+}
+.reference-dashboard .scene-copy small {
+  font-weight: 600;
+}
+.reference-dashboard .chart-legend span,
+.reference-dashboard .chart-foot {
+  font-weight: 600;
+}
+.reference-dashboard .chart-legend strong,
+.donut-center strong,
+.progress-ring > strong {
+  font-weight: 750;
+}
+.reference-dashboard .project-name-row h3 {
+  font-weight: 750;
+  font-size: 21px;
+}
+.reference-dashboard .project-main p {
+  font-size: 12px;
+  font-weight: 550;
+  color: #c5e0eb;
+}
+.reference-dashboard .project-stage-bars > a {
+  font-weight: 650;
+  border: 1px solid #89d8ee16;
+  box-shadow: inset 0 1px 1px #c9f8ff0f;
+}
+.reference-dashboard .activity-row {
+  background: linear-gradient(105deg, #6ab9d016, #21414e16);
+  border-color: #8ad8ed13;
+}
+.reference-dashboard .activity-row > div > span {
+  font-weight: 600;
+  font-size: 12px;
+}
+.reference-dashboard .activity-row time {
+  font-weight: 600;
+  color: #a4c9db;
+}
+.reference-dashboard .active-project .card-title-icon > svg,
+.reference-dashboard .activity-card .card-title-icon > svg {
+  color: #9fe9fb;
+  filter: drop-shadow(0 0 7px #5edbf53b);
+}
+.reference-dashboard .polished-overview {
+  padding: 17px;
+  min-height: 0;
+  container-type: inline-size;
+}
+.reference-dashboard .polished-overview > .card-heading {
+  align-items: center;
+  margin-bottom: 0;
+}
+.polished-overview .card-title-icon {
+  gap: 11px;
+  align-items: center;
+}
+.polished-overview .gloss-icon {
+  display: grid;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  flex: none;
+  border: 1px solid #66ddf553;
+  border-radius: 13px;
+  background: radial-gradient(circle at 30% 15%, #56d9f23b, #073044b5 75%);
+  box-shadow:
+    inset 0 1px 3px #a0edff38,
+    0 0 13px #29b3e514;
+  color: #c1f6ff;
+}
+.reference-dashboard .polished-overview .gloss-action {
+  background: linear-gradient(140deg, #2f6b8280, #06283cbf);
+  border: 1px solid #73d8f652;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 4px #9ceeff28;
+  width: 35px;
+  height: 35px;
+}
+.polished-overview .overview-date {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #a1ccdf;
+  font-size: 11px;
+  font-weight: 650;
+  margin: 10px 0 12px;
+}
+.reference-dashboard .polished-overview .overview-metrics {
+  gap: 9px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-height: 0;
+}
+.polished-overview .overview-metric {
+  border: 1px solid #7bdaef0d;
+  border-radius: 16px;
+  padding: 11px 10px 19px;
+  min-width: 0;
+  min-height: 118px;
+  background: linear-gradient(150deg, #6cb9ce19, #0c34404d);
+  color: #45e4bd;
+}
+.polished-overview .metric-focus {
+  color: #4fd9fa;
+  background: linear-gradient(150deg, #51abd023, #0a2c403b);
+}
+.polished-overview .metric-productivity {
+  color: #af9af4;
+  background: linear-gradient(150deg, #a596e326, #142c463b);
+}
+.polished-overview .metric-symbol {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: currentColor;
+  position: relative;
+  margin-bottom: 8px;
+}
+.polished-overview .metric-symbol::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #072d38e0;
+}
+.polished-overview .metric-symbol svg {
+  z-index: 1;
+  filter: drop-shadow(0 0 5px currentColor);
+  width: 18px;
+  height: 18px;
+}
+.polished-overview .metric-label {
+  display: block;
+  color: #bbdfe9;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.polished-overview .overview-metric > strong {
+  font-size: clamp(19px, 5.4cqi, 26px);
+  font-weight: 800;
+  color: #f2fbff;
+  letter-spacing: -0.8px;
+  line-height: 1.3;
+  margin-top: 4px;
+}
+.polished-overview .overview-metric > strong > small {
+  font-size: 0.75em;
+  font-weight: 650;
+}
+.polished-overview .metric-note {
+  display: block;
+  position: relative;
+  z-index: 1;
+  color: #b3d9e4;
+  font-size: 11px;
+  font-weight: 650;
+  margin-top: 4px;
+}
+.polished-overview .metric-spark {
+  position: absolute;
+  width: 100%;
+  height: 30px;
+  bottom: 0;
+  left: 0;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.productivity-panel {
+  margin-top: 13px;
+  padding: 12px 10px 7px;
+  border: 1px solid #8cd7ed30;
+  border-radius: 17px;
+  background: linear-gradient(130deg, #1a4a5b32, #02162159);
+  box-shadow: inset 0 1px 0 #bdf4ff0c;
+}
+.flow-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.polished-overview h3 {
+  font-size: 13px;
+  font-weight: 750;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  letter-spacing: -0.25px;
+}
+.polished-overview h3 svg {
+  color: #8fe5f7;
+  flex: none;
+}
+.flow-heading p {
+  font-size: 11px;
+  color: #9bc5d7;
+  line-height: 1.5;
+  margin: 3px 0 0 23px;
+}
+.flow-tabs {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 20px;
+  background: #03202c9c;
+  box-shadow: inset 0 0 0 1px #8ccee416;
+  flex: none;
+}
+.flow-tabs button {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  color: #a1c8db;
+}
+.flow-tabs button[aria-pressed="true"] {
+  background: linear-gradient(110deg, #53e5ed, #30b9f3);
+  color: #042230;
+  box-shadow: 0 0 10px #3ad8f22b;
+}
+.flow-body {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+.productivity-chart {
+  height: 105px;
+  min-width: 0;
+  flex: 1;
+}
+.productivity-ring {
+  width: 87px;
+  aspect-ratio: 1;
+  position: relative;
+  flex: none;
+  padding-left: 7px;
+  border-left: 1px solid #5ca8c237;
+}
+.productivity-ring svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 7px #4ad6ee17);
+}
+.productivity-ring > div {
+  position: absolute;
+  inset: 0 0 0 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.productivity-ring strong {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+.productivity-ring span {
+  font-size: 11px;
+  color: #9eccdf;
+  font-weight: 650;
+}
+.overview-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 11px;
+}
+.task-breakdown {
+  min-width: 0;
+  padding: 0 2px;
+}
+.breakdown-track {
+  display: flex;
+  overflow: hidden;
+  border-radius: 20px;
+  height: 8px;
+  margin: 9px 0 8px;
+  background: #20404d;
+}
+.breakdown-track > span {
+  flex: none;
+}
+.completed {
+  background: #35ddba;
+}
+.in-progress {
+  background: #3ebcf2;
+}
+.pending {
+  background: #a291f1;
+}
+.breakdown-key {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: #afd5e4;
+  font-weight: 650;
+}
+.breakdown-key > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.breakdown-key i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.breakdown-key b {
+  color: #f3fbff;
+  margin-left: 2px;
+}
+.today-focus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 1px solid #5fcee867;
+  border-radius: 14px;
+  padding: 10px;
+  background:
+    linear-gradient(110deg, #0a3346dd, #0a2633b8),
+    url("/images/forest-reference.webp") center 44% / cover;
+  box-shadow: inset 0 1px 3px #74e7ff15;
+}
+.today-focus > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.today-focus small {
+  font-size: 11px;
+  color: #acd9e8;
+  display: block;
+}
+.today-focus strong {
+  font-size: 13px;
+  font-weight: 750;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 3px;
+}
+.today-focus .gloss-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.today-focus > svg {
+  color: #82eaff;
+}
+.today-focus:hover {
+  border-color: #83e8ff;
+  background-color: #0c3e50;
+}
+/* The forest trail owns its height, so expanded briefing content cannot push markers over cards. */
+.reference-dashboard {
+  height: auto;
+  max-height: none;
+  align-items: start;
+}
+.reference-dashboard .forest-workspace {
+  min-width: 0;
+}
+.reference-dashboard .focus-trail {
+  flex: none;
+  height: 430px;
+  min-height: 430px;
+}
+.reference-dashboard:has(.briefing-panel) .focus-trail {
+  min-height: 430px;
+}
+.reference-dashboard:has(.briefing-panel) .scene-priority {
+  top: 16%;
+}
+@container (min-width: 420px) {
+  .polished-overview .metric-symbol {
+    float: left;
+    margin: 0 8px 0 0;
+  }
+  .polished-overview .overview-metric {
+    min-height: 105px;
+  }
+  .flow-tabs button {
+    font-size: 11px;
+  }
+}
+@media (min-width: 1001px) {
+  .reference-dashboard {
+    grid-template-columns: minmax(0, 1fr) minmax(390px, 33vw);
+  }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .reference-dashboard .dashboard-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .reference-dashboard .polished-overview {
+    grid-column: 1 / -1;
+  }
+  .polished-overview .overview-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .productivity-chart {
+    height: 130px;
+  }
+  .productivity-ring {
+    width: 120px;
+  }
+  .productivity-ring strong {
+    font-size: 30px;
+  }
+}
+@media (max-width: 700px) {
+  .reference-dashboard .card-heading h2 {
+    font-size: 19px;
+  }
+  .reference-dashboard .card-heading p {
+    font-size: 12px;
+  }
+  .reference-dashboard .polished-overview {
+    padding: 16px;
+  }
+  .reference-dashboard .focus-trail {
+    height: 450px;
+    min-height: 450px;
+  }
+  .reference-dashboard:has(.briefing-panel) .focus-trail {
+    min-height: 450px;
+  }
+  .polished-overview .overview-metric {
+    padding: 10px 8px 18px;
+  }
+  .polished-overview .metric-label {
+    font-size: 11px;
+  }
+  .polished-overview .metric-note {
+    font-size: 11px;
+  }
+  .polished-overview .overview-metric > strong {
+    font-size: 21px;
+  }
+  .polished-overview .flow-heading p {
+    font-size: 11px;
+  }
+  .polished-overview h3 {
+    font-size: 13px;
+  }
+  .productivity-chart {
+    height: 120px;
+  }
+  .breakdown-key {
+    font-size: 11px;
+    gap: 10px;
+  }
+  .today-focus strong {
+    font-size: 12px;
+  }
+}
