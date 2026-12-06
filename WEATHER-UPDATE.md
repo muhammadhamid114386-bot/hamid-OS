@@ -18,6 +18,12 @@ Weather now uses a public fixed-location guard option; Gemini/usage endpoints re
 
 Vercel still requires `WEATHER_API_KEY` in its server environment. GitHub's existing Vercel integration deploys pushes to main. Deployment and public endpoint results should be checked after rollout; a missing provider variable cannot be repaired by a client-side key or a hardcoded secret.
 
+## Production configuration completed — December 6, 2026
+
+After the local Vercel CLI account became available, the existing `hamid-os` project and linked GitHub repository were verified. The existing local weather credential was added to the project's Production environment as a Secret through stdin, without printing it or committing it. The existing production deployment was rebuilt and aliased back to `https://hamid-os.vercel.app/` successfully.
+
+The public `/api/weather/current` endpoint then returned HTTP 200 with a non-stale Islamabad observation. A real production-browser check verified the Sunny condition selected the generated sunny forest, the weather details had no integration error, the mobile source selected `sunny-mobile.webp`, the briefing remained clear of the charts, and the sidebar height and position stayed unchanged on the long Tasks page and while scrolling. No browser runtime errors were observed. Evidence screenshots are in the ignored `artifacts/live-weather-*.png` files.
+
 ## Verification
 
 - 18 unit tests passed, including public weather / locked private AI behavior with and without a production password.
