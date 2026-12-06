@@ -230,9 +230,20 @@ export function dailyBriefing(
     );
   const period = moodForHour(hourInIslamabad(now));
   const greeting = `Good ${period}, ${data.identity?.displayName.split(" ")[0] ?? "Hamid"}.`;
-  const summary = !d.tasks.length
-    ? "Your workspace is clear. Add a task when you are ready."
-    : `${due.length} task${due.length === 1 ? "" : "s"} due today · ${completed.length} completed today${overdue.length ? ` · ${overdue.length} overdue` : ""}.`;
+  const approvedPlan = d.intelligence?.plans?.find((p) => p.date === today),
+    planned = approvedPlan?.blocks
+      .filter((b) => b.kind !== "break")
+      .reduce(
+        (sum, b) => sum + (Date.parse(b.end) - Date.parse(b.start)) / 60000,
+        0,
+      );
+  const summary =
+    (!d.tasks.length
+      ? "Your workspace is clear. Add a task when you are ready."
+      : `${due.length} task${due.length === 1 ? "" : "s"} due today · ${completed.length} completed today${overdue.length ? ` · ${overdue.length} overdue` : ""}.`) +
+    (approvedPlan
+      ? ` ${Math.round(planned ?? 0)} minutes in your approved plan.`
+      : "");
   return {
     greeting,
     summary,

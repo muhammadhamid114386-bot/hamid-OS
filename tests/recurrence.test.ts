@@ -6,6 +6,137 @@ import {
   zonedInstant,
 } from "../src/lib/recurrence";
 import { testDatabase } from "./helpers/database";
+test("Future series edits replace untouched occurrences while preserving completed and checklist-customized history", async () => {
+  const db = await testDatabase(),
+    owner = "11111111-1111-4111-8111-111111111111";
+  try {
+    await db.query(
+      "insert into auth.users(id,email) values($1,'owner@test.invalid')",
+      [owner],
+    );
+    const w = (
+      await db.query<{ id: string }>(
+        "select public.hamid_provision_founder($1,'Owner') id",
+        [owner],
+      )
+    ).rows[0].id;
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [
+      owner,
+    ]);
+    const today = (
+        await db.query<{ d: string }>(
+          "select (clock_timestamp() at time zone 'Asia/Karachi')::date::text d",
+        )
+      ).rows[0].d,
+      config = { ...defaultRecurrence(today), time: "00:00" },
+      template = {
+        title: "Original routine",
+        description: "",
+        priority: "Medium",
+        minutes: 20,
+        category: "Planning",
+        tags: [],
+        checklist: ["Review"],
+      },
+      rule = crypto.randomUUID(),
+      replacementId = crypto.randomUUID();
+    await db.exec("set role authenticated");
+    const command = async (c: unknown) => {
+      const rev = (
+        await db.query<{ r: number }>(
+          "select data_revision r from public.workspaces where id=$1",
+          [w],
+        )
+      ).rows[0].r;
+      return db.query(
+        "select public.hamid_recurrence_command($1,$2,$3,$4::jsonb)",
+        [w, rev, crypto.randomUUID(), JSON.stringify(c)],
+      );
+    };
+    await command({
+      action: "create",
+      id: rule,
+      enabled: true,
+      config,
+      template,
+    });
+    await db.exec("reset role");
+    await db.query(
+      "select hamid_private.run_recurrence(($1::date+2+time '12:00') at time zone 'Asia/Karachi')",
+      [today],
+    );
+    const tasks = (
+      await db.query<{ id: string }>(
+        "select id from public.tasks where recurrence_rule_id=$1 order by occurrence_key",
+        [rule],
+      )
+    ).rows;
+    assert.equal(tasks.length, 3);
+    assert.equal(
+      (await db.query("select * from public.recurrence_exceptions")).rows
+        .length,
+      0,
+    );
+    await db.exec("set role authenticated");
+    await db.query("update public.tasks set status='Done' where id=$1", [
+      tasks[0].id,
+    ]);
+    await db.query(
+      "update public.subtasks set title='Customized checklist' where task_id=$1",
+      [tasks[1].id],
+    );
+    await command({
+      action: "replace_future",
+      id: rule,
+      replacementId,
+      config,
+      template: { ...template, title: "Revised routine" },
+    });
+    await db.exec("reset role");
+    assert.equal(
+      (
+        await db.query(
+          "select * from public.tasks where id=$1 and archived_at is not null",
+          [tasks[2].id],
+        )
+      ).rows.length,
+      1,
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select * from public.tasks where id=$1 and status='Done' and archived_at is null",
+          [tasks[0].id],
+        )
+      ).rows.length,
+      1,
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select * from public.tasks where id=$1 and archived_at is null",
+          [tasks[1].id],
+        )
+      ).rows.length,
+      1,
+    );
+    await db.query(
+      "select hamid_private.run_recurrence(($1::date+2+time '12:00') at time zone 'Asia/Karachi')",
+      [today],
+    );
+    assert.equal(
+      (
+        await db.query(
+          "select * from public.tasks where recurrence_rule_id=$1",
+          [replacementId],
+        )
+      ).rows.length,
+      1,
+    );
+  } finally {
+    await db.close();
+  }
+});
 test("Calendar recurrence handles weekly anchors, month overflow, leap years and DST", () => {
   const c = defaultRecurrence("2026-01-31");
   assert.deepEqual(

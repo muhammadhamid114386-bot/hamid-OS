@@ -119,7 +119,7 @@ export function ProductivityInsights({
   );
 }
 export function DailyReview() {
-  const { data, now } = useWorkspace(),
+  const { now } = useWorkspace(),
     today = dateKey(now),
     [date, setDate] = useState(today);
   return (

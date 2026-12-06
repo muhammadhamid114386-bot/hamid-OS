@@ -40,6 +40,17 @@ export const recurrenceCommand = z.discriminatedUnion("action", [
     .refine((r) => r.kind !== "reschedule" || !!r.at),
 ]);
 export interface IntelligenceData {
+  health?: {
+    enabled: boolean;
+    recurrence: boolean;
+    reminders: boolean;
+    workflows: boolean;
+    lastRunAt: string | null;
+    lastStatus: string | null;
+    errors: number | null;
+    failedSchedules: number;
+    failedWorkflows: number;
+  };
   reflections?: import("./productivity").DailyReflection[];
   focusHours?: { date: string; hour: number; seconds: number }[];
   milestoneCompletions?: { id: string; at: string }[];

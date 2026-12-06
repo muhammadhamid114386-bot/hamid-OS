@@ -129,6 +129,12 @@ function taskDeadline(t: Task) {
       : undefined;
 }
 export function taskReadiness(t: Task, data: WorkspaceData) {
+  const linkedProject = data.projects.find((p) => p.id === t.projectId);
+  if (
+    linkedProject &&
+    (linkedProject.archivedAt || linkedProject.status !== "Active")
+  )
+    return "Project is paused, completed or archived";
   const id = data.intelligence?.traits?.[t.id]?.milestoneId;
   if (!id) return "";
   const p = data.projects.find((p) => p.id === t.projectId),
@@ -210,7 +216,16 @@ export function validatePlan(
     if (
       b.locked &&
       !unlockIds.includes(b.id) &&
-      !blocks.some((x) => JSON.stringify(x) === JSON.stringify(b))
+      !blocks.some(
+        (x) =>
+          x.id === b.id &&
+          x.taskId === b.taskId &&
+          x.kind === b.kind &&
+          x.title === b.title &&
+          Date.parse(x.start) === Date.parse(b.start) &&
+          Date.parse(x.end) === Date.parse(b.end) &&
+          x.locked === b.locked,
+      )
     )
       throw Error("Unlock a commitment before changing it.");
   const cap = Math.min(

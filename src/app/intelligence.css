@@ -478,6 +478,14 @@
 .intelligence-proposal .task-form {
   margin-top: 16px;
 }
+.today-layout > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.today-layout > div:first-child > .workspace-panel {
+  margin-top: 0;
+}
 .proposal-block {
   padding: 15px 0;
   border-top: 1px solid rgba(159, 207, 225, 0.16);

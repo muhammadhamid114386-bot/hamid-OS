@@ -316,7 +316,14 @@ export function MyDayView() {
       t.completedAt &&
       dateKey(new Date(t.completedAt)) === today,
   );
-  const minutes = scheduled.reduce((s, t) => s + t.minutes, 0);
+  const accepted = data.intelligence?.plans?.find((p) => p.date === today);
+  const minutes =
+    accepted?.blocks
+      .filter((b) => b.kind !== "break")
+      .reduce(
+        (sum, b) => sum + (Date.parse(b.end) - Date.parse(b.start)) / 60000,
+        0,
+      ) ?? 0;
   return (
     <div className="workspace-page">
       <PageHeading
@@ -360,7 +367,7 @@ export function MyDayView() {
             ))}
           </section>
           {[
-            ["On today’s plan", scheduled],
+            ["Due today", scheduled],
             ["Needs a little attention", overdue],
             ["Already moved forward", complete],
           ].map(([title, tasks]) => (
@@ -390,8 +397,9 @@ export function MyDayView() {
             <Focus size={26} />
             <h2>A little room to focus.</h2>
             <p>
-              You have {Math.round((minutes / 60) * 10) / 10} hours planned for
-              today.
+              {accepted
+                ? `You have ${Math.round(minutes / 6) / 10} hours in today’s approved plan.`
+                : "Review and approve a plan to reserve time for today."}
             </p>
             <div className="progress-track">
               <i

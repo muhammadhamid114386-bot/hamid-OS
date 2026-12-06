@@ -606,6 +606,22 @@ export function WorkflowSettings() {
         </p>
       </div>
       <div className="glass settings-panel">
+        {data.intelligence?.health && (
+          <p className="small muted" role="status">
+            Background processing:{" "}
+            {data.intelligence.health.enabled ? "enabled" : "paused"}
+            {data.intelligence.health.lastRunAt
+              ? ` · Last check ${new Intl.DateTimeFormat("en", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" }).format(new Date(data.intelligence.health.lastRunAt))}`
+              : ""}
+            {data.intelligence.health.errors
+              ? " · A recent check needs attention"
+              : ""}
+            {data.intelligence.health.failedSchedules ||
+            data.intelligence.health.failedWorkflows
+              ? ` · ${data.intelligence.health.failedSchedules} schedules and ${data.intelligence.health.failedWorkflows} workflow runs need review`
+              : ""}
+          </p>
+        )}
         <div className="card-heading">
           <h3>
             <Workflow size={18} /> Your workflows

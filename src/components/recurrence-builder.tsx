@@ -312,7 +312,8 @@ function RuleControls({ rule: r }: { rule: RecurrenceRule }) {
           }}
         >
           <p>
-            Edit this and future occurrences. Existing completed or individually
+            Edit this and future occurrences. Untouched pending tasks are
+            replaced on the next background check. Completed or individually
             edited tasks stay intact.
           </p>
           <label>

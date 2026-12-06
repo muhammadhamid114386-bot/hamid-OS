@@ -73,3 +73,74 @@ Migration `20261206200000` adds atomic intelligent-plan/recurrence approval rece
 Analytics separates saved plan minutes from actual logged focus, counts distinct planned tasks, computes on-time outcomes using exact/date-only deadlines, shows category output and the most logged focus hour. Estimate calibration uses median actual/estimated duration only after five completed meaningful task samples per category. Closed timer sessions qualify; imported/running/paused or invalid samples are excluded from calibration. Duplicate session IDs do not double count. No motivation/health or fabricated productivity score is introduced.
 
 My Day adds factual daily review, persisted reflection and selected carry-forward tasks. Carry-forward creates a reviewable tomorrow plan and does not silently alter task deadlines. AI day analysis is opt-in. Migration `20261206210000` adds reflections and actual hourly segment aggregates, apportioned across hour boundaries so totals reconcile. SQL scope/aggregation tests and hosted rollback checks passed. At this checkpoint all 44 tests and the production build pass; lint/type checking pass. Current snapshot bounds retain 90 accepted plans/reflections and 200 notification events; execution history pages separately. Next: integrated UI checks, security hardening, centralized Cron health/retention and production rollout.
+
+### 04.8–04.9 integrated verification — complete
+
+Production-mode browser fixtures passed for recurring-task creation/disabled default/month-end policy, approved-plan persistence and locks, 15-minute snooze, workflow disabled save/explicit activation, fixed sidebar height, 390px My Day/Tasks/Planner/Settings/Analytics, and the 1366×768 one-screen Overview. Fixtures stay inside intercepted browser HTTP responses, never in hosted business tables. Screenshots in ignored `artifacts/phase04-*` were inspected; forest styling, voice dock and overview composition remain intact. Existing cloud CRUD/failure/conflict UI tests and real two-login preference sync/refresh-token tests also passed; the tested preference was restored.
+
+One actual `gemini-3.5-flash-lite` request returned a valid `plan_day` proposal with requested 45-minute availability and a server-built timeline. Cache replay succeeded. No proposal was approved and the real task stayed unchanged. Existing voice/ASR and provider budget tests pass; no voice provider/configuration was replaced in Phase 04.
+
+Final local suite: **46 passed**, lint **zero warnings**, TypeScript and production build passed. Hosted introspection: **27/27 public tables have RLS**; no ordinary authenticated/anonymous execution permission exists for private workers. Hosted types were regenerated from the actual project. Security advisor reports the intentionally authenticated, owner-guarded transactional `SECURITY DEFINER` RPCs and the pre-existing Supabase leaked-password-protection setting; no new public-worker or RLS gap was reported. RPC guard/idempotency/foreign-scope tests cover the intended definer boundary. Auth leaked-password checking remains a project-level limitation, not a silently enabled paid feature.
+
+Migration `20261206220000` adds a default-disabled central worker switch, per-engine switches, health and safe operational logs. `20261206230000` adds project-readiness validation, immutable lock comparison support, occurrence checklist overrides and future-series replacement guards. Untouched pending future occurrences are archived and replaced on the next check; completed/customized history is preserved. Private worker execution and enablement fail for ordinary roles. Hosted central-worker rollback check passed.
+
+## Operating guide
+
+### Recurrence
+
+Tasks → New task → Schedule → Recurring schedule. Review the date preview and choose explicit activation; otherwise the rule is saved paused. Tasks → Recurring tasks manages pause/resume/stop, future edits and skipping. The task drawer edits one generated occurrence; its completion, deadline and checklist are independent of the template. An occurrence is identified by `(rule UUID, original local calendar date)` and keeps its original instant even after rescheduling. Calendar rules support interval days, selected weekly days, dates/last day monthly, and yearly month/date. Short months explicitly clamp or skip. DST gaps shift forward and repeated times use the later instant, matching PostgreSQL and Temporal tests. Maximum intervals: 365 days / 52 weeks / 12 months / 4 years. Catch-up is 0–30 days, default 7; at most 10 occurrences per rule and 50 per tick. Missed dates outside that window are not backfilled. Count limits count actually generated tasks, including subsequently deleted occurrences, and exclude skipped dates. Pause/resume retains the original anchor and applies bounded catch-up.
+
+### Daily planning
+
+Settings → Daily planning configures workdays, focus blocks, breaks, unknown-duration default, deep-work preference, capacity buffer and IANA timezone. Existing work start/end and capacity settings also apply. An end time at/before start means overnight work. My Day/Planner build drafts from ready real tasks, ranked by pins, overdue/today, priority, in-progress work and milestone readiness. Earlier incomplete milestones and paused/completed/archived projects are excluded. Long work is split into focus blocks with breaks. Unknown estimates are labeled assumptions. Overflow/deadline risks stay visible rather than changing due dates. Add fixed commitments or edit block times, explicitly unlock saved commitments, then approve. Task/fixed minutes count toward capacity; break wall time is checked for overlap. Other accepted dates are checked too. Exact future deadlines and date-only end-of-day deadlines are enforced, while already overdue work may be planned for recovery with a warning.
+
+### Reminders and browser delivery
+
+Settings → Reminders controls categories, quiet hours and review times (Islamabad). Existing reminders master switch remains authoritative. The bell shows actual unread notifications and Active/Snoozed/History views. Open/read/complete/snooze/dismiss do not change deadlines. Event keys include the relevant task deadline/completion epoch or plan/milestone identity; status changes/deadline edits cancel stale versions. Snooze expiry re-delivers the same event. Browser delivery requests permission only from its explicit button; denial/unsupported browsers retain in-app reminders. Delivery is atomically claimed once across devices. It requires an open visible app. **Closed-browser Web Push is deferred**; the server still creates in-app events while closed.
+
+### Workflows
+
+Settings → Workflow automation builds up to three controlled actions per rule. Defaults are disabled. Review the complete WHEN/IF/THEN preview before explicit activation. Rule edits reset their activation boundary; no historical task event backfill occurs. Daily/weekly rules generate one event per local date, not one job per rule. Event and action keys deduplicate retries. Workflow-origin/depth-one events cannot trigger another workflow. A failed run rolls all its actions back; retries occur after approximately 1 then 5 minutes, at most three attempts. Invalid targets are skipped or logged with safe error codes and readable UI explanations. Completed tasks are never automatically reopened; existing deadlines and assignees are never altered. At most 50 automatic follow-up tasks per Islamabad day. History uses cursor pagination; no raw task descriptions are stored in operational errors.
+
+### AI and voice
+
+Use “plan my day”, “plan tomorrow”, “aaj ka plan banao”, “kal ka plan banao”, or ask for workload. These simple requests use local calculations. Complex prioritization, recovery, project breakdown and day review use the existing configured Gemini model. Compact server context includes at most 12 tasks, five projects, six milestones per project and 12 locked blocks, plus numeric plan/focus/review aggregates. Descriptions, project notes and reflection prose are omitted. Existing limits remain 8 text requests / 10,000 reserved/actual tokens per Islamabad day unless explicitly configured otherwise; default output is 300 tokens, opt-in detailed planning at most 1,000. No automatic model fallback/retry is added. Proposals are reviewed, scope/availability/deadline/lock/capacity validated and transactionally recorded. A success label follows database success. Voice uses the same local/AI/action routing and existing Google transcription / ElevenLabs Will output.
+
+### Productivity and review
+
+Analytics separates actual focus from estimates and accepted-plan time. On-time percentage uses only completed tasks with a due date, and exact timestamps when available. Planned completion counts distinct task IDs. Hourly focus apportions actual segments across boundaries; “most logged hour” describes logging, not a claim about personal performance. Calibration requires at least five completed tasks in the same category with meaningful closed timer measurements; otherwise insufficient data is shown. Imported/running/paused samples and missing estimates are excluded. My Day saves optional reflections, records selected pending carry-forward tasks and previews tomorrow’s plan before approval. Deadlines are preserved. AI review is explicit and receives facts, not private reflection prose.
+
+### Scheduler, retention and rollback
+
+Use the **existing Supabase project only**. Apply migrations with official Supabase CLI, run rollback SQL checks, deploy app code, then run `scripts/phase04-enable-cron.sql`. It installs native `pg_cron` if needed and registers exactly one named minute job, `hamid-phase04-minute`, calling `hamid_private.phase04_tick()`. No public HTTP worker, service key in the browser, extra cloud database or per-task cron job is used. Worker and stage advisory locks plus unique logical keys prevent duplicates. Each tick processes bounded batches; per-engine failures are isolated and logged. Private controls `enabled/recurrence/reminders/workflows` can pause rollout independently. Settings displays last processing check and failure counts.
+
+To roll back scheduling, run `scripts/phase04-disable-cron.sql`: it disables only the named HAMID job and master switch, preserving business/history records and other projects’ jobs. Application code may revert to the previous release because schema changes are additive. Never drop Cron or truncate tasks to undo this release. Worker logs retain 30 days in bounded deletions; terminal notifications/actions and processed/depth-one event payloads retain 90 days. Workflow runs/action receipts and operation receipts remain for history/idempotency; tasks/plans/reflections are not automatically purged. Monitor private `worker_runs` and `cron.job_run_details`, or the guarded health summary. Operator scripts must run through authorized CLI, never a client-exposed SQL endpoint.
+
+Snapshot limits: 90 recent accepted plans and reflections, 200 recent notification events; workflow history pages in batches of 20 (maximum 50 per request). Calibration can include earlier work cycles before the latest completion of a task, so it is a suggestion rather than a certified duration. Weekly/monthly task trends continue to use real existing charts. Mobile uses stacked forms/timelines and the existing bottom navigation. Optional closed-browser Web Push, calendar sync and external messaging are outside this release.
+
+## Required implementation report (22 items)
+
+| # | Item | Status / evidence |
+| --- | --- | --- |
+| 1 | Repository audit | Complete and tested — baseline and hosted catalogue recorded above |
+| 2 | Existing features reused | Complete and tested — shared provider, Auth, task editor, bell, assistant, voice and charts |
+| 3 | Database migrations | Complete and tested — eight Phase 04 migrations from recurrence foundation through final guards |
+| 4 | New tables | Complete and tested — 14 public tables added (27 total); private bounded worker/control/check tables |
+| 5 | RLS | Complete and tested — 27/27 public tables; owner RPC guard tests; private workers denied |
+| 6 | Recurrence | Complete and tested — calendar, DST, duplicates, pause/resume, edits, checklist/history preservation |
+| 7 | Scheduler | Implemented but not fully tested — central worker hosted check passed; actual Cron activation/run pending rollout |
+| 8 | Smart Planner | Complete and tested — local/SQL/browser capacity, conflicts, locks and approval |
+| 9 | Reminder engine | Complete and tested — stable events, snooze, stale cancellation, real unread and history |
+| 10 | Browser notifications | Implemented but not fully tested — explicit permission and atomic claim covered; actual OS delivery not manually verified. Closed-browser Web Push deferred |
+| 11 | Automation | Complete and tested — explicit activation, controlled actions, logs, retry atomicity, duplicates and loops |
+| 12 | Gemini planning | Complete and tested — real model plan and cache replay, typed constraints and approval receipt tests |
+| 13 | Voice commands | Complete and tested — common local/AI/action routing; existing provider tests pass |
+| 14 | Focus intelligence | Complete and tested — actual/estimated separation, sample threshold, segment totals and reflection scope |
+| 15 | Frontend | Complete and tested — existing forest design preserved; existing-screen controls and actual snapshots |
+| 16 | Mobile | Complete and tested — 390px five-route checks, screenshots and no horizontal page overflow |
+| 17 | Security | Complete and tested for changed code — private worker denial, scope/RLS, stale revisions, safe action boundaries; pre-existing Auth advisor limitation documented |
+| 18 | Database tests | Complete and tested — local PostgreSQL plus hosted rollback scripts; no production fixtures retained |
+| 19 | Production build | Complete and tested — Next 16.5 build, TypeScript, lint and 46 tests pass |
+| 20 | Vercel | Implemented but not fully tested — production-mode staging passed; existing project deployment pending rollout |
+| 21 | Known limitations | Complete — listed above, including Web Push, bounded snapshots and data sufficiency |
+| 22 | Remaining tasks | Actual production deployment, Cron activation and production smoke verification before release sign-off |
