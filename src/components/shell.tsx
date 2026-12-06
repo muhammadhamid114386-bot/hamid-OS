@@ -47,6 +47,7 @@ import { useBriefing } from "./briefing-provider";
 import { forestScene } from "@/lib/forest-scenes";
 import { ForestBackground } from "./forest-background";
 import { CloudFocusDialog } from "./focus-dialog";
+import { BrowserNotificationDelivery } from "./notification-settings";
 export function Brand({ large = false }: { large?: boolean }) {
   return (
     <span className={`brand ${large ? "brand-large" : ""}`}>
@@ -149,7 +150,8 @@ function Intro({ onDone }: { onDone: () => void }) {
   ) : null;
 }
 export function Shell({ children }: { children: ReactNode }) {
-  const { data, now, ready, notice, notify, setEditTask } = useWorkspace();
+  const { data, now, ready, notice, notify, setEditTask, intelligenceCommand } =
+    useWorkspace();
   const pathname = usePathname();
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -253,7 +255,11 @@ export function Shell({ children }: { children: ReactNode }) {
             onClick={() => setNotifications((o) => !o)}
           >
             <Bell size={25} />
-            <i />
+            {!!data.intelligence?.unreadCount && data.preferences.reminders && (
+              <span className="notification-count">
+                {Math.min(data.intelligence.unreadCount, 99)}
+              </span>
+            )}
           </button>
           <Link href="/settings" className="profile">
             <span className="avatar">H</span>
@@ -353,11 +359,12 @@ export function Shell({ children }: { children: ReactNode }) {
           <span>Small wins. Bigger vision.</span>
         </blockquote>
         <VoiceControl />
+        <BrowserNotificationDelivery />
       </footer>
       {notifications && (
         <div className="notification-popover glass">
           <div className="card-heading">
-            <h2>Your activity</h2>
+            <h2>Notifications</h2>
             <button
               className="icon-button"
               aria-label="Close notifications"
@@ -366,7 +373,19 @@ export function Shell({ children }: { children: ReactNode }) {
               <X size={16} />
             </button>
           </div>
-          {data.preferences.reminders && <ReminderList />}
+          {!!data.intelligence?.unreadCount && (
+            <button
+              className="subtle-link"
+              onClick={() =>
+                void intelligenceCommand("notifications", {
+                  action: "read_all",
+                })
+              }
+            >
+              Mark all read
+            </button>
+          )}
+          {data.preferences.reminders && <ReminderList limit={50} history />}
           {data.activity.slice(0, 4).map((a) => (
             <div className="notification-entry" key={a.id}>
               <span>{a.text}</span>

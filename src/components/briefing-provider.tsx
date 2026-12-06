@@ -23,11 +23,17 @@ type Store = {
   introComplete: boolean;
   finishIntro: () => void;
   dismissBriefing: () => void;
-  acknowledge: (reminder: Reminder, action: "snooze" | "dismiss") => void;
+  acknowledge: (
+    reminder: Reminder,
+    action: "snooze" | "dismiss",
+    until?: number,
+  ) => void;
+  markRead: (reminder: Reminder) => void;
 };
 const Context = createContext<Store | null>(null);
 export function BriefingProvider({ children }: { children: ReactNode }) {
-  const { data, now, notify, mode, update } = useWorkspace(),
+  const { data, now, notify, mode, update, intelligenceCommand } =
+      useWorkspace(),
     { weather, status } = useWeather();
   const [acks, setAcks] = useState<Record<string, Acknowledgment>>({}),
     [dismissed, setDismissed] = useState(false);
@@ -46,7 +52,31 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
     now,
     mode === "cloud" ? data.reminderState : acks,
   );
-  async function acknowledge(reminder: Reminder, action: "snooze" | "dismiss") {
+  async function acknowledge(
+    reminder: Reminder,
+    action: "snooze" | "dismiss",
+    chosenUntil?: number,
+  ) {
+    if (mode === "cloud" && data.intelligence?.notifications) {
+      const ok = await intelligenceCommand("notifications", {
+        action,
+        id: reminder.id,
+        ...(action === "snooze"
+          ? {
+              until: new Date(
+                chosenUntil ?? now.getTime() + 3600000,
+              ).toISOString(),
+            }
+          : {}),
+      });
+      if (ok)
+        notify(
+          action === "snooze"
+            ? "Reminder snoozed. Task deadline unchanged."
+            : "Reminder dismissed.",
+        );
+      return;
+    }
     const until =
       now.getTime() +
       (action === "snooze"
@@ -86,6 +116,13 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
         finishIntro,
         dismissBriefing: () => setDismissed(true),
         acknowledge,
+        markRead: (r) => {
+          if (mode === "cloud" && data.intelligence?.notifications)
+            void intelligenceCommand("notifications", {
+              action: "read",
+              id: r.id,
+            });
+        },
       }}
     >
       {children}

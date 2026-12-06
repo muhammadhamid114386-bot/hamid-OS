@@ -197,6 +197,7 @@ export function WorkspaceProvider({
     };
     window.addEventListener("focus", focus);
     document.addEventListener("visibilitychange", focus);
+    const poll = setInterval(focus, 60000);
     const {
       data: { subscription },
     } = browserSupabase().auth.onAuthStateChange((event) => {
@@ -208,6 +209,7 @@ export function WorkspaceProvider({
     });
     return () => {
       window.removeEventListener("focus", focus);
+      clearInterval(poll);
       document.removeEventListener("visibilitychange", focus);
       subscription.unsubscribe();
     };

@@ -13,15 +13,116 @@ import {
 import { useWorkspace } from "./provider";
 import { useBriefing } from "./briefing-provider";
 import { useSpeech } from "./speech-provider";
-export function ReminderList({ limit = 3 }: { limit?: number }) {
-  const { reminders, acknowledge } = useBriefing(),
+import { dateKey, shiftDate } from "@/lib/domain";
+import { zonedInstant } from "@/lib/recurrence";
+import { notificationReminder } from "@/lib/notifications";
+import type { Reminder } from "@/lib/intelligence";
+function SnoozeMenu({ reminder: r }: { reminder: Reminder }) {
+  const { acknowledge } = useBriefing(),
+    { now } = useWorkspace();
+  const [custom, setCustom] = useState("");
+  return (
+    <details className="snooze-menu">
+      <summary aria-label={`Snooze ${r.title}`} title="Snooze reminder">
+        <Clock3 size={14} />
+      </summary>
+      <div className="glass">
+        <button
+          onClick={() => acknowledge(r, "snooze", now.getTime() + 15 * 60000)}
+        >
+          15 minutes
+        </button>
+        <button
+          onClick={() => acknowledge(r, "snooze", now.getTime() + 3600000)}
+        >
+          1 hour
+        </button>
+        <button
+          onClick={() =>
+            acknowledge(
+              r,
+              "snooze",
+              Date.parse(
+                zonedInstant(
+                  shiftDate(dateKey(now), 1),
+                  "09:00",
+                  "Asia/Karachi",
+                ),
+              ),
+            )
+          }
+        >
+          Tomorrow · 9 AM
+        </button>
+        <label>
+          Custom · Islamabad
+          <input
+            aria-label={`Custom snooze ${r.title}`}
+            type="datetime-local"
+            value={custom}
+            onChange={(e) => setCustom(e.target.value)}
+          />
+        </label>
+        <button
+          disabled={!custom}
+          onClick={() => {
+            if (custom) {
+              const [d, t] = custom.split("T");
+              acknowledge(
+                r,
+                "snooze",
+                Date.parse(zonedInstant(d, t, "Asia/Karachi")),
+              );
+            }
+          }}
+        >
+          Apply snooze
+        </button>
+      </div>
+    </details>
+  );
+}
+export function ReminderList({
+  limit = 3,
+  history = false,
+}: {
+  limit?: number;
+  history?: boolean;
+}) {
+  const { reminders, acknowledge, markRead } = useBriefing(),
     { data, completeTask, setEditTask } = useWorkspace();
+  const [tab, setTab] = useState("Active");
+  const items =
+    tab === "Active"
+      ? reminders
+      : (data.intelligence?.notifications ?? [])
+          .filter((e) =>
+            tab === "Snoozed"
+              ? e.status === "snoozed"
+              : ["dismissed", "cancelled", "pending"].includes(e.status),
+          )
+          .map((e) => ({
+            ...notificationReminder(e),
+            detail: `${e.status}${e.snoozed_until ? " · " + new Intl.DateTimeFormat("en", { timeZone: "Asia/Karachi", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(e.snoozed_until)) : ""} · ${e.detail}`,
+          }));
   return (
     <div className="smart-reminders">
-      {reminders.slice(0, limit).map((r) => {
+      {history && data.intelligence?.notifications && (
+        <div className="tabs notification-tabs">
+          {["Active", "Snoozed", "History"].map((t) => (
+            <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
+      {items.slice(0, limit).map((r) => {
         const task = data.tasks.find((t) => t.id === r.taskId);
         return (
-          <div className="smart-reminder" key={r.id}>
+          <div
+            className={`smart-reminder ${!r.readAt ? "reminder-unread" : ""}`}
+            key={r.id}
+          >
             <div>
               <strong>{r.title}</strong>
               <small>{r.detail}</small>
@@ -32,7 +133,10 @@ export function ReminderList({ limit = 3 }: { limit?: number }) {
                   <button
                     title="Open or reschedule task"
                     aria-label={`Open ${r.title}`}
-                    onClick={() => setEditTask(task)}
+                    onClick={() => {
+                      markRead(r);
+                      setEditTask(task);
+                    }}
                   >
                     <CalendarDays size={14} />
                   </button>
@@ -45,17 +149,18 @@ export function ReminderList({ limit = 3 }: { limit?: number }) {
                   </button>
                 </>
               ) : (
-                <Link href={`/projects/${r.projectId}`} title="Open project">
+                <Link
+                  href={
+                    r.href ??
+                    (r.projectId ? `/projects/${r.projectId}` : "/today")
+                  }
+                  title="Open reminder"
+                  onClick={() => markRead(r)}
+                >
                   Open
                 </Link>
               )}
-              <button
-                title="Snooze reminder for 1 hour"
-                aria-label={`Snooze ${r.title}`}
-                onClick={() => acknowledge(r, "snooze")}
-              >
-                <Clock3 size={14} />
-              </button>
+              {tab !== "History" && <SnoozeMenu reminder={r} />}
               <button
                 title="Dismiss reminder"
                 aria-label={`Dismiss reminder ${r.title}`}
@@ -67,8 +172,12 @@ export function ReminderList({ limit = 3 }: { limit?: number }) {
           </div>
         );
       })}
-      {!reminders.length && (
-        <p className="small muted">You are all caught up on urgent tasks.</p>
+      {!items.length && (
+        <p className="small muted">
+          {tab === "Active"
+            ? "You are all caught up on current reminders."
+            : "No notifications in this view."}
+        </p>
       )}
     </div>
   );

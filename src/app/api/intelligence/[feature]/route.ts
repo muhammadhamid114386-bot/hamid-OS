@@ -7,6 +7,7 @@ import {
   recurrenceCommand,
 } from "@/lib/intelligence-types";
 import { plannerCommand, validatePlan } from "@/lib/planner";
+import { notificationCommand } from "@/lib/notifications";
 import { guard } from "@/lib/server-access";
 import { workspaceFailure } from "../../workspace/route";
 import type { Json } from "@/lib/supabase/database.types";
@@ -20,7 +21,7 @@ export async function POST(
   try {
     const identity = await verifiedWorkspace(),
       { feature } = await ctx.params;
-    if (!["recurrence", "planner"].includes(feature))
+    if (!["recurrence", "planner", "notifications"].includes(feature))
       throw new WorkspaceError("Unknown command.", 422, "validation");
     const raw = await req.text();
     if (raw.length > 64000)
@@ -28,7 +29,11 @@ export async function POST(
     const p = intelligenceCommandSchema.parse(JSON.parse(raw)),
       client = await serverSupabase();
     const command = (
-      feature === "recurrence" ? recurrenceCommand : plannerCommand
+      feature === "recurrence"
+        ? recurrenceCommand
+        : feature === "planner"
+          ? plannerCommand
+          : notificationCommand
     ).parse(p.command);
     if (feature === "planner" && command.action === "accept") {
       const current = await loadWorkspace(client, identity);
@@ -54,10 +59,12 @@ export async function POST(
         );
       }
     }
-    const { error } = await client.rpc(
+    const { data: result, error } = await client.rpc(
       feature === "recurrence"
         ? "hamid_recurrence_command"
-        : "hamid_planner_command",
+        : feature === "planner"
+          ? "hamid_planner_command"
+          : "hamid_notification_command",
       {
         p_workspace: identity.workspaceId,
         p_revision: p.revision,
@@ -66,7 +73,17 @@ export async function POST(
       },
     );
     if (error) databaseError(error);
-    return NextResponse.json(await loadWorkspace(client, identity), {
+    const workspace = await loadWorkspace(client, identity);
+    if (
+      feature === "notifications" &&
+      command.action === "browser_claim" &&
+      result &&
+      typeof result === "object" &&
+      !Array.isArray(result)
+    )
+      workspace.intelligence!.browserBatch = (result.browserBatch ??
+        []) as string[];
+    return NextResponse.json(workspace, {
       headers: privateHeaders,
     });
   } catch (error) {

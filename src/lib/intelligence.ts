@@ -8,6 +8,10 @@ import {
 } from "./domain";
 import { CurrentWeather, staleWeather } from "./weather";
 import { focusMinutes } from "./focus-time";
+import {
+  notificationReminder,
+  defaultNotificationSettings,
+} from "./notifications";
 export const FOUNDER = {
   workspaceId: "hamid-personal",
   userId: "hamid-founder",
@@ -45,6 +49,8 @@ export function scopedData(
   };
 }
 export interface Reminder {
+  href?: string;
+  readAt?: string;
   id: string;
   taskId?: string;
   projectId?: string;
@@ -57,7 +63,11 @@ export interface Reminder {
     | "priority"
     | "active"
     | "milestone"
-    | "project";
+    | "project"
+    | "plan"
+    | "review"
+    | "recurrence"
+    | "workflow";
   critical: boolean;
   score: number;
 }
@@ -73,6 +83,49 @@ export function selectReminders(
   const d = scopedData(data),
     today = dateKey(now),
     soon = shiftDate(today, 2);
+  if (data.intelligence?.notifications) {
+    const settings = {
+      ...defaultNotificationSettings,
+      ...data.intelligence.notificationSettings,
+    };
+    if (!data.preferences.reminders) return [];
+    return data.intelligence.notifications
+      .filter((e) => {
+        if (
+          e.status !== "delivered" ||
+          (e.expires_at && Date.parse(e.expires_at) <= now.getTime())
+        )
+          return false;
+        const task = e.task_id
+          ? d.tasks.find((t) => t.id === e.task_id)
+          : undefined;
+        if (
+          e.task_id &&
+          (!task ||
+            task.status === "Done" ||
+            task.archivedAt ||
+            task.notificationEpoch !== e.task_epoch)
+        )
+          return false;
+        return {
+          overdue: settings.overdue,
+          today: settings.dueToday,
+          upcoming: settings.dueSoon,
+          priority: settings.priority,
+          active: settings.priority,
+          milestone: settings.milestones,
+          project: settings.milestones,
+          plan: settings.plans,
+          review: settings.reviews,
+          recurrence: settings.recurrence,
+          workflow: true,
+        }[e.kind];
+      })
+      .sort(
+        (a, b) => b.score - a.score || b.created_at.localeCompare(a.created_at),
+      )
+      .map(notificationReminder);
+  }
   const reminders: Reminder[] = [];
   for (const t of d.tasks) {
     if (t.status === "Done") continue;
@@ -236,16 +289,14 @@ export function assistantContext(
         d.sessions.find((s) => s.status === "running" || s.status === "paused")
           ?.taskId ?? null,
     },
-    goals: d.goals
-      .slice(0, 5)
-      .map((g) => ({
-        id: g.id,
-        name: g.name.slice(0, 100),
-        current: g.current,
-        target: g.target,
-        unit: g.unit.slice(0, 80),
-        deadline: g.deadline,
-      })),
+    goals: d.goals.slice(0, 5).map((g) => ({
+      id: g.id,
+      name: g.name.slice(0, 100),
+      current: g.current,
+      target: g.target,
+      unit: g.unit.slice(0, 80),
+      deadline: g.deadline,
+    })),
     tasks: relevant.map(
       ({ id, title, status, priority, due, projectId, workspaceId }) => ({
         id,

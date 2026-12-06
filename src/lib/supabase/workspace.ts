@@ -140,6 +140,7 @@ export async function loadWorkspace(
         recurrenceRuleId: t.recurrence_rule_id ?? undefined,
         occurrenceKey: t.occurrence_key ?? undefined,
         originalScheduledAt: t.original_scheduled_at ?? undefined,
+        notificationEpoch: t.notification_epoch,
         minutes: t.estimated_minutes,
         category: t.category as Task["category"],
         tags: t.tags,

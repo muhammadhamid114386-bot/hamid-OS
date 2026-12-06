@@ -14,6 +14,7 @@ import { PageHeading } from "./workspace-views";
 import { IntelligenceSettings } from "./intelligence-settings";
 import { LegacyImport } from "./legacy-import";
 import { PlanningSettingsForm } from "./smart-planner";
+import { NotificationSettingsForm } from "./notification-settings";
 
 export function SettingsView() {
   const { data, setPreferences, reset, notify, mode, busy, error } =
@@ -402,6 +403,7 @@ export function SettingsView() {
       </section>
 
       <PlanningSettingsForm />
+      <NotificationSettingsForm />
       <IntelligenceSettings />
       {mode === "cloud" && <LegacyImport />}
 

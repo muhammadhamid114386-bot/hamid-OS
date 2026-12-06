@@ -3,6 +3,7 @@ export type Priority = "Urgent" | "High" | "Medium" | "Low";
 export type Category =
   "Development" | "Design" | "Client work" | "Outreach" | "Planning";
 export interface Task {
+  notificationEpoch?: number;
   recurrenceRuleId?: string;
   occurrenceKey?: string;
   originalScheduledAt?: string;

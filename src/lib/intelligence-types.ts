@@ -40,6 +40,10 @@ export const recurrenceCommand = z.discriminatedUnion("action", [
     .refine((r) => r.kind !== "reschedule" || !!r.at),
 ]);
 export interface IntelligenceData {
+  notifications?: import("./notifications").NotificationEvent[];
+  notificationSettings?: import("./notifications").NotificationSettings;
+  unreadCount?: number;
+  browserBatch?: string[];
   rules: RecurrenceRule[];
   planningSettings?: import("./planner").PlanningSettings;
   plans?: import("./planner").DailyPlan[];

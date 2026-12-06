@@ -1,0 +1,21 @@
+begin;
+select set_config('request.jwt.claim.sub',(select id::text from auth.users where email='muhammadhamid4386@gmail.com'),true);
+select set_config('hamid.test_workspace',(select id::text from public.workspaces where owner_id=auth.uid() and type='personal'),true);
+set local role authenticated;
+do $$ declare t uuid;begin insert into public.tasks(workspace_id,title,due_date) values(current_setting('hamid.test_workspace')::uuid,'Rollback reminder verification',current_date-1) returning id into t;perform set_config('hamid.test_task',t::text,true);end $$;
+reset role;
+select hamid_private.run_reminders();
+select hamid_private.run_reminders();
+set local role authenticated;
+do $$ declare e uuid;w uuid:=current_setting('hamid.test_workspace')::uuid;r bigint;begin
+ if (select count(*) from public.reminder_events where task_id=current_setting('hamid.test_task')::uuid)<>1 then raise exception 'Reminder duplicated';end if;
+ select id into strict e from public.reminder_events where task_id=current_setting('hamid.test_task')::uuid;
+ select data_revision into r from public.workspaces where id=w;
+ perform public.hamid_notification_command(w,r,gen_random_uuid(),jsonb_build_object('action','snooze','id',e,'until',clock_timestamp()+interval '1 hour'));
+ update public.tasks set status='Done' where id=current_setting('hamid.test_task')::uuid;
+end $$;
+reset role;
+select hamid_private.run_reminders();
+do $$begin if exists(select 1 from public.reminder_events where task_id=current_setting('hamid.test_task')::uuid and status<>'cancelled') then raise exception 'Completed task reminder survived';end if;end $$;
+rollback;
+select 'Reminder hosted checks passed; all fixtures rolled back' result;
