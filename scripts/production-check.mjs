@@ -1,0 +1,78 @@
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import assert from "node:assert/strict";
+const password = randomBytes(24).toString("hex");
+const server = spawn(
+  process.execPath,
+  [
+    "node_modules/next/dist/bin/next",
+    "start",
+    "--hostname",
+    "127.0.0.1",
+    "--port",
+    "3002",
+  ],
+  {
+    cwd: process.cwd(),
+    env: { ...process.env, APP_ACCESS_PASSWORD: password },
+    windowsHide: true,
+    stdio: "ignore",
+  },
+);
+const base = "http://127.0.0.1:3002";
+try {
+  let ready = false;
+  for (let i = 0; i < 50; i++) {
+    try {
+      const res = await fetch(base);
+      if (res.ok) {
+        ready = true;
+        break;
+      }
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  assert.ok(ready, "Production server must start");
+  const denied = await fetch(base + "/api/weather");
+  assert.equal(denied.status, 401);
+  const unlock = await fetch(base + "/api/unlock", {
+    method: "POST",
+    headers: { Origin: base, "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+  assert.equal(unlock.status, 200);
+  const cookie = unlock.headers.get("set-cookie");
+  assert.ok(cookie.includes("HttpOnly"));
+  assert.ok(cookie.includes("Secure"));
+  assert.ok(cookie.includes("SameSite=strict"));
+  const weather = await fetch(base + "/api/weather", {
+    headers: { Cookie: cookie.split(";")[0] },
+  });
+  assert.equal(weather.status, 200);
+  assert.equal((await weather.json()).location, "Islamabad");
+  const foreign = await fetch(base + "/api/assistant", {
+    method: "POST",
+    headers: {
+      Origin: "https://untrusted.example",
+      Cookie: cookie.split(";")[0],
+      "Content-Type": "application/json",
+    },
+    body: "{}",
+  });
+  assert.equal(foreign.status, 403);
+  const malformed = await fetch(base + "/api/assistant", {
+    method: "POST",
+    headers: {
+      Origin: base,
+      Cookie: cookie.split(";")[0],
+      "Content-Type": "application/json",
+    },
+    body: "{}",
+  });
+  assert.equal(malformed.status, 400);
+  console.log(
+    "PASS: production server, locked integrations, password unlock, HTTP-only secure cookie, authenticated weather, cross-origin rejection, and request validation.",
+  );
+} finally {
+  server.kill();
+}
