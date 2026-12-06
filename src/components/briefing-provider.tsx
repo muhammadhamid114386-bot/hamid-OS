@@ -4,6 +4,7 @@ import {
   useContext,
   useState,
   useEffect,
+  useCallback,
   ReactNode,
 } from "react";
 import { useWorkspace } from "./provider";
@@ -19,6 +20,8 @@ type Store = {
   briefing: ReturnType<typeof dailyBriefing>;
   reminders: Reminder[];
   dismissed: boolean;
+  introComplete: boolean;
+  finishIntro: () => void;
   dismissBriefing: () => void;
   acknowledge: (reminder: Reminder, action: "snooze" | "dismiss") => void;
 };
@@ -28,6 +31,8 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
     { weather, status } = useWeather();
   const [acks, setAcks] = useState<Record<string, Acknowledgment>>({}),
     [dismissed, setDismissed] = useState(false);
+  const [introComplete, setIntroComplete] = useState(false);
+  const finishIntro = useCallback(() => setIntroComplete(true), []);
   useEffect(() => setAcks(reminderRepository.load()), []);
   const briefing = dailyBriefing(
     data,
@@ -64,6 +69,8 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
         briefing,
         reminders,
         dismissed,
+        introComplete,
+        finishIntro,
         dismissBriefing: () => setDismissed(true),
         acknowledge,
       }}

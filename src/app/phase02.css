@@ -105,11 +105,11 @@
   animation-play-state: paused !important;
 }
 .briefing-panel {
-  position: fixed;
-  z-index: 22;
-  bottom: 116px;
-  left: 214px;
-  width: 365px;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  width: calc(100% - 30px);
+  margin: 15px 15px 0;
   padding: 14px 17px;
   background: #102b3aee;
   box-shadow: 0 12px 40px #0006;
@@ -129,6 +129,55 @@
   font-size: 13px;
   line-height: 1.6;
   margin: 4px 0 10px;
+}
+.reference-dashboard:has(.briefing-panel) {
+  height: auto;
+  min-height: calc(100svh - 236px);
+}
+.reference-dashboard:has(.briefing-panel) .focus-trail {
+  min-height: 360px;
+  margin-top: 14px;
+}
+.reference-dashboard:has(.briefing-panel) .scene-priority {
+  top: 12%;
+}
+.briefing-panel .smart-reminders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.briefing-panel .smart-reminder {
+  padding: 8px 0 0;
+  min-width: 0;
+}
+.briefing-panel .smart-reminder strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The rail is anchored to the viewport, independent of page/document length. */
+@media (min-width: 701px) {
+  .reference-shell .nav-rail {
+    position: fixed;
+    top: 116px;
+    bottom: auto;
+    height: min(804px, calc(100svh - 148px));
+    min-height: 0;
+    max-height: calc(100svh - 148px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .reference-shell .nav-rail::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .reference-shell .nav-rail {
+    top: 104px;
+    height: min(804px, calc(100svh - 136px));
+    max-height: calc(100svh - 136px);
+  }
 }
 .briefing-actions {
   display: flex;
@@ -351,7 +400,7 @@
 }
 @media (max-width: 1390px) {
   .briefing-panel {
-    left: 98px;
+    left: auto;
   }
 }
 @media (max-width: 700px) {
@@ -386,12 +435,12 @@
     gap: 10px;
   }
   .briefing-panel {
-    left: 14px;
-    right: 14px;
-    bottom: 87px;
-    width: auto;
-    max-height: 45svh;
-    overflow: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    margin: 15px 0 0;
+    max-height: none;
     padding: 12px 16px;
   }
   .smart-reminder {
@@ -399,6 +448,13 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+  }
+  .briefing-panel .smart-reminders {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .reference-dashboard:has(.briefing-panel) .focus-trail {
+    min-height: 425px;
   }
   .smart-reminder > div:first-child {
     min-width: 0;

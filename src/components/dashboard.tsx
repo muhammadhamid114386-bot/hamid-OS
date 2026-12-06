@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useWorkspace } from "./provider";
 import { useBriefing } from "./briefing-provider";
+import { BriefingPanel } from "./briefing";
 import {
   dateKey,
   dateLabel,
@@ -45,7 +46,7 @@ type Mode = (typeof modes)[number]["name"];
 
 export function Dashboard() {
   const { data, now, setEditTask } = useWorkspace();
-  const { briefing } = useBriefing();
+  const { briefing, introComplete } = useBriefing();
   const today = dateKey(now);
   const [offset, setOffset] = useState(0);
   const [mode, setMode] = useState<Mode>("Focus");
@@ -155,6 +156,7 @@ export function Dashboard() {
             <Plus size={18} />
           </button>
         </div>
+        <BriefingPanel enabled={introComplete} />
         <div
           className={`focus-trail scene-mode-${mode.toLowerCase()}`}
           aria-label={`${mode} task trail`}

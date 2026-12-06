@@ -33,7 +33,13 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
   assert.ok(ready, "Production server must start");
-  const denied = await fetch(base + "/api/weather");
+  const publicWeather = await fetch(base + "/api/weather/current");
+  assert.equal(
+    publicWeather.status,
+    200,
+    "Weather must load before unlocking private AI",
+  );
+  const denied = await fetch(base + "/api/assistant/usage");
   assert.equal(denied.status, 401);
   const unlock = await fetch(base + "/api/unlock", {
     method: "POST",
@@ -77,7 +83,7 @@ try {
   if (usage.status === 503)
     assert.match((await usage.json()).error, /persistent/);
   console.log(
-    "PASS: production server, locked integrations, password unlock, HTTP-only secure cookie, authenticated weather, cross-origin rejection, and request validation.",
+    "PASS: production server, public cached weather, locked private AI, password unlock, HTTP-only secure cookie, cross-origin rejection, and request validation.",
   );
 } finally {
   server.kill();

@@ -1,0 +1,124 @@
+.forest-layers {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background: #041721;
+}
+.reference-shell .forest-layers .forest-background {
+  z-index: 0;
+  background: none;
+}
+.forest-background picture,
+.forest-background img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.forest-background img {
+  object-fit: cover;
+  object-position: center;
+}
+.reference-shell .forest-layers .forest-outgoing {
+  z-index: 1;
+  animation: forest-photo-crossfade 1.6s ease both;
+}
+@keyframes forest-photo-crossfade {
+  from {
+    opacity: var(--forest-intensity, 0.85);
+  }
+  to {
+    opacity: 0;
+  }
+}
+.reference-shell[data-scene] {
+  --scene-accent: #73def8;
+  --scene-accent-end: #4ec6e9;
+  --scene-glass: #233e4dcc;
+  --scene-glass-deep: #0a202bd6;
+  --accent: var(--scene-accent);
+}
+.reference-shell[data-scene="sunny"] {
+  --scene-accent: #a4e1d0;
+  --scene-accent-end: #63cbd6;
+  --scene-glass: #263f40cf;
+  --scene-glass-deep: #091e26df;
+}
+.reference-shell[data-scene="cloudy"] {
+  --scene-accent: #a3d9e8;
+  --scene-accent-end: #76baca;
+  --scene-glass: #293f4bcf;
+  --scene-glass-deep: #0a202bdf;
+}
+.reference-shell[data-scene="fog"] {
+  --scene-accent: #b6deed;
+  --scene-accent-end: #82bece;
+  --scene-glass: #2b424fd4;
+  --scene-glass-deep: #0c212ee3;
+}
+.reference-shell[data-scene="rain"] {
+  --scene-accent: #7ed9eb;
+  --scene-accent-end: #40b6d4;
+  --scene-glass: #193e4dcf;
+  --scene-glass-deep: #071d2be0;
+}
+.reference-shell[data-scene="storm"] {
+  --scene-accent: #9ecfee;
+  --scene-accent-end: #589ac4;
+  --scene-glass: #203c50d9;
+  --scene-glass-deep: #071a2ae8;
+}
+.reference-shell[data-scene="snow"] {
+  --scene-accent: #c5effb;
+  --scene-accent-end: #87d2ed;
+  --scene-glass: #2a4859d9;
+  --scene-glass-deep: #0b2234e3;
+}
+.reference-shell[data-scene] .reference-dashboard .glass {
+  background: linear-gradient(
+    120deg,
+    var(--scene-glass),
+    var(--scene-glass-deep) 80%
+  );
+  transition:
+    background 1.6s,
+    border-color 1.6s;
+}
+.reference-shell[data-scene] .brand svg {
+  color: var(--scene-accent);
+  transition: color 1.6s;
+}
+.reference-shell[data-scene] .nav-rail [aria-current="page"],
+.reference-shell[data-scene] .workflow-controls [aria-pressed="true"],
+.reference-shell[data-scene] .project-stage-bars .stage-current {
+  background: linear-gradient(
+    130deg,
+    var(--scene-accent),
+    var(--scene-accent-end)
+  );
+}
+.reference-shell[data-scene] .scene-active .scene-label {
+  border-color: var(--scene-accent);
+}
+.reference-shell[data-scene="sunny"] .atmosphere {
+  background: linear-gradient(110deg, #d9ae4710, transparent 45%, #04192330);
+}
+.reference-shell[data-scene="snow"] .forest-background {
+  filter: saturate(0.85) brightness(0.92);
+}
+.reference-shell[data-scene].mood-night .forest-background {
+  filter: saturate(0.85) brightness(0.72);
+}
+.reference-shell[data-scene].mood-evening .forest-background {
+  filter: saturate(0.86) brightness(0.9);
+}
+.reduce-motion .forest-outgoing {
+  animation: none !important;
+  opacity: 0 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reference-shell .forest-layers .forest-outgoing {
+    animation: none;
+    opacity: 0;
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "tool": "built-in image_gen",
+  "mode": "edit",
+  "reference": "/images/forest-reference.webp",
+  "date": "2026-12-06",
+  "description": "Six original generated weather variations. Optimized local assets are selected at runtime; image generation is not called during app use.",
+  "variants": [
+    {
+      "name": "sunny",
+      "prompt": "Use case: photorealistic-natural. Edit the attached forest wallpaper into one highly cinematic premium weather variant for the HAMID OS dashboard. The supplied image is the edit target AND composition reference. Preserve the same straight-down aerial drone camera, exact framing, dense fir forest, tree locations, and quiet right-side depth. Maintain intricate real tree texture, dark midnight-blue/teal shadows, restrained highlights and premium photographic realism. Landscape 1536x1024 or higher same aspect ratio. Entire image is only forest, no UI, text, logos, borders, horizon, buildings or people. Avoid plastic foliage, oversaturated colors, flat illustrations or white haze washing out the whole screen. Weather must be visible in the actual forest photograph, not a graphic icon or uniform color filter. CLEAR SUNNY DAY: remove the existing heavy fog, reveal crisp green treetops; warm slanting sunlight picks out individual branches and subtle golden shafts through very thin morning vapor. Deep cool shadows and selective emerald/teal highlights, no snowy frost. Sunny light is unmistakable but controlled for a dark dashboard.",
+      "desktop": "/images/weather/sunny.webp",
+      "mobile": "/images/weather/sunny-mobile.webp"
+    },
+    {
+      "name": "rain",
+      "prompt": "Use case: photorealistic-natural. Edit the attached forest wallpaper into one highly cinematic premium weather variant for the HAMID OS dashboard. The supplied image is the edit target AND composition reference. Preserve the same straight-down aerial drone camera, exact framing, dense fir forest, tree locations, and quiet right-side depth. Maintain intricate real tree texture, dark midnight-blue/teal shadows, restrained highlights and premium photographic realism. Landscape 1536x1024 or higher same aspect ratio. Entire image is only forest, no UI, text, logos, borders, horizon, buildings or people. Avoid plastic foliage, oversaturated colors, flat illustrations or white haze washing out the whole screen. Weather must be visible in the actual forest photograph, not a graphic icon or uniform color filter. RAINY DAY: replace pale dry branch highlights with wet emerald fir needles, moody slate-blue rainy light, fine natural rain curtains through pockets between trees, deep wet contrast and low drifting rain clouds. No sunshine, no snow, no artificial diagonal white stripe overlay. Rainy forest should be visibly distinct from the clear scene.",
+      "desktop": "/images/weather/rain.webp",
+      "mobile": "/images/weather/rain-mobile.webp"
+    },
+    {
+      "name": "fog",
+      "prompt": "Use case: photorealistic-natural. Edit the attached forest wallpaper into one highly cinematic premium weather variant for the HAMID OS dashboard. The supplied image is the edit target AND composition reference. Preserve the same straight-down aerial drone camera, exact framing, dense fir forest, tree locations, and quiet right-side depth. Maintain intricate real tree texture, dark midnight-blue/teal shadows, restrained highlights and premium photographic realism. Landscape 1536x1024 or higher same aspect ratio. Entire image is only forest, no UI, text, logos, borders, horizon, buildings or people. Avoid plastic foliage, oversaturated colors, flat illustrations or white haze washing out the whole screen. Weather must be visible in the actual forest photograph, not a graphic icon or uniform color filter. DENSE FOG: beautiful layered blue-grey mist curls between the same dark fir canopy, some treetops emerging sharply and others vanishing into volumetric fog. No snow or visible rainfall. Soft cool light; retain enough dark contrast and detailed tree tips to sit behind glass UI. Elegant, richly textured cinematic aerial photography.",
+      "desktop": "/images/weather/fog.webp",
+      "mobile": "/images/weather/fog-mobile.webp"
+    },
+    {
+      "name": "cloudy",
+      "prompt": "Use case: photorealistic-natural. Edit the attached HAMID OS forest wallpaper into a premium cinematic weather variant. This is the edit target and composition reference. Preserve the same straight-down aerial drone viewpoint, exact framing and dense fir tree locations. Keep the sophisticated dark forest identity, rich midnight-blue / teal shadows and exceptional intricate photographic branch detail. Landscape 1536x1024 or higher same aspect ratio. Only aerial forest: NO UI, text, logos, graphic lines, borders, horizon, buildings, animals or people. This must be a real environmental transformation of the forest, not a flat filter. Controlled highlights suitable behind translucent dark UI. OVERCAST DAY: the same forest under a thick soft cloud canopy, diffuse silver blue daylight, lush forest-green canopy, dark cool spaces, delicate scattered low cloud wisps, no warm sun rays, no rain and no snowy branches. Trees stay crisp with slightly softer contrast. A quiet, expensive cinematic overcast aerial photograph, clearly softer and cooler than sunny.",
+      "desktop": "/images/weather/cloudy.webp",
+      "mobile": "/images/weather/cloudy-mobile.webp"
+    },
+    {
+      "name": "storm",
+      "prompt": "Use case: photorealistic-natural. Edit the attached HAMID OS forest wallpaper into a premium cinematic weather variant. This is the edit target and composition reference. Preserve the same straight-down aerial drone viewpoint, exact framing and dense fir tree locations. Keep the sophisticated dark forest identity, rich midnight-blue / teal shadows and exceptional intricate photographic branch detail. Landscape 1536x1024 or higher same aspect ratio. Only aerial forest: NO UI, text, logos, graphic lines, borders, horizon, buildings, animals or people. This must be a real environmental transformation of the forest, not a flat filter. Controlled highlights suitable behind translucent dark UI. STORM: ominous cool indigo-black fir forest under rolling slate storm cloud shadows, wet vivid dark treetops emerging through swirling grey-blue rain mist. Strong cinematic depth; extremely subtle distant cold illumination, NO lightning bolts, NO flashing, NO visible horizon. Moody and dark but detailed, visibly heavier weather than ordinary rain. No snow.",
+      "desktop": "/images/weather/storm.webp",
+      "mobile": "/images/weather/storm-mobile.webp"
+    },
+    {
+      "name": "snow",
+      "prompt": "Use case: photorealistic-natural. Edit the attached HAMID OS forest wallpaper into a premium cinematic weather variant. This is the edit target and composition reference. Preserve the same straight-down aerial drone viewpoint, exact framing and dense fir tree locations. Keep the sophisticated dark forest identity, rich midnight-blue / teal shadows and exceptional intricate photographic branch detail. Landscape 1536x1024 or higher same aspect ratio. Only aerial forest: NO UI, text, logos, graphic lines, borders, horizon, buildings, animals or people. This must be a real environmental transformation of the forest, not a flat filter. Controlled highlights suitable behind translucent dark UI. SNOW: the same aerial fir forest blanketed with believable fresh snow resting thickly on layered branches, luminous icy silver-blue tree crowns, dark navy and evergreen gaps, a few delicate falling snowflakes and faint winter vapor. Retain premium dark overall tonality, exceptional natural photographic texture, no flat all-white field, no sun rays. Snow must be actual snow on branches, not simply whitening the original image.",
+      "desktop": "/images/weather/snow.webp",
+      "mobile": "/images/weather/snow-mobile.webp"
+    }
+  ]
+}

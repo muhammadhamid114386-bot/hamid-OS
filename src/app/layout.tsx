@@ -9,6 +9,7 @@ import { SpeechProvider } from "@/components/speech-provider";
 import "./globals.css";
 import "./reference.css";
 import "./phase02.css";
+import "./weather-scenes.css";
 const workspaceFont = Roboto({
   subsets: ["latin"],
   variable: "--font-workspace",

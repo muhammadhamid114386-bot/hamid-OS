@@ -45,3 +45,37 @@ test("private integrations require a valid server-issued cookie", () => {
     else process.env.APP_ACCESS_PASSWORD = previous;
   }
 });
+test("fixed-location weather stays public while private AI remains locked in production", () => {
+  const oldPassword = process.env.APP_ACCESS_PASSWORD,
+    oldMode = process.env.NODE_ENV;
+  Object.assign(process.env, { NODE_ENV: "production" });
+  delete process.env.APP_ACCESS_PASSWORD;
+  try {
+    assert.equal(
+      guard(new NextRequest("http://localhost/api/weather/current"), 30, {
+        private: false,
+      }),
+      null,
+    );
+    assert.equal(
+      guard(new NextRequest("http://localhost/api/assistant/usage"))?.status,
+      503,
+    );
+    process.env.APP_ACCESS_PASSWORD = "test-private-password";
+    assert.equal(
+      guard(new NextRequest("http://localhost/api/weather/current"), 30, {
+        private: false,
+      }),
+      null,
+    );
+    assert.equal(
+      guard(new NextRequest("http://localhost/api/assistant/usage"))?.status,
+      401,
+    );
+  } finally {
+    if (oldPassword === undefined) delete process.env.APP_ACCESS_PASSWORD;
+    else process.env.APP_ACCESS_PASSWORD = oldPassword;
+    if (oldMode === undefined) Reflect.deleteProperty(process.env,'NODE_ENV');
+    else Object.assign(process.env, { NODE_ENV: oldMode });
+  }
+});

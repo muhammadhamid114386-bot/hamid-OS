@@ -22,9 +22,14 @@ export function sameOrigin(req: NextRequest) {
     return false;
   }
 }
-export function guard(req: NextRequest, limit = 15) {
+export function guard(
+  req: NextRequest,
+  limit = 15,
+  options: { private?: boolean } = {},
+) {
+  const privateAccess = options.private !== false;
   const password = process.env.APP_ACCESS_PASSWORD;
-  if (!password && process.env.NODE_ENV === "production")
+  if (privateAccess && !password && process.env.NODE_ENV === "production")
     return NextResponse.json(
       {
         error:
@@ -33,6 +38,7 @@ export function guard(req: NextRequest, limit = 15) {
       { status: 503 },
     );
   if (
+    privateAccess &&
     password &&
     !matches(req.cookies.get("hamid-access")?.value ?? "", token(password))
   )

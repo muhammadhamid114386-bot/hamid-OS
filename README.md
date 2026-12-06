@@ -27,7 +27,7 @@ These are server-only variables. Do not prefix them with `NEXT_PUBLIC_`. No key 
 
 - Forest overview, narrow navigation rail, focus trail, shared dashboard metrics, locally hosted WebP wallpaper, responsive tablet layout and mobile navigation.
 - Intro on a full page load, fifteen rotating statements, Escape/Skip, reduced motion, and no intro on internal navigation.
-- Islamabad clock and greeting; four time-of-day treatments; live cached weather with explicit manual weather previews; adjustable forest intensity.
+- Islamabad clock and greeting; four time-of-day treatments; six generated weather-specific forest photographs, smooth crossfades, matched dark glass accents, live cached weather and manual previews.
 - Local task creation, editing, completion, deletion, duplication, description, project, priority, status, date, category, estimates, tags, and checklist steps.
 - List and draggable desktop Kanban views, search, filters, sorting, task drawers, and Ctrl/Cmd+K workspace search. Status selection in the drawer provides a keyboard/touch alternative to dragging.
 - My Day priorities based on due date and priority, blocked-work exclusion, capacity feedback, due/overdue/completed sections.
@@ -65,7 +65,7 @@ Project progress is completed task count divided by total linked task count. Tas
 
 ## Live integrations
 
-`GET /api/weather/current` (also `/api/weather`) serves validated, normalized Islamabad weather through a ten-second provider timeout and a 25-minute Next.js data cache. A shared browser provider validates and preserves the last successful response, deduplicates requests, revalidates stale data on focus/visibility, and discloses live/cached/stale/offline/preview states. Numeric condition codes control the existing atmosphere; cold alone never adds snow. Tap the weather indicator for observation time, feels-like, wind, humidity, cloud cover, rain and refresh.
+`GET /api/weather/current` (also `/api/weather`) serves validated, normalized Islamabad weather through a ten-second provider timeout and a 25-minute Next.js data cache. A shared browser provider validates and preserves the last successful response, deduplicates requests, revalidates stale data on focus/visibility, and discloses live/cached/stale/offline/preview states. The fixed-location endpoint is public and cached, independent of private AI access. Numeric codes select a pre-generated sunny/cloudy/rain/fog/storm/snow image, with a moonlit scene for clear nights; cold alone never adds snow. Desktop and mobile WebP files load only as selected, and the next scene is decoded before crossfade. Manual refresh is debounced and reuses a shared minute of weather data. Tap the weather indicator for observation time, feels-like, wind, humidity, cloud cover, rain and refresh.
 
 `POST /api/assistant/message` (also `/api/assistant`) handles explicit complex requests. Local startup briefings and conservative commands never call Gemini. The server validates personal-workspace context, enforces bounded history and at most 12 tasks/5 projects, treats records as untrusted data, constrains JSON output, and validates proposed targets. The default output ceiling is 300 tokens; explicitly enabled detailed planning allows up to three times that, capped at 1,000. No model fallback occurs. `GET /api/assistant/usage` reports provider-returned tokens and application budget statistics, not a billing estimate.
 
@@ -87,9 +87,9 @@ Use the Next.js Vercel preset, Node 24 and the standard `npm run build` command.
 - `WEATHER_API_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL` (use a model supported by your account).
 - `APP_ACCESS_PASSWORD`: a strong private integration password. Settings unlocks the HttpOnly, Secure, SameSite Strict cookie for 24 hours.
 - `AI_ENABLED=true`, `AI_DAILY_REQUEST_LIMIT=8`, `AI_DAILY_TOKEN_BUDGET=10000`, `AI_MAX_OUTPUT_TOKENS=300` (adjust server-side).
-- `KV_REST_API_URL`, `KV_REST_API_TOKEN`: an Upstash-compatible Redis REST endpoint/token. Production AI stays disabled until these are configured. Weather and local intelligence remain independently usable once integrations are unlocked.
+- `KV_REST_API_URL`, `KV_REST_API_TOKEN`: an Upstash-compatible Redis REST endpoint/token. Production AI stays disabled until these are configured. Weather is public and needs only WEATHER_API_KEY on the server; local intelligence needs no provider access. Private AI still requires the password and Redis budget store.
 
-Do not use `NEXT_PUBLIC_` for credentials. Configure preview and production secrets separately, then redeploy. HTTPS is required for supported browser microphone access outside localhost. No hosted deployment was performed in this phase.
+Do not use `NEXT_PUBLIC_` for credentials. Configure preview and production secrets separately, then redeploy. HTTPS is required for supported browser microphone access outside localhost. The repository is connected to the existing Vercel project at https://hamid-os.vercel.app/. A push to main triggers its deployment; verify the latest build and weather endpoint after rollout.
 
 The password protects a single founder's provider access; it is **not** multi-user account authentication. Workspace records are still browser-local. A future Supabase integration must authenticate membership, use database-enforced visibility and Row Level Security, and replace the fixed founder scope. Client checks are never a multi-user security boundary. POST origin checks and short process-local burst throttles supplement the production daily Redis budget.
 
@@ -108,6 +108,7 @@ With the development server on `127.0.0.1:3001` and Google Chrome installed:
 ```sh
 npm run test:browser
 npm run test:phase02
+npm run test:forest
 npm run test:live
 npm run test:production
 ```
@@ -125,6 +126,6 @@ npm run test:production
 - Roboto is loaded and self-hosted by `next/font`. Lucide icons use the [ISC license](https://github.com/lucide-icons/lucide/blob/main/LICENSE). Font and package licenses remain with their respective distributions.
 - 21st.dev was consulted for visual references. No catalog component code was copied; the provided image determined the composition.
 - No Supabase, account sync, team authorization, external reminders, Google Calendar, native app, or PWA is implemented. Repeat/recurrence automation and project links/assignment management remain future extensions. Goals update locally; no background scheduler runs while the browser is closed.
-- Manual atmospheric previews are CSS lighting/weather layers over the same optimized forest image, not six separately sourced photographs.
+- Weather imagery comprises six AI-generated variations of the same approved aerial forest plus the original night scene, not photographs of Islamabad. The built-in image tool prompt set is in `public/images/weather/prompts.json`; desktop/mobile WebPs are in the same folder. No image-generation API runs during app use.
 
 See `PHASE02.md` for the current implementation map, browser limitations, security boundaries and verification record. `IMPLEMENTATION.md` records the original Phase 01 build.

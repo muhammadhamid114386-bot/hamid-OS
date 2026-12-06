@@ -14,7 +14,7 @@ import {
 import { useWeather } from "./weather-provider";
 import { useWorkspace } from "./provider";
 export function WeatherWidget() {
-  const { weather: w, status, error, refresh } = useWeather(),
+  const { weather: w, status, error, refresh, refreshing } = useWeather(),
     { data } = useWorkspace(),
     [open, setOpen] = useState(false);
   const preview = data.preferences.weather !== "live";
@@ -56,7 +56,7 @@ export function WeatherWidget() {
               : status === "live"
                 ? "Live"
                 : status === "cached"
-                  ? "Cached"
+                  ? "Live weather · cached"
                   : status === "stale"
                     ? "Stale weather"
                     : status === "offline"
@@ -133,9 +133,14 @@ export function WeatherWidget() {
               </p>
             )}
             <div className="weather-detail-actions">
-              <button className="secondary" onClick={refresh}>
+              <button
+                className="secondary"
+                onClick={refresh}
+                disabled={refreshing}
+                title="Weather checks are spaced by 30 seconds to protect the provider quota."
+              >
                 <RefreshCw size={14} />
-                Refresh weather
+                {refreshing ? "Refreshing…" : "Refresh weather"}
               </button>
               <a
                 href="https://www.weatherapi.com/"

@@ -43,7 +43,10 @@ import { useWeather } from "./weather-provider";
 import { atmosphereWeather } from "@/lib/weather";
 import { WeatherWidget } from "./weather-widget";
 import { VoiceDialog } from "./voice-dialog";
-import { BriefingPanel, ReminderList } from "./briefing";
+import { ReminderList } from "./briefing";
+import { useBriefing } from "./briefing-provider";
+import { forestScene } from "@/lib/forest-scenes";
+import { ForestBackground } from "./forest-background";
 export function Brand({ large = false }: { large?: boolean }) {
   return (
     <span className={`brand ${large ? "brand-large" : ""}`}>
@@ -156,8 +159,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [voice, setVoice] = useState(false);
   const [focus, setFocus] = useState(false);
   const { weather } = useWeather();
-  const [introDone, setIntroDone] = useState(false);
-  const onIntroDone = useCallback(() => setIntroDone(true), []);
+  const { finishIntro } = useBriefing();
+  const onIntroDone = useCallback(() => finishIntro(), [finishIntro]);
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     const sync = () => setHidden(document.hidden);
@@ -199,6 +202,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div
       className={`app-frame reference-shell ${pathname === "/" ? "is-overview" : ""} mood-${mood} weather-${condition} ${data.preferences.reducedMotion ? "reduce-motion" : ""} ${hidden ? "tab-hidden" : ""}`}
       data-daylight={weather?.isDay ? "day" : "night"}
+      data-scene={forestScene(condition, mood)}
       style={
         {
           "--forest-intensity": data.preferences.intensity / 100,
@@ -207,7 +211,7 @@ export function Shell({ children }: { children: ReactNode }) {
         } as React.CSSProperties
       }
     >
-      <div className="forest-background" />
+      <ForestBackground scene={forestScene(condition, mood)} />
       <div className="atmosphere" />
       <div className="weather-effect" />
       <header className="topbar">
@@ -551,7 +555,6 @@ export function Shell({ children }: { children: ReactNode }) {
       <VoiceDialog open={voice} setOpen={setVoice} />
       <TaskEditor />
       <Intro onDone={onIntroDone} />
-      <BriefingPanel enabled={ready && introDone && pathname === "/"} />
       {notice && (
         <div className="toast" role="status">
           <Check size={16} />

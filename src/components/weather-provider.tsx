@@ -18,6 +18,8 @@ type WeatherStore = {
   weather: CurrentWeather | null;
   status: string;
   error: string;
+  refreshing: boolean;
+  retryAfter: number;
   refresh: () => void;
 };
 const Context = createContext<WeatherStore | null>(null);
@@ -26,18 +28,25 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
   const [weather, setWeather] = useState<CurrentWeather | null>(null),
     [status, setStatus] = useState("loading"),
     [error, setError] = useState("");
+  const [refreshing, setRefreshing] = useState(false),
+    [retryAfter, setRetryAfter] = useState(0);
   const last = useRef<CurrentWeather | null>(null),
     pending = useRef(false),
     attempt = useRef(0),
     abort = useRef<AbortController | null>(null);
   const load = useCallback(async (force = false) => {
-    if (
-      pending.current ||
-      Date.now() - attempt.current < 30000 ||
-      (!force && last.current && !staleWeather(last.current))
-    )
+    if (pending.current) return;
+    if (Date.now() - attempt.current < 30000) {
+      if (force)
+        setError(
+          "Weather was just checked. Wait 30 seconds before refreshing again.",
+        );
       return;
+    }
+    if (!force && last.current && !staleWeather(last.current)) return;
     attempt.current = Date.now();
+    setRefreshing(true);
+    setRetryAfter(Date.now() + 30000);
     pending.current = true;
     const controller = new AbortController();
     abort.current = controller;
@@ -46,19 +55,22 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
         throw Error(
           "You are offline. Last known weather is shown when available.",
         );
-      const response = await fetch("/api/weather/current", {
-        signal: controller.signal,
-      });
+      const response = await fetch(
+        force ? "/api/weather/current?refresh=1" : "/api/weather/current",
+        {
+          signal: controller.signal,
+        },
+      );
       const raw = await response.json();
       if (!response.ok) throw Error(raw.error ?? "Weather unavailable.");
       const w = weatherSchema.parse(raw);
-      w.isStale = staleWeather(w);
+      w.isStale = raw.isStale || staleWeather(w);
       last.current = w;
       setWeather(w);
       setStatus(
         w.isStale ? "stale" : raw.dataStatus === "live" ? "live" : "cached",
       );
-      setError("");
+      setError(raw.error ?? "");
       try {
         localStorage.setItem(key, JSON.stringify(w));
       } catch {}
@@ -68,7 +80,10 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
       setStatus(last.current ? "stale" : "offline");
       if (last.current) setWeather({ ...last.current, isStale: true });
     } finally {
-      if (abort.current === controller) pending.current = false;
+      if (abort.current === controller) {
+        pending.current = false;
+        setRefreshing(false);
+      }
     }
   }, []);
   useEffect(() => {
@@ -91,6 +106,11 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
         void load();
     };
     const interval = setInterval(wake, 60000);
+    const unlocked = () => {
+      attempt.current = 0;
+      void load(true);
+    };
+    window.addEventListener("hamid-weather-refresh", unlocked);
     window.addEventListener("focus", wake);
     window.addEventListener("online", wake);
     document.addEventListener("visibilitychange", wake);
@@ -98,6 +118,7 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
       clearInterval(interval);
       window.removeEventListener("focus", wake);
       window.removeEventListener("online", wake);
+      window.removeEventListener("hamid-weather-refresh", unlocked);
       document.removeEventListener("visibilitychange", wake);
       abort.current?.abort();
       pending.current = false;
@@ -120,6 +141,8 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
         weather,
         status,
         error,
+        refreshing,
+        retryAfter,
         refresh: () => {
           void load(true);
         },
