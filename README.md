@@ -10,6 +10,7 @@ A private founder workspace with a cinematic forest dashboard. Built with Next.j
 - Preserved forest imagery, weather-based themes, drifting mist, compact desktop Overview, mobile navigation, intro and inline voice dock.
 - Gemini reasoning, Google transcription and ElevenLabs' young male Will voice use authenticated server routes and durable daily Redis budgets. Roman Urdu receives an Urdu language hint. Ordinary briefing/counting/navigation commands run locally.
 - Review and import selected legacy browser records from Settings. Samples are excluded by default; the original browser storage stays intact.
+- Recurring task schedules, reviewed daily time blocks, persistent notifications, controlled workflows, Gemini planning proposals and measured productivity reviews. See [PHASE04.md](PHASE04.md) for operating instructions, limits, test evidence, Cron rollout and rollback.
 
 See [PHASE03.md](PHASE03.md) for the database design, migration/provisioning instructions, security model, test evidence, deployment status and limitations. Earlier design/integration records are in `IMPLEMENTATION.md`, `PHASE02.md` and `VOICE-UPDATE.md`; their browser-only authentication descriptions have been superseded.
 

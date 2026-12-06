@@ -54,7 +54,11 @@ try {
   });
   let state = {
     ...actual,
-    preferences:{...actual.preferences,voiceGreeting:false,speakBriefing:false},
+    preferences: {
+      ...actual.preferences,
+      voiceGreeting: false,
+      speakBriefing: false,
+    },
     revision: 0,
     tasks: [task("Build the AI module"), task("Review website", 0)],
     projects: [
@@ -118,6 +122,28 @@ try {
   state.intelligence.notifications = [event];
   state.intelligence.unreadCount = 1;
   await page.route("**/api/workspace", (r) => r.fulfill({ json: state }));
+  await page.route("**/api/workspace/action", async (route) => {
+    const p = route.request().postDataJSON().proposal;
+    commands.push({ feature: "assistant", proposal: p });
+    state = {
+      ...state,
+      revision: state.revision + 1,
+      appliedActionIds: [...(state.appliedActionIds ?? []), p.id],
+    };
+    if (p.plan)
+      state.intelligence.plans = [
+        {
+          id: crypto.randomUUID(),
+          date: p.plan.date,
+          revision: 2,
+          timezone: p.plan.timezone,
+          capacity: p.plan.capacity,
+          blocks: p.plan.blocks,
+          updatedAt: new Date().toISOString(),
+        },
+      ];
+    await route.fulfill({ json: state });
+  });
   await page.route("**/api/intelligence/**", async (route) => {
     const feature = new URL(route.request().url()).pathname.split("/").at(-1);
     if (route.request().method() === "GET")
@@ -249,6 +275,30 @@ try {
   assert.equal(commands.at(-1).feature, "notifications");
   await page.getByRole("button", { name: "Close notifications" }).click();
   await page.goto(base + "/settings");
+  await page.evaluate(() => {
+    window.__notificationRequests = 0;
+    Object.defineProperty(window, "Notification", {
+      configurable: true,
+      value: class {
+        static permission = "default";
+        static async requestPermission() {
+          window.__notificationRequests++;
+          return "denied";
+        }
+      },
+    });
+  });
+  assert.equal(await page.evaluate(() => window.__notificationRequests), 0);
+  await page
+    .getByRole("button", { name: "Enable browser notifications", exact: true })
+    .click();
+  await page
+    .getByText(
+      "Browser permission was not granted. In-app reminders continue to work.",
+      { exact: true },
+    )
+    .waitFor();
+  assert.equal(await page.evaluate(() => window.__notificationRequests), 1);
   await page.getByRole("button", { name: "New rule" }).click();
   const builder = page.locator(".workflow-builder");
   await builder
@@ -264,6 +314,22 @@ try {
   assert.equal(commands.at(-1).command.confirmed, true);
   await page.screenshot({
     path: "artifacts/phase04-workflows.png",
+    fullPage: true,
+  });
+  await page.goto(base + "/assistant");
+  await page.getByLabel("Message HAMID AI").fill("Plan tomorrow");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  const proposal = page.locator(".intelligence-proposal");
+  await proposal.getByRole("heading", { name: "plan day" }).waitFor();
+  await proposal
+    .getByLabel("I reviewed the assumed and estimated durations")
+    .check();
+  await proposal.getByRole("button", { name: "Approve & save" }).click();
+  await proposal.getByText("Approved and saved", { exact: true }).waitFor();
+  assert.equal(commands.at(-1).feature, "assistant");
+  assert.equal(commands.at(-1).proposal.action.type, "plan_day");
+  await page.screenshot({
+    path: "artifacts/phase04-assistant.png",
     fullPage: true,
   });
   await page.setViewportSize({ width: 390, height: 844 });
