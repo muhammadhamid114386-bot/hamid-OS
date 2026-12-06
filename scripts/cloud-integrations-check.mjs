@@ -66,15 +66,20 @@ try {
     },
   });
   if (tts.status() !== 200)
-    throw Error("Google TTS check failed: " + (await tts.json()).error);
-  const wav = await tts.body();
-  assert.equal(wav.subarray(0, 4).toString(), "RIFF");
-  assert.ok(wav.length > 1000);
+    throw Error("ElevenLabs TTS check failed: " + (await tts.json()).error);
+  const audio = await tts.body();
+  assert.equal(tts.headers()["content-type"], "audio/mpeg");
+  assert.match(tts.headers()["x-speech-source"], /^elevenlabs/);
+  assert.ok(audio.length > 1000);
   const asr = await client.post("/api/speech/transcribe", {
     multipart: {
       requestId: crypto.randomUUID(),
       language: "en-PK",
-      audio: { name: "verification.wav", mimeType: "audio/wav", buffer: wav },
+      audio: {
+        name: "verification.mp3",
+        mimeType: "audio/mpeg",
+        buffer: audio,
+      },
     },
   });
   const transcript = await asr.json();
@@ -85,7 +90,7 @@ try {
   );
   assert.ok(transcript.text?.length);
   console.log(
-    "Google voice verified: real WAV synthesis and transcription round trip. Physical microphone and audible playback remain unverified.",
+    "Voice verified: ElevenLabs MP3 synthesis and Google transcription round trip. Physical microphone and audible playback remain unverified.",
   );
 } finally {
   await client.post("/api/auth/logout");

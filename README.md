@@ -8,10 +8,12 @@ A private founder workspace with a cinematic forest dashboard. Built with Next.j
 - Tasks, projects, milestones, goals, preferences, reminders, activity and measured focus sessions persist in Supabase with Row Level Security.
 - One shared workspace store updates the dashboard, planner, My Day, analytics and assistant. Other devices receive changes on refresh or window focus; synchronization is not instantaneous realtime.
 - Preserved forest imagery, weather-based themes, drifting mist, compact desktop Overview, mobile navigation, intro and inline voice dock.
-- Google Gemini reasoning and Google speech use authenticated server routes with separate durable daily Redis budgets. Ordinary briefing/counting/navigation commands run locally.
+- Gemini reasoning, Google transcription and ElevenLabs' young male Will voice use authenticated server routes and durable daily Redis budgets. Roman Urdu receives an Urdu language hint. Ordinary briefing/counting/navigation commands run locally.
 - Review and import selected legacy browser records from Settings. Samples are excluded by default; the original browser storage stays intact.
 
 See [PHASE03.md](PHASE03.md) for the database design, migration/provisioning instructions, security model, test evidence, deployment status and limitations. Earlier design/integration records are in `IMPLEMENTATION.md`, `PHASE02.md` and `VOICE-UPDATE.md`; their browser-only authentication descriptions have been superseded.
+
+See [ELEVENLABS.md](ELEVENLABS.md) for the current voice, Roman Urdu handling, server configuration and character limits. ElevenLabs replaces Google TTS; the earlier Google synthesis checks remain historical records.
 
 ## Run locally
 
@@ -45,7 +47,7 @@ node scripts/cloud-sync-check.mjs
 
 `node scripts/cloud-integrations-check.mjs` intentionally consumes one Gemini request and two speech requests to check the configured providers. It never approves a task proposal. This check passed on the live Vercel domain.
 
-These operator checks read the ignored founder credential file. Smoke tests use real Auth and read-only workspace loading. UI tests intercept record writes with in-memory fixtures. The sync check uses two real Auth sessions, changes one preference and restores it. Set `HAMID_BASE_URL` to test another deployment. Physical microphone hardware, speaker output and email inbox delivery require separate verification.
+These operator checks read the ignored founder credential file. Smoke tests use real Auth and read-only workspace loading. UI tests intercept record writes with in-memory fixtures. The sync check uses two real Auth sessions, changes one preference and restores it. `node scripts/elevenlabs-check.mjs` checks real Roman Urdu generation, MP3 playback, cache and voice controls. Set `HAMID_BASE_URL` to test another deployment. Physical microphone hardware, speaker output and email inbox delivery require separate verification.
 
 Earlier `test:browser`, `test:dashboard`, `test:phase02` and voice scripts describe the development demo/legacy integration gate. They must not be used to seed production with sample work. See the current verification matrix in `PHASE03.md`.
 

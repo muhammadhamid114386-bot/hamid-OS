@@ -231,8 +231,7 @@ export function VoiceControl() {
               }}
             >
               <p>
-                Unlock Google voice once for this browser. Your dashboard stays
-                open.
+                Unlock voice once for this browser. Your dashboard stays open.
               </p>
               <label>
                 Private voice password
@@ -246,7 +245,7 @@ export function VoiceControl() {
               </label>
               <button className="primary" disabled={unlocking || !password}>
                 <LockKeyhole size={14} />
-                {unlocking ? "Unlocking…" : "Unlock Google voice"}
+                {unlocking ? "Unlocking…" : "Unlock voice"}
               </button>
               {unlockError && <p role="status">{unlockError}</p>}
             </form>
@@ -280,8 +279,8 @@ export function VoiceControl() {
           )}
           {last?.proposal && <ProposalCard key={last.id} message={last} />}
           <p className="voice-privacy">
-            Mic starts on your click. Speech is sent to Google while listening.
-            Click Stop to end.
+            Mic starts on your click. Google transcribes your speech; ElevenLabs
+            speaks replies. Click Stop to end.
           </p>
         </section>
       )}
@@ -373,11 +372,13 @@ export function VoiceControl() {
           <Keyboard size={14} />
         </button>
         <small>
-          {speech.source === "google"
-            ? "Google voice"
-            : speech.source === "browser"
-              ? "Browser voice"
-              : ""}
+          {speech.source === "elevenlabs"
+            ? `${speech.voiceName} · ElevenLabs`
+            : speech.source === "google"
+              ? "Google transcription"
+              : speech.source === "browser"
+                ? "Browser voice"
+                : ""}
         </small>
       </div>
     </div>

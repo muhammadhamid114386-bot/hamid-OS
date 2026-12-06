@@ -40,10 +40,10 @@ export function IntelligenceSettings() {
         </label>
         <p className="small muted">
           {speech.cloud === "ready"
-            ? "Google natural voice and transcription are ready."
+            ? `${speech.voiceName} · ElevenLabs voice. Google transcription is ready.`
             : speech.cloud === "locked"
-              ? "Unlock Google voice with the private password."
-              : "Browser voice is available while Google speech is unavailable."}
+              ? "Unlock private voice integrations."
+              : "Browser voice is available while cloud speech is unavailable."}
         </p>
         <label className="switch-row">
           <span>
@@ -76,7 +76,7 @@ export function IntelligenceSettings() {
           </select>
         </label>
         <label>
-          Available speech voice
+          Browser fallback voice
           <select
             value={p.speechVoice ?? ""}
             onChange={(e) => setPreferences({ speechVoice: e.target.value })}

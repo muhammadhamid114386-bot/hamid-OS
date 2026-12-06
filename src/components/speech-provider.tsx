@@ -24,7 +24,8 @@ type Store = {
   canSpeak: boolean;
   voices: SpeechSynthesisVoice[];
   cloud: CloudSpeech;
-  source: "google" | "browser" | null;
+  source: "google" | "elevenlabs" | "browser" | null;
+  voiceName: string;
   level: React.RefObject<number>;
   listen: (onFinal?: (text: string) => void) => void;
   stop: () => void;
@@ -45,7 +46,10 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     [canSpeak, setCanSpeak] = useState(false),
     [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]),
     [cloud, setCloud] = useState<CloudSpeech>("checking"),
-    [source, setSource] = useState<"google" | "browser" | null>(null);
+    [source, setSource] = useState<"google" | "elevenlabs" | "browser" | null>(
+      null,
+    ),
+    [voiceName, setVoiceName] = useState("Will");
   const version = useRef(0),
     level = useRef(0),
     engine = useRef<AudioContext | null>(null),
@@ -110,6 +114,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     try {
       const r = await fetch("/api/speech/status");
       const value = await r.json();
+      if (typeof value.voice?.name === "string") setVoiceName(value.voice.name);
       if (mode === "cloud" && (r.status === 401 || r.status === 403)) {
         cancel();
         void refresh();
@@ -413,7 +418,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     const token = version.current;
     if (cloud === "ready" && engine.current) {
       setState("thinking-ai");
-      setSource("google");
+      setSource("elevenlabs");
       abort.current = new AbortController();
       try {
         const response = await fetch("/api/speech/synthesize", {
@@ -428,7 +433,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
         });
         if (!response.ok) {
           const value = await response.json();
-          throw Error(value.error ?? "Google voice is unavailable.");
+          throw Error(value.error ?? "ElevenLabs voice is unavailable.");
         }
         const audio = await engine.current.decodeAudioData(
           await response.arrayBuffer(),
@@ -464,7 +469,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         if (token !== version.current) return false;
         setError(
-          `${error instanceof Error ? error.message : "Google voice unavailable."} Using browser voice.`,
+          `${error instanceof Error ? error.message : "ElevenLabs voice unavailable."} Using browser voice.`,
         );
       }
     }
@@ -554,6 +559,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
         voices,
         cloud,
         source,
+        voiceName,
         level,
         listen,
         stop: () => {

@@ -1,18 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { integrationAccess } from "@/lib/integration-access";
+import { speechTextSchema, SpeechFailure } from "@/lib/google-speech";
 import {
-  speechTextSchema,
-  synthesize,
-  speechModels,
-} from "@/lib/google-speech";
-import {
-  reserveBudget,
-  settleBudget,
-  cachedAnswer,
-  saveAnswer,
-  ProviderUsage,
-} from "@/lib/ai-budget";
+  elevenVoice,
+  elevenVoiceSettings,
+  speechLanguage,
+  synthesizeEleven,
+} from "@/lib/elevenlabs-speech";
+import { reserveVoice, settleVoice } from "@/lib/voice-budget";
+import { cachedAnswer, saveAnswer } from "@/lib/ai-budget";
 export const maxDuration = 45;
 export async function POST(req: NextRequest) {
   const { denied, scope } = await integrationAccess(req, 20);
@@ -33,15 +30,24 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     );
   }
-  const reserve = input.text.length * 2 + 2500;
+  const reserve = input.text.length;
   let reservation: string | undefined,
-    usage: ProviderUsage | undefined,
+    characters: number | undefined,
     settled = false;
-  const model = speechModels().tts,
+  const voice = elevenVoice(),
+    language = speechLanguage(input.text, input.language),
     key =
-      "tts-" +
+      "eleven-tts-v1-" +
       createHash("sha256")
-        .update(model + input.language + input.text)
+        .update(
+          JSON.stringify({
+            voice,
+            settings: elevenVoiceSettings,
+            language,
+            text: input.text,
+            format: "mp3_44100_128",
+          }),
+        )
         .digest("hex");
   try {
     const cached = (await cachedAnswer(key, "speech", scope)) as {
@@ -50,21 +56,16 @@ export async function POST(req: NextRequest) {
     if (cached)
       return new Response(Buffer.from(cached.audio, "base64"), {
         headers: {
-          "Content-Type": "audio/wav",
+          "Content-Type": "audio/mpeg",
           "Cache-Control": "no-store",
-          "X-Speech-Source": "google-cache",
+          "X-Speech-Source": "elevenlabs-cache",
+          "X-Speech-Language": language,
         },
       });
-    reservation = await reserveBudget(
-      input.requestId,
-      reserve,
-      model,
-      "speech",
-      scope,
-    );
-    const result = await synthesize(input.text);
-    usage = result.usage;
-    await settleBudget(input.requestId, reserve, usage, false, reservation);
+    reservation = await reserveVoice(input.requestId, reserve, scope);
+    const result = await synthesizeEleven(input.text, language);
+    characters = result.characters;
+    await settleVoice(reservation, input.requestId, reserve, characters, false);
     settled = true;
     await saveAnswer(
       key,
@@ -74,9 +75,10 @@ export async function POST(req: NextRequest) {
     );
     return new Response(new Uint8Array(result.audio), {
       headers: {
-        "Content-Type": "audio/wav",
+        "Content-Type": "audio/mpeg",
         "Cache-Control": "no-store",
-        "X-Speech-Source": "google",
+        "X-Speech-Source": "elevenlabs",
+        "X-Speech-Language": language,
       },
     });
   } catch (error) {
@@ -84,16 +86,24 @@ export async function POST(req: NextRequest) {
       error instanceof Error ? error.message : "Speech request failed.";
     return NextResponse.json(
       { error: message },
-      { status: /budget|quota|progress/.test(message) ? 429 : 503 },
+      {
+        status:
+          error instanceof SpeechFailure
+            ? error.status
+            : /allowance|already received/.test(message)
+              ? 429
+              : 503,
+        headers: { "Cache-Control": "private, no-store" },
+      },
     );
   } finally {
     if (reservation && !settled)
-      await settleBudget(
+      await settleVoice(
+        reservation,
         input.requestId,
         reserve,
-        usage,
+        characters,
         true,
-        reservation,
       ).catch(() => {});
   }
 }

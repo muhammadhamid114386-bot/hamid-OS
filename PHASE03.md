@@ -1,5 +1,7 @@
 # Phase 03 — Supabase integration and operations
 
+Voice synthesis was subsequently switched to ElevenLabs Will; see [ELEVENLABS.md](ELEVENLABS.md). Google TTS references below describe the original Phase 03 rollout, not the current speaking provider. Google transcription and the Supabase foundation remain.
+
 ## Connection and deployment record
 
 Repository: `muhammadhamid114386-bot/hamid-OS`, audited at `f6a85c7`. Implementation was prepared on `codex/phase03-supabase`. The existing Next.js 16.5/React 19 frontend, forest composition, mobile navigation, intro, charts, weather engine and inline voice dock are preserved.
