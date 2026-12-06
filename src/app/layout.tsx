@@ -12,6 +12,7 @@ import "./phase02.css";
 import "./weather-scenes.css";
 import "./dashboard-polish.css";
 import "./voice-dock.css";
+import "./overview-layout.css";
 const workspaceFont = Manrope({
   subsets: ["latin"],
   variable: "--font-workspace",

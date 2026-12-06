@@ -127,24 +127,30 @@ export function Dashboard() {
   return (
     <div className="dashboard reference-dashboard">
       <section className="forest-workspace">
-        <div className="greeting">
-          <h1>
-            {briefing.greeting.replace(/\.$/, "")}{" "}
-            <span className="greeting-wave" role="img" aria-label="waving hand">
-              👋
-            </span>
-          </h1>
-          <p>{briefing.summary}</p>
-          <button
-            className="greeting-new-task icon-button"
-            aria-label="New task"
-            title="New task"
-            onClick={() => setEditTask("new")}
-          >
-            <Plus size={18} />
-          </button>
+        <div className="overview-welcome">
+          <div className="greeting">
+            <h1>
+              {briefing.greeting.replace(/\.$/, "")}{" "}
+              <span
+                className="greeting-wave"
+                role="img"
+                aria-label="waving hand"
+              >
+                👋
+              </span>
+            </h1>
+            <p>{briefing.summary}</p>
+            <button
+              className="greeting-new-task icon-button"
+              aria-label="New task"
+              title="New task"
+              onClick={() => setEditTask("new")}
+            >
+              <Plus size={18} />
+            </button>
+          </div>
+          <BriefingPanel enabled={introComplete} />
         </div>
-        <BriefingPanel enabled={introComplete} />
         <div
           className={`focus-trail scene-mode-${mode.toLowerCase()}`}
           aria-label={`${mode} task trail`}
@@ -299,7 +305,7 @@ export function Dashboard() {
             <div className="project-main">
               <div>
                 <div className="project-name-row">
-                  <Link href={`/projects/${project.id}`}>
+                  <Link href={`/projects/${project.id}`} title={project.name}>
                     <h3>
                       {project.name}
                       {project.name === "HAMID OS" ? " — v1.0" : ""}
@@ -371,10 +377,6 @@ export function Dashboard() {
               <p className="empty-state">Your next step starts the story.</p>
             )}
           </div>
-          <Link href="/tasks" className="activity-next">
-            <Plus size={14} />
-            Make your next move
-          </Link>
         </section>
       </aside>
     </div>

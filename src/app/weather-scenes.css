@@ -32,7 +32,7 @@
   }
 }
 .reference-shell[data-scene] {
-  --mist-strength: 0.85;
+  --mist-strength: 1.4;
   --scene-accent: #73def8;
   --scene-accent-end: #4ec6e9;
   --scene-glass: #233e4dcc;
@@ -40,42 +40,42 @@
   --accent: var(--scene-accent);
 }
 .reference-shell[data-scene="sunny"] {
-  --mist-strength: 0.58;
+  --mist-strength: 1.15;
   --scene-accent: #a4e1d0;
   --scene-accent-end: #63cbd6;
   --scene-glass: #263f40cf;
   --scene-glass-deep: #091e26df;
 }
 .reference-shell[data-scene="cloudy"] {
-  --mist-strength: 1.05;
+  --mist-strength: 1.55;
   --scene-accent: #a3d9e8;
   --scene-accent-end: #76baca;
   --scene-glass: #293f4bcf;
   --scene-glass-deep: #0a202bdf;
 }
 .reference-shell[data-scene="fog"] {
-  --mist-strength: 1.45;
+  --mist-strength: 2.1;
   --scene-accent: #b6deed;
   --scene-accent-end: #82bece;
   --scene-glass: #2b424fd4;
   --scene-glass-deep: #0c212ee3;
 }
 .reference-shell[data-scene="rain"] {
-  --mist-strength: 0.95;
+  --mist-strength: 1.4;
   --scene-accent: #7ed9eb;
   --scene-accent-end: #40b6d4;
   --scene-glass: #193e4dcf;
   --scene-glass-deep: #071d2be0;
 }
 .reference-shell[data-scene="storm"] {
-  --mist-strength: 1.2;
+  --mist-strength: 1.85;
   --scene-accent: #9ecfee;
   --scene-accent-end: #589ac4;
   --scene-glass: #203c50d9;
   --scene-glass-deep: #071a2ae8;
 }
 .reference-shell[data-scene="snow"] {
-  --mist-strength: 1.05;
+  --mist-strength: 1.5;
   --scene-accent: #c5effb;
   --scene-accent-end: #87d2ed;
   --scene-glass: #2a4859d9;
@@ -130,7 +130,10 @@
   z-index: 2;
   overflow: hidden;
   pointer-events: none;
-  opacity: calc(var(--effects-intensity, 0.35) * var(--mist-strength, 0.85));
+  opacity: min(
+    0.85,
+    calc(var(--effects-intensity, 0.35) * var(--mist-strength, 1.4))
+  );
   transition: opacity 1.6s ease;
   contain: strict;
 }
@@ -149,28 +152,28 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .forest-mist::before {
-    animation: forest-mist-far 86s ease-in-out -28s infinite alternate;
+    animation: forest-mist-far 44s ease-in-out -14s infinite alternate;
     will-change: transform;
   }
   .forest-mist::after {
-    animation: forest-mist-near 123s ease-in-out -57s infinite alternate;
+    animation: forest-mist-near 68s ease-in-out -31s infinite alternate;
     will-change: transform;
   }
 }
 @keyframes forest-mist-far {
   from {
-    transform: translate3d(-7%, 2%, 0) scale(1.04);
+    transform: translate3d(-13%, 4%, 0) scale(1.08);
   }
   to {
-    transform: translate3d(6%, -3%, 0) scale(1.08);
+    transform: translate3d(14%, -5%, 0) scale(1.1);
   }
 }
 @keyframes forest-mist-near {
   from {
-    transform: translate3d(8%, -4%, 0) scale(-1.12, 1.12);
+    transform: translate3d(14%, -6%, 0) scale(-1.12, 1.12);
   }
   to {
-    transform: translate3d(-6%, 4%, 0) scale(-1.06, 1.06);
+    transform: translate3d(-12%, 6%, 0) scale(-1.08, 1.08);
   }
 }
 .reduce-motion .forest-mist::before,

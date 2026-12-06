@@ -1,0 +1,1449 @@
+/* Overview uses the viewport as its frame; other workspace pages retain normal scrolling. */
+.briefing-toggle {
+  display: none;
+}
+@media (min-width: 1001px) {
+  .reference-shell .nav-rail {
+    --nav-item-height: clamp(28px, calc((100svh - 190px) / 12), 44px);
+    top: 76px;
+    height: min(804px, calc(100svh - 104px));
+    max-height: calc(100svh - 104px);
+    padding: 8px;
+    gap: clamp(2px, 0.45svh, 5px);
+    overflow-y: hidden;
+  }
+  .reference-shell .nav-rail > a,
+  .reference-shell .nav-rail > button,
+  .reference-shell .nav-rail > button[aria-label="Start focus session"],
+  .reference-shell .nav-rail .workspace-switch {
+    height: var(--nav-item-height);
+    min-height: var(--nav-item-height);
+  }
+  .reference-shell .nav-rail .nav-separator {
+    margin-top: 3px;
+    margin-bottom: 3px;
+  }
+  .reference-shell .nav-rail .workspace-switch > svg:first-child {
+    width: 26px;
+    height: 26px;
+  }
+  .reference-shell .workspace-switch .nav-tooltip {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .reference-shell .workspace-switch .nav-tooltip small {
+    margin-top: 1px;
+    font-size: 10px;
+  }
+}
+@media (min-width: 1001px) {
+  .reference-shell.is-overview {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    min-height: 100svh;
+    padding-bottom: 0;
+  }
+  .reference-shell.is-overview .topbar {
+    height: 64px;
+    flex: none;
+    padding: 0 20px 0 30px;
+    gap: 26px;
+  }
+  .reference-shell.is-overview .topbar-right {
+    height: 60px;
+  }
+  .reference-shell.is-overview .search-trigger {
+    height: 40px;
+  }
+  .reference-shell.is-overview .overview-content {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    padding: 8px 16px 0 96px;
+  }
+  .reference-shell.is-overview .reference-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(350px, 32vw, 490px);
+    gap: 14px;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    align-items: stretch;
+  }
+  .reference-shell.is-overview .forest-workspace {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) clamp(172px, 25svh, 226px);
+    gap: 10px;
+    height: 100%;
+    min-height: 0;
+  }
+  .reference-shell.is-overview .greeting {
+    padding: 0 10px;
+  }
+  .reference-shell.is-overview .greeting h1 {
+    font-size: clamp(25px, 2.15vw, 33px);
+    line-height: 1.2;
+  }
+  .reference-shell.is-overview .greeting > p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 3px;
+  }
+  .reference-shell.is-overview .greeting-new-task {
+    top: 3px;
+    right: 6px;
+  }
+  .reference-shell.is-overview .briefing-panel {
+    width: calc(100% - 20px);
+    margin: 8px 10px 0;
+    padding: 8px 11px;
+    border-radius: 16px;
+  }
+  .reference-shell.is-overview .briefing-panel > .card-heading {
+    height: 21px;
+  }
+  .reference-shell.is-overview .briefing-label {
+    font-size: 11px;
+  }
+  .reference-shell.is-overview .briefing-panel .icon-button {
+    width: 23px;
+    height: 23px;
+    border-radius: 8px;
+  }
+  .reference-shell.is-overview .briefing-actions {
+    position: absolute;
+    top: 11px;
+    right: 42px;
+    margin: 0;
+    gap: 12px;
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .briefing-actions button {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .briefing-content {
+    margin-top: 5px;
+  }
+  .reference-shell.is-overview .smart-reminders {
+    gap: 12px;
+  }
+  .reference-shell.is-overview .smart-reminder {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .reference-shell.is-overview .smart-reminder > div:first-child {
+    min-width: 0;
+  }
+  .reference-shell.is-overview .smart-reminder strong {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .reference-shell.is-overview .smart-reminder small {
+    font-size: 10px;
+    margin-top: 2px;
+  }
+  .reference-shell.is-overview .reminder-actions {
+    gap: 3px;
+    flex: none;
+  }
+  .reference-shell.is-overview .reminder-actions button {
+    width: 23px;
+    height: 25px;
+    border-radius: 7px;
+  }
+  .reference-shell.is-overview .focus-trail {
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    flex: initial;
+  }
+  .reference-shell.is-overview .scene-priority {
+    top: 17%;
+    left: 64%;
+  }
+  .reference-shell.is-overview .scene-project {
+    top: 32%;
+    left: 24%;
+  }
+  .reference-shell.is-overview .scene-next {
+    top: 44%;
+    left: 61%;
+  }
+  .reference-shell.is-overview .scene-current {
+    top: 66%;
+    left: 39%;
+    max-width: 265px;
+  }
+  .reference-shell.is-overview .scene-planned {
+    top: 84%;
+    left: 67%;
+  }
+  .reference-shell.is-overview .scene-label {
+    padding: 7px 12px;
+    gap: 8px;
+    max-width: 208px;
+  }
+  .reference-shell.is-overview .scene-active .scene-label {
+    max-width: 265px;
+    padding: 8px 13px;
+  }
+  .reference-shell.is-overview .scene-copy strong {
+    font-size: 12px;
+  }
+  .reference-shell.is-overview .scene-copy small {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .scene-icon > svg {
+    width: 20px;
+    height: 20px;
+  }
+  .reference-shell.is-overview .scene-stem {
+    height: 11px;
+  }
+  .reference-shell.is-overview .scene-anchor {
+    width: 13px;
+    height: 13px;
+    border-width: 2px;
+  }
+  .reference-shell.is-overview .scene-active .scene-anchor {
+    width: 21px;
+    height: 21px;
+    border-width: 3px;
+  }
+  .reference-shell.is-overview .workflow-controls {
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    gap: 7px;
+  }
+  .reference-shell.is-overview .workflow-controls button {
+    height: 32px;
+    width: 87px;
+    gap: 7px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+  .reference-shell.is-overview .workflow-controls button svg {
+    width: 17px;
+    height: 17px;
+  }
+  .reference-shell.is-overview .bottom-panels {
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    gap: 12px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .reference-shell.is-overview .bottom-panels > section {
+    display: grid;
+    height: 100%;
+    min-height: 0;
+    padding: 12px 14px;
+    border-radius: 20px;
+  }
+  .reference-shell.is-overview .distribution-card {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 7px;
+  }
+  .reference-shell.is-overview .momentum-card {
+    grid-template-rows: auto minmax(0, 1fr) 16px;
+    gap: 4px;
+  }
+  .reference-shell.is-overview .card-heading h2 {
+    font-size: clamp(15px, 1.4vw, 20px);
+  }
+  .reference-shell.is-overview .card-heading p {
+    font-size: 11px;
+  }
+  .reference-shell.is-overview .distribution-body {
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    gap: 10px;
+  }
+  .reference-shell.is-overview .distribution-donut {
+    width: clamp(94px, 11vw, 160px);
+    max-width: 44%;
+  }
+  .reference-shell.is-overview .donut-center strong {
+    font-size: 23px;
+  }
+  .reference-shell.is-overview .donut-center span {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .chart-legend {
+    gap: 6px;
+  }
+  .reference-shell.is-overview .chart-legend span {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .reference-shell.is-overview .chart-legend strong {
+    font-size: 12px;
+  }
+  .reference-shell.is-overview .chart-legend i {
+    width: 8px;
+    height: 8px;
+  }
+  .reference-shell.is-overview .bar-chart {
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+  }
+  .reference-shell.is-overview .chart-foot {
+    font-size: 10px;
+    margin: 0;
+    align-items: center;
+  }
+  .reference-shell.is-overview .compact-select {
+    min-width: 83px;
+    max-width: 90px;
+    height: 28px;
+    font-size: 10px;
+    padding-left: 8px;
+  }
+  .reference-shell.is-overview .dashboard-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(300px, 1.8fr) minmax(120px, 0.8fr) minmax(
+        136px,
+        0.95fr
+      );
+    gap: 10px;
+    min-height: 0;
+  }
+  .reference-shell.is-overview .dashboard-stack > section {
+    min-height: 0;
+    padding: 10px 12px;
+    border-radius: 20px;
+  }
+  .reference-shell.is-overview .polished-overview {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .reference-shell.is-overview .polished-overview .card-title-icon {
+    gap: 8px;
+  }
+  .reference-shell.is-overview .polished-overview .card-heading h2 {
+    font-size: 18px;
+  }
+  .reference-shell.is-overview .polished-overview .card-heading p {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .polished-overview .gloss-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+  }
+  .reference-shell.is-overview .polished-overview .gloss-action {
+    width: 29px;
+    height: 29px;
+  }
+  .reference-shell.is-overview .overview-date {
+    position: absolute;
+    top: 13px;
+    right: 49px;
+    font-size: 9px;
+    margin: 0;
+    gap: 3px;
+  }
+  .reference-shell.is-overview .overview-date > svg {
+    width: 10px;
+  }
+  .reference-shell.is-overview .overview-metrics {
+    margin-top: 8px;
+    gap: 7px;
+    flex: none;
+  }
+  .reference-shell.is-overview .overview-metric {
+    height: 68px;
+    min-height: 0;
+    padding: 7px 9px;
+    border-radius: 12px;
+  }
+  .reference-shell.is-overview .metric-symbol {
+    position: absolute;
+    top: 7px;
+    left: 8px;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    float: none;
+  }
+  .reference-shell.is-overview .metric-symbol svg {
+    width: 14px;
+    height: 14px;
+  }
+  .reference-shell.is-overview .metric-label {
+    padding-left: 22px;
+    font-size: 10px;
+    line-height: 17px;
+  }
+  .reference-shell.is-overview .overview-metric > strong {
+    font-size: 23px;
+    line-height: 1.2;
+    margin: 1px 0 0;
+  }
+  .reference-shell.is-overview .metric-note {
+    font-size: 9px;
+    margin-top: 2px;
+    line-height: 1.2;
+  }
+  .reference-shell.is-overview .metric-spark {
+    height: 22px;
+    opacity: 0.48;
+  }
+  .reference-shell.is-overview .productivity-panel {
+    flex: 1;
+    min-height: 104px;
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+    padding: 7px 8px 5px;
+    border-radius: 13px;
+  }
+  .reference-shell.is-overview .polished-overview h3 {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .reference-shell.is-overview .flow-heading {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+  }
+  .reference-shell.is-overview .flow-heading p {
+    display: none;
+  }
+  .reference-shell.is-overview .flow-tabs {
+    padding: 2px;
+  }
+  .reference-shell.is-overview .flow-tabs button {
+    padding: 4px 6px;
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .flow-body {
+    flex: 1;
+    min-height: 0;
+    margin-top: 4px;
+    gap: 5px;
+  }
+  .reference-shell.is-overview .productivity-chart {
+    position: relative;
+    align-self: stretch;
+    height: auto;
+    min-height: 0;
+  }
+  .reference-shell.is-overview
+    .productivity-chart
+    > .recharts-responsive-container {
+    position: absolute;
+    inset: 0;
+  }
+  .reference-shell.is-overview .productivity-ring {
+    width: 64px;
+    height: 100%;
+    max-height: 70px;
+  }
+  .reference-shell.is-overview .productivity-ring strong {
+    font-size: 20px;
+  }
+  .reference-shell.is-overview .productivity-ring span {
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .overview-bottom {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    align-items: center;
+    gap: 10px;
+    margin-top: 7px;
+    flex: none;
+  }
+  .reference-shell.is-overview .task-breakdown {
+    padding: 0;
+  }
+  .reference-shell.is-overview .task-breakdown h3 {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .reference-shell.is-overview .breakdown-track {
+    height: 5px;
+    margin: 5px 0;
+  }
+  .reference-shell.is-overview .breakdown-key {
+    font-size: 9px;
+    gap: 3px 8px;
+    line-height: 1.25;
+  }
+  .reference-shell.is-overview .today-focus {
+    gap: 6px;
+    padding: 7px;
+    border-radius: 12px;
+    min-width: 0;
+  }
+  .reference-shell.is-overview .today-focus .gloss-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .reference-shell.is-overview .today-focus .gloss-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .reference-shell.is-overview .today-focus small {
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .today-focus strong {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .today-focus > svg {
+    width: 14px;
+    flex: none;
+  }
+  .reference-shell.is-overview .active-project {
+    display: grid;
+    grid-template-rows: 21px minmax(0, 1fr) 27px;
+    gap: 5px;
+  }
+  .reference-shell.is-overview .active-project .card-heading {
+    align-items: center;
+  }
+  .reference-shell.is-overview .card-title-icon {
+    gap: 9px;
+  }
+  .reference-shell.is-overview .card-title-icon > svg {
+    width: 19px;
+    height: 19px;
+  }
+  .reference-shell.is-overview .project-main {
+    position: relative;
+    padding-right: 70px;
+    margin: 0;
+    min-height: 0;
+  }
+  .reference-shell.is-overview .project-main > .progress-ring {
+    width: 62px;
+    height: 62px;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+  }
+  .reference-shell.is-overview .progress-ring > strong {
+    font-size: 19px;
+  }
+  .reference-shell.is-overview .project-name-row {
+    gap: 5px 8px;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .reference-shell.is-overview .project-name-row > a {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .reference-shell.is-overview .project-name-row h3 {
+    font-size: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .reference-shell.is-overview .project-main p {
+    font-size: 10px;
+    line-height: 1.35;
+    margin-top: 3px;
+    -webkit-line-clamp: 1;
+  }
+  .reference-shell.is-overview .status-pill {
+    padding: 3px 6px;
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .project-stage-bars {
+    margin: 0;
+    gap: 5px;
+  }
+  .reference-shell.is-overview .project-stage-bars > a {
+    min-height: 0;
+    padding: 4px;
+    font-size: 10px;
+    border-radius: 8px;
+  }
+  .reference-shell.is-overview .activity-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .reference-shell.is-overview .activity-card .card-heading {
+    margin-bottom: 6px;
+    flex: none;
+  }
+  .reference-shell.is-overview .activity-card .text-link {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .activity-list {
+    flex: 1;
+    min-height: 0;
+    gap: 4px;
+  }
+  .reference-shell.is-overview .activity-row {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    padding: 3px 6px;
+    gap: 8px;
+  }
+  .reference-shell.is-overview .activity-icon {
+    width: 24px;
+    height: 24px;
+    flex: none;
+  }
+  .reference-shell.is-overview .activity-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+  .reference-shell.is-overview .activity-row > div > span {
+    font-size: 11px;
+  }
+  .reference-shell.is-overview .activity-row time {
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .app-footer {
+    height: 64px;
+    flex: none;
+  }
+  .reference-shell.is-overview .footer-quote {
+    width: 320px;
+    height: 34px;
+    bottom: 15px;
+    font-size: 14px;
+    gap: 12px;
+  }
+  .reference-shell.is-overview .footer-quote > svg {
+    width: 19px;
+    height: 19px;
+  }
+  .reference-shell.is-overview .workspace-disclosure {
+    font-size: 8px;
+    left: 102px;
+    bottom: 24px;
+  }
+  .reference-shell.is-overview .voice-dock {
+    position: absolute;
+    width: 240px;
+    height: 40px;
+    right: 18px;
+    bottom: 20px;
+  }
+  .reference-shell.is-overview .voice-dock .voice-trigger {
+    height: 40px;
+    padding: 5px 10px 5px 54px;
+  }
+  .reference-shell.is-overview .voice-dock .mini-orb {
+    width: 52px;
+    height: 52px;
+    left: -7px;
+  }
+  .reference-shell.is-overview .voice-dock .mini-orb > svg {
+    width: 26px;
+    height: 26px;
+  }
+  .reference-shell.is-overview .voice-trigger-copy strong {
+    font-size: 14px;
+  }
+  .reference-shell.is-overview .voice-trigger-copy small {
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .voice-equalizer {
+    inset: 12px 10px;
+    gap: 2px;
+  }
+  .reference-shell.is-overview .voice-equalizer i {
+    width: 2px;
+  }
+  .reference-shell.is-overview .voice-dock-actions {
+    top: calc(100% + 3px);
+    right: 4px;
+    gap: 9px;
+  }
+  .reference-shell.is-overview .voice-dock-actions small,
+  .reference-shell.is-overview .voice-dock-actions button {
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .voice-waves {
+    width: 200px;
+    height: 40px;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .reference-shell.is-overview .reference-dashboard {
+    grid-template-columns: minmax(0, 1fr) 350px;
+    gap: 10px;
+  }
+  .reference-shell.is-overview .briefing-actions {
+    gap: 7px;
+  }
+  .reference-shell.is-overview .briefing-label {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .smart-reminders {
+    gap: 7px;
+  }
+  .reference-shell.is-overview .reminder-actions button {
+    width: 19px;
+  }
+  .reference-shell.is-overview .scene-label {
+    max-width: 175px;
+    padding: 7px 9px;
+  }
+  .reference-shell.is-overview .scene-current {
+    left: 36%;
+  }
+  .reference-shell.is-overview .scene-active .scene-label {
+    max-width: 225px;
+  }
+  .reference-shell.is-overview .workflow-controls button {
+    width: 75px;
+    padding: 0 9px;
+  }
+  .reference-shell.is-overview .overview-date {
+    font-size: 8px;
+    right: 46px;
+  }
+  .reference-shell.is-overview .polished-overview .card-heading h2 {
+    font-size: 16px;
+  }
+  .reference-shell.is-overview .polished-overview .card-heading p {
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .metric-label {
+    font-size: 9px;
+    padding-left: 19px;
+  }
+  .reference-shell.is-overview .overview-metric > strong {
+    font-size: 21px;
+  }
+}
+/* A mobile overview starts with the day's numbers, then the interactive forest and supporting cards. */
+@media (max-width: 1000px) {
+  .reference-shell.is-overview .reference-dashboard {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    min-height: 0;
+    gap: 16px;
+  }
+  .reference-shell.is-overview .forest-workspace,
+  .reference-shell.is-overview .dashboard-stack {
+    display: contents;
+  }
+  .reference-shell.is-overview .overview-welcome {
+    order: 0;
+  }
+  .reference-shell.is-overview .polished-overview {
+    order: 1;
+  }
+  .reference-shell.is-overview .focus-trail {
+    order: 2;
+  }
+  .reference-shell.is-overview .active-project {
+    order: 3;
+  }
+  .reference-shell.is-overview .bottom-panels {
+    order: 4;
+  }
+  .reference-shell.is-overview .activity-card {
+    order: 5;
+  }
+  .reference-shell.is-overview .bottom-panels {
+    margin: 0;
+  }
+  .reference-shell.is-overview .briefing-panel {
+    width: 100%;
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 17px;
+  }
+  .reference-shell.is-overview .briefing-label {
+    display: none;
+  }
+  .reference-shell.is-overview .briefing-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    flex: 1;
+    text-align: left;
+    font-size: 13px;
+    min-height: 24px;
+    color: #c5edfa;
+  }
+  .briefing-toggle > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  .briefing-toggle small {
+    font-size: 10px;
+    color: #9fc3d1;
+  }
+  .briefing-expanded .briefing-toggle > svg:last-child {
+    transform: rotate(180deg);
+  }
+  .reference-shell.is-overview .briefing-panel .card-heading {
+    align-items: center;
+  }
+  .reference-shell.is-overview .briefing-panel .icon-button {
+    width: 28px;
+    height: 28px;
+  }
+  .briefing-panel:not(.briefing-expanded) .briefing-content {
+    display: none;
+  }
+  .briefing-expanded .briefing-content {
+    margin-top: 10px;
+  }
+  .reference-shell.is-overview .briefing-panel .smart-reminders {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .reference-shell.is-overview .smart-reminder {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .reference-shell.is-overview .smart-reminder strong {
+    max-width: 100%;
+    font-size: 12px;
+  }
+  .reference-shell.is-overview .reminder-actions button {
+    width: 36px;
+    height: 32px;
+  }
+  .reference-shell.is-overview .briefing-actions {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .reference-shell.is-overview .focus-trail {
+    height: 400px;
+    min-height: 400px;
+    margin: 0;
+  }
+  .reference-shell.is-overview .activity-card {
+    min-height: 0;
+  }
+  .reference-shell.is-overview .activity-list {
+    gap: 6px;
+  }
+  .reference-shell.is-overview .activity-row {
+    min-height: 46px;
+  }
+  .reference-shell.is-overview .app-footer {
+    height: 104px;
+    margin-top: 8px;
+  }
+  .reference-shell.is-overview .footer-quote {
+    height: 40px;
+    width: 335px;
+    top: 12px;
+    bottom: auto;
+    font-size: 14px;
+  }
+  .reference-shell.is-overview .workspace-disclosure {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 12px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 700px) {
+  .reference-shell {
+    padding-bottom: calc(98px + env(safe-area-inset-bottom));
+  }
+  .reference-shell.is-overview .topbar {
+    height: 62px;
+    padding: 0 16px;
+    gap: 10px;
+  }
+  .reference-shell.is-overview .overview-content {
+    padding: 8px 16px 0;
+  }
+  .reference-shell.is-overview .reference-dashboard {
+    gap: 16px;
+  }
+  .reference-shell.is-overview .greeting {
+    padding: 0;
+  }
+  .reference-shell.is-overview .greeting h1 {
+    font-size: clamp(23px, 6.2vw, 29px);
+    letter-spacing: -0.8px;
+    line-height: 1.25;
+  }
+  .reference-shell.is-overview .greeting > p {
+    font-size: 12px;
+    line-height: 1.55;
+    padding-right: 22px;
+  }
+  .reference-shell.is-overview .greeting-new-task {
+    top: 33px;
+    right: 0;
+  }
+  .reference-shell.is-overview .polished-overview {
+    padding: 15px;
+    border-radius: 22px;
+  }
+  .reference-shell.is-overview .overview-metrics {
+    gap: 7px;
+  }
+  .reference-shell.is-overview .overview-metric {
+    min-height: 112px;
+    padding: 10px 8px 20px;
+  }
+  .reference-shell.is-overview .metric-symbol {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 7px;
+  }
+  .reference-shell.is-overview .metric-label {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .overview-metric > strong {
+    font-size: 22px;
+  }
+  .reference-shell.is-overview .metric-note {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .productivity-panel {
+    margin-top: 12px;
+    padding: 12px 9px 8px;
+  }
+  .reference-shell.is-overview .flow-heading {
+    gap: 9px;
+  }
+  .reference-shell.is-overview .flow-heading p {
+    display: none;
+  }
+  .reference-shell.is-overview .flow-tabs button {
+    min-height: 28px;
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .productivity-chart {
+    height: 125px;
+  }
+  .reference-shell.is-overview .productivity-ring {
+    width: 82px;
+  }
+  .reference-shell.is-overview .overview-bottom {
+    gap: 12px;
+  }
+  .reference-shell.is-overview .breakdown-key {
+    font-size: 10px;
+    gap: 7px 10px;
+  }
+  .reference-shell.is-overview .today-focus {
+    padding: 11px;
+  }
+  .reference-shell.is-overview .today-focus strong {
+    font-size: 12px;
+  }
+  .reference-shell.is-overview .scene-marker {
+    max-width: 160px;
+  }
+  .reference-shell.is-overview .scene-label {
+    max-width: 155px;
+    padding: 8px 11px;
+  }
+  .reference-shell.is-overview .scene-priority {
+    top: 16%;
+    left: 65%;
+    max-width: 198px;
+  }
+  .reference-shell.is-overview .scene-priority .scene-label {
+    max-width: 190px;
+  }
+  .reference-shell.is-overview .scene-project {
+    top: 34%;
+    left: 25%;
+  }
+  .reference-shell.is-overview .scene-current {
+    top: 55%;
+    left: 50%;
+    max-width: 270px;
+  }
+  .reference-shell.is-overview .scene-active .scene-label {
+    max-width: 270px;
+    padding: 10px 14px;
+  }
+  .reference-shell.is-overview .scene-next {
+    top: 77%;
+    left: 24%;
+  }
+  .reference-shell.is-overview .scene-planned {
+    top: 77%;
+    left: 76%;
+    max-width: 155px;
+  }
+  .reference-shell.is-overview .scene-planned .scene-label {
+    max-width: 155px;
+  }
+  .reference-shell.is-overview .scene-copy strong {
+    font-size: 11px;
+  }
+  .reference-shell.is-overview .scene-copy small {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .workflow-controls {
+    bottom: 0;
+    gap: 5px;
+  }
+  .reference-shell.is-overview .workflow-controls button {
+    height: 39px;
+    font-size: 10px;
+    gap: 5px;
+  }
+  .reference-shell.is-overview .bottom-panels {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    gap: 16px;
+  }
+  .reference-shell.is-overview .bottom-panels > section {
+    min-height: 0;
+    height: auto;
+    padding: 16px;
+  }
+  .reference-shell.is-overview .distribution-body {
+    height: 184px;
+    gap: 12px;
+  }
+  .reference-shell.is-overview .distribution-donut {
+    width: 46%;
+  }
+  .reference-shell.is-overview .chart-legend {
+    gap: 12px;
+  }
+  .reference-shell.is-overview .chart-legend span {
+    font-size: 12px;
+  }
+  .reference-shell.is-overview .bar-chart {
+    height: 176px;
+  }
+  .reference-shell.is-overview .chart-foot {
+    font-size: 11px;
+  }
+  .reference-shell.is-overview .active-project {
+    min-height: 188px;
+    padding: 16px;
+  }
+  .reference-shell.is-overview .activity-card {
+    padding: 16px;
+  }
+  .reference-shell.is-overview .activity-card .text-link {
+    font-size: 11px;
+  }
+  .reference-shell.is-overview .activity-row > div > span {
+    font-size: 12px;
+  }
+  .reference-shell .nav-rail,
+  .reference-shell .nav-rail:hover,
+  .reference-shell .nav-rail:has(:focus-visible) {
+    left: 14px;
+    right: 14px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    top: auto;
+    width: auto;
+    height: 70px;
+    min-height: 0;
+    max-height: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 6px 62px 6px 6px;
+    gap: 2px;
+    border-radius: 22px;
+    background: #06202cee;
+    border: 1px solid #90cde942;
+    z-index: 60;
+    box-shadow: 0 6px 28px #00111c66;
+    backdrop-filter: blur(22px);
+  }
+  .reference-shell .nav-rail > a {
+    height: 54px;
+    min-height: 0;
+    padding: 5px 2px;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    border-radius: 15px;
+  }
+  .reference-shell .nav-rail > a > svg {
+    width: 20px;
+    height: 20px;
+  }
+  .reference-shell .nav-rail .nav-tooltip,
+  .reference-shell .nav-rail:hover .nav-tooltip,
+  .reference-shell .nav-rail:has(:focus-visible) .nav-tooltip {
+    display: block;
+    position: static;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    font-size: 9px;
+    color: inherit;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .reference-shell .nav-rail .workspace-switch,
+  .reference-shell .nav-rail .nav-tooltip small {
+    display: none;
+  }
+  .reference-shell .voice-dock {
+    z-index: 65;
+    width: 48px;
+    height: 54px;
+    right: 24px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  .reference-shell .voice-dock .voice-trigger {
+    width: 48px;
+    height: 54px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .reference-shell .voice-dock .mini-orb {
+    width: 39px;
+    height: 39px;
+    left: 4px;
+    top: 0;
+    transform: none;
+    box-shadow:
+      0 0 12px #35c6ef59,
+      inset 0 0 7px #48c1ff79;
+  }
+  .reference-shell .voice-dock .mini-orb > svg {
+    width: 23px;
+    height: 23px;
+  }
+  .reference-shell .voice-dock .voice-trigger-copy {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 48px;
+    align-items: center;
+  }
+  .reference-shell .voice-dock .voice-trigger-copy strong {
+    font-size: 0;
+    line-height: 1.2;
+  }
+  .reference-shell .voice-dock .voice-trigger-copy strong::after {
+    content: "Voice";
+    font-size: 9px;
+  }
+  .reference-shell .voice-dock .voice-trigger-copy small,
+  .reference-shell .voice-waves {
+    display: none;
+  }
+  .reference-shell .voice-dock .voice-equalizer {
+    inset: 10px 7px;
+    gap: 2px;
+  }
+  .reference-shell .voice-dock .voice-equalizer i {
+    width: 2px;
+  }
+  .reference-shell .voice-dock .voice-dock-actions {
+    top: -9px;
+    right: -6px;
+    gap: 0;
+  }
+  .reference-shell .voice-dock .voice-dock-actions small {
+    display: none;
+  }
+  .reference-shell
+    .voice-dock-actions
+    button[aria-label="Voice controls and typing"] {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #123747;
+    border: 1px solid #81cce648;
+  }
+  .reference-shell .voice-dock-actions button[aria-label="End voice session"] {
+    position: absolute;
+    bottom: 30px;
+    right: 0;
+    padding: 6px 9px;
+    background: #143746;
+    border: 1px solid #81cce648;
+    border-radius: 12px;
+    font-size: 11px;
+  }
+  .reference-shell .voice-dock .voice-caption {
+    bottom: calc(100% + 24px);
+    width: min(330px, calc(100vw - 38px));
+    right: -4px;
+  }
+  .reference-shell .voice-dock .voice-inline-panel {
+    bottom: calc(100% + 100px);
+    right: -4px;
+    width: min(330px, calc(100vw - 38px));
+  }
+}
+
+/* Short browser windows need their own density, independent of screen width. */
+@media (min-width: 1001px) and (max-height: 700px) {
+  .reference-shell.is-overview .topbar {
+    height: 56px;
+  }
+  .reference-shell.is-overview .topbar-right {
+    height: 52px;
+  }
+  .reference-shell.is-overview .search-trigger {
+    height: 36px;
+  }
+  .reference-shell.is-overview .app-footer {
+    height: 52px;
+  }
+  .reference-shell.is-overview .forest-workspace {
+    grid-template-rows: auto minmax(0, 1fr) clamp(142px, 24svh, 168px);
+    gap: 8px;
+  }
+  .reference-shell.is-overview .greeting h1 {
+    font-size: 25px;
+  }
+  .reference-shell.is-overview .greeting > p {
+    font-size: 12px;
+  }
+  .reference-shell.is-overview .briefing-panel {
+    margin-top: 6px;
+    padding: 7px 10px;
+  }
+  .reference-shell.is-overview .briefing-content {
+    margin-top: 3px;
+  }
+  .reference-shell.is-overview .smart-reminder {
+    padding-top: 4px;
+  }
+  .reference-shell.is-overview .smart-reminder strong {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .smart-reminder small {
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .reminder-actions button {
+    height: 23px;
+  }
+  .reference-shell.is-overview .dashboard-stack {
+    grid-template-rows: minmax(248px, 1.8fr) minmax(104px, 0.8fr) minmax(
+        108px,
+        0.95fr
+      );
+    gap: 8px;
+  }
+  .reference-shell.is-overview .dashboard-stack > section {
+    padding: 8px 11px;
+    border-radius: 17px;
+  }
+  .reference-shell.is-overview .polished-overview .card-heading h2 {
+    font-size: 16px;
+  }
+  .reference-shell.is-overview .polished-overview .card-heading p {
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .polished-overview .gloss-icon {
+    width: 27px;
+    height: 27px;
+  }
+  .reference-shell.is-overview .overview-date {
+    top: 10px;
+  }
+  .reference-shell.is-overview .overview-metrics {
+    margin-top: 5px;
+  }
+  .reference-shell.is-overview .overview-metric {
+    height: 57px;
+    padding: 5px 8px;
+  }
+  .reference-shell.is-overview .metric-symbol {
+    top: 5px;
+    width: 15px;
+    height: 15px;
+  }
+  .reference-shell.is-overview .metric-label {
+    line-height: 15px;
+  }
+  .reference-shell.is-overview .overview-metric > strong {
+    font-size: 21px;
+  }
+  .reference-shell.is-overview .metric-note {
+    font-size: 8px;
+    margin-top: 0;
+  }
+  .reference-shell.is-overview .productivity-panel {
+    min-height: 82px;
+    padding: 5px 7px 4px;
+    margin-top: 6px;
+  }
+  .reference-shell.is-overview .flow-tabs button {
+    padding: 2px 6px;
+  }
+  .reference-shell.is-overview .flow-body {
+    margin-top: 2px;
+  }
+  .reference-shell.is-overview .productivity-ring {
+    width: 56px;
+    max-height: 56px;
+  }
+  .reference-shell.is-overview .productivity-ring strong {
+    font-size: 18px;
+  }
+  .reference-shell.is-overview .overview-bottom {
+    margin-top: 5px;
+  }
+  .reference-shell.is-overview .today-focus {
+    padding: 5px 6px;
+  }
+  .reference-shell.is-overview .breakdown-track {
+    margin: 4px 0;
+  }
+  .reference-shell.is-overview .active-project {
+    grid-template-rows: 18px minmax(0, 1fr) 23px;
+    gap: 3px;
+  }
+  .reference-shell.is-overview .active-project .card-heading h2,
+  .reference-shell.is-overview .activity-card .card-heading h2 {
+    font-size: 16px;
+  }
+  .reference-shell.is-overview .project-name-row h3 {
+    font-size: 16px;
+  }
+  .reference-shell.is-overview .project-main > .progress-ring {
+    width: 50px;
+    height: 50px;
+  }
+  .reference-shell.is-overview .project-main {
+    padding-right: 56px;
+  }
+  .reference-shell.is-overview .project-main p {
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .project-stage-bars > a {
+    padding: 3px;
+    font-size: 9px;
+  }
+  .reference-shell.is-overview .activity-card .card-heading {
+    margin-bottom: 4px;
+  }
+  .reference-shell.is-overview .activity-list {
+    gap: 2px;
+  }
+  .reference-shell.is-overview .activity-row {
+    padding: 2px 5px;
+  }
+  .reference-shell.is-overview .activity-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .reference-shell.is-overview .activity-row > div > span {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .scene-label {
+    padding: 6px 10px;
+  }
+  .reference-shell.is-overview .scene-copy strong {
+    font-size: 11px;
+    line-height: 1.15;
+  }
+  .reference-shell.is-overview .scene-copy small {
+    font-size: 9px;
+    line-height: 1.2;
+  }
+  .reference-shell.is-overview .scene-stem {
+    height: 6px;
+  }
+  .reference-shell.is-overview .scene-anchor {
+    width: 10px;
+    height: 10px;
+  }
+  .reference-shell.is-overview .scene-active .scene-anchor {
+    width: 17px;
+    height: 17px;
+  }
+  .reference-shell.is-overview .scene-priority {
+    top: 19%;
+  }
+  .reference-shell.is-overview .scene-planned {
+    top: 82%;
+  }
+  .reference-shell.is-overview .workflow-controls {
+    gap: 5px;
+  }
+  .reference-shell.is-overview .workflow-controls button {
+    height: 28px;
+  }
+  .reference-shell.is-overview .bottom-panels > section {
+    padding: 9px 12px;
+  }
+  .reference-shell.is-overview .bottom-panels .card-heading h2 {
+    font-size: 15px;
+  }
+  .reference-shell.is-overview .bottom-panels .card-heading p {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .distribution-donut {
+    width: 110px;
+    max-width: 40%;
+  }
+  .reference-shell.is-overview .chart-legend {
+    gap: 4px;
+  }
+  .reference-shell.is-overview .chart-legend span {
+    font-size: 10px;
+  }
+  .reference-shell.is-overview .chart-legend strong {
+    font-size: 11px;
+  }
+  .reference-shell.is-overview .footer-quote {
+    height: 30px;
+    bottom: 11px;
+    font-size: 13px;
+  }
+  .reference-shell.is-overview .workspace-disclosure {
+    bottom: 20px;
+  }
+  .reference-shell.is-overview .voice-dock {
+    height: 36px;
+    bottom: 10px;
+  }
+  .reference-shell.is-overview .voice-dock .voice-trigger {
+    height: 36px;
+  }
+  .reference-shell.is-overview .voice-dock .mini-orb {
+    width: 44px;
+    height: 44px;
+    left: 0;
+  }
+  .reference-shell.is-overview .voice-trigger-copy strong {
+    font-size: 13px;
+  }
+  .reference-shell.is-overview .voice-trigger-copy small {
+    font-size: 8px;
+  }
+  .reference-shell.is-overview .voice-dock-actions {
+    top: 100%;
+  }
+}

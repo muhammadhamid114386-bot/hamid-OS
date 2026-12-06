@@ -49,7 +49,7 @@ assert.ok(
 );
 const rail = page.getByRole("navigation", { name: "Main navigation" }),
   home = await rail.boundingBox();
-assert.ok(home.height <= 900 - 148, "sidebar fits viewport");
+assert.ok(home.height <= 900 - 104, "sidebar fits viewport");
 await page.screenshot({
   path: "artifacts/forest-briefing-desktop.png",
   fullPage: true,

@@ -47,6 +47,7 @@
 }
 .voice-dock-actions {
   position: absolute;
+  z-index: 26;
   right: 12px;
   top: calc(100% + 8px);
   display: flex;

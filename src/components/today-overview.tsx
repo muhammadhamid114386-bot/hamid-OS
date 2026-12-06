@@ -267,6 +267,7 @@ export function TodayOverview({ featured }: { featured?: Task }) {
                 </defs>
                 <CartesianGrid vertical={false} stroke="#8bd9ec12" />
                 <XAxis
+                  height={22}
                   dataKey="name"
                   axisLine={false}
                   tickLine={false}
@@ -275,6 +276,8 @@ export function TodayOverview({ featured }: { featured?: Task }) {
                   minTickGap={10}
                 />
                 <YAxis
+                  allowDataOverflow
+                  minTickGap={2}
                   domain={[0, 100]}
                   ticks={[0, 50, 100]}
                   unit="%"

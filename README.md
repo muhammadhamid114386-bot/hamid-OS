@@ -26,6 +26,7 @@ These are server-only variables. Do not prefix them with `NEXT_PUBLIC_`. No key 
 ## What works
 
 - Forest overview, narrow navigation rail, focus trail, shared dashboard metrics, locally hosted WebP wallpaper, responsive tablet layout and mobile navigation.
+- Desktop Overview fits one viewport at tested laptop sizes down to 1280×600: compact daily briefing, flexible forest trail, visible charts and a reserved quote/voice footer. The navigation rail keeps every destination visible and stays the same size on longer pages. Mobile starts with daily metrics, has an expandable briefing, and integrates Voice into the labeled bottom navigation.
 - Intro on a full page load, fifteen rotating statements, Escape/Skip, reduced motion, and no intro on internal navigation.
 - Islamabad clock and greeting; four time-of-day treatments; six generated weather-specific forest photographs, smooth crossfades, matched dark glass accents, live cached weather and manual previews.
 - Two slowly drifting, textured mist layers give the forest a live wallpaper feel. Their density follows the weather; Ambient effects intensity controls visibility. Reduced motion stops the drift and hidden tabs pause it. The effect uses local SVG/CSS, with no video download or per-frame JavaScript.

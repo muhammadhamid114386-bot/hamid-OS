@@ -71,7 +71,7 @@ export function MomentumChart({
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={values}
-          barSize={16}
+          maxBarSize={16}
           barGap={2}
           margin={{ top: 8, right: 1, left: -28, bottom: 0 }}
         >
@@ -98,7 +98,8 @@ export function MomentumChart({
             domain={[0, maximum]}
             tickCount={7}
             ticks={Array.from({ length: 7 }, (_, i) => (i * maximum) / 6)}
-            interval={0}
+            interval="preserveStartEnd"
+            minTickGap={6}
             axisLine={false}
             tickLine={false}
             tick={{ fill: "#d4e5ed", fontSize: 12 }}

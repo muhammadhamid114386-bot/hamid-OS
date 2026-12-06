@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useId, useState } from "react";
 import {
   X,
   Volume2,
@@ -7,6 +8,7 @@ import {
   Clock3,
   CalendarDays,
   Sparkles,
+  ChevronDown,
 } from "lucide-react";
 import { useWorkspace } from "./provider";
 import { useBriefing } from "./briefing-provider";
@@ -72,6 +74,8 @@ export function ReminderList({ limit = 3 }: { limit?: number }) {
   );
 }
 export function BriefingPanel({ enabled }: { enabled: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  const contentId = useId();
   const { briefing, dismissed, dismissBriefing } = useBriefing(),
     { data } = useWorkspace(),
     speech = useSpeech();
@@ -85,12 +89,27 @@ export function BriefingPanel({ enabled }: { enabled: boolean }) {
     .join(" ");
   if (!enabled || dismissed) return null;
   return (
-    <aside className="briefing-panel glass" aria-label="Daily briefing">
+    <aside
+      className={`briefing-panel glass ${expanded ? "briefing-expanded" : ""}`}
+      aria-label="Daily briefing"
+    >
       <div className="card-heading">
         <span className="briefing-label">
           <Sparkles size={15} />
           HAMID AI · Daily briefing
         </span>
+        <button
+          className="briefing-toggle"
+          aria-expanded={expanded}
+          aria-controls={contentId}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <Sparkles size={16} />
+          <span>
+            Daily briefing <small>{briefing.reminders.length} reminders</small>
+          </span>
+          <ChevronDown size={16} />
+        </button>
         <button
           className="icon-button"
           aria-label="Dismiss daily briefing"
@@ -99,17 +118,18 @@ export function BriefingPanel({ enabled }: { enabled: boolean }) {
           <X size={16} />
         </button>
       </div>
-      <p>{briefing.summary}</p>
-      <ReminderList limit={2} />
-      <div className="briefing-actions">
-        <Link href="/tasks">View Tasks</Link>
-        <Link href="/assistant">Ask Assistant</Link>
-        {data.preferences.speakBriefing && (
-          <button onClick={() => speech.speak(text)}>
-            <Volume2 size={14} />
-            Play Briefing
-          </button>
-        )}
+      <div className="briefing-content" id={contentId}>
+        <ReminderList limit={2} />
+        <div className="briefing-actions">
+          <Link href="/tasks">View Tasks</Link>
+          <Link href="/assistant">Ask Assistant</Link>
+          {data.preferences.speakBriefing && (
+            <button onClick={() => speech.speak(text)}>
+              <Volume2 size={14} />
+              Play Briefing
+            </button>
+          )}
+        </div>
       </div>
     </aside>
   );
