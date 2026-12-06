@@ -1,0 +1,79 @@
+"use client";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
+import { useWorkspace } from "./provider";
+import { useWeather } from "./weather-provider";
+import {
+  dailyBriefing,
+  selectReminders,
+  Acknowledgment,
+  Reminder,
+} from "@/lib/intelligence";
+import { reminderRepository } from "@/data/reminders";
+type Store = {
+  briefing: ReturnType<typeof dailyBriefing>;
+  reminders: Reminder[];
+  dismissed: boolean;
+  dismissBriefing: () => void;
+  acknowledge: (reminder: Reminder, action: "snooze" | "dismiss") => void;
+};
+const Context = createContext<Store | null>(null);
+export function BriefingProvider({ children }: { children: ReactNode }) {
+  const { data, now, notify } = useWorkspace(),
+    { weather, status } = useWeather();
+  const [acks, setAcks] = useState<Record<string, Acknowledgment>>({}),
+    [dismissed, setDismissed] = useState(false);
+  useEffect(() => setAcks(reminderRepository.load()), []);
+  const briefing = dailyBriefing(
+    data,
+    now,
+    status === "live" || status === "cached" ? weather : null,
+  );
+  const reminders = selectReminders(data, now, acks);
+  function acknowledge(reminder: Reminder, action: "snooze" | "dismiss") {
+    const until =
+      now.getTime() +
+      (action === "snooze"
+        ? 3600000
+        : reminder.critical
+          ? 4 * 3600000
+          : 24 * 3600000);
+    const next = { ...acks, [reminder.id]: { until, action } };
+    setAcks(next);
+    try {
+      reminderRepository.save(next);
+    } catch {
+      notify("Reminder acknowledgment lasts for this session only.");
+    }
+    notify(
+      action === "snooze"
+        ? "Reminder snoozed for 1 hour. Task deadline unchanged."
+        : reminder.critical
+          ? "Reminder hidden for 4 hours. The overdue task remains in Tasks."
+          : "Reminder dismissed for 24 hours. Task deadline unchanged.",
+    );
+  }
+  return (
+    <Context.Provider
+      value={{
+        briefing,
+        reminders,
+        dismissed,
+        dismissBriefing: () => setDismissed(true),
+        acknowledge,
+      }}
+    >
+      {children}
+    </Context.Provider>
+  );
+}
+export function useBriefing() {
+  const value = useContext(Context);
+  if (!value) throw Error("BriefingProvider is required");
+  return value;
+}

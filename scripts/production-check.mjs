@@ -70,6 +70,12 @@ try {
     body: "{}",
   });
   assert.equal(malformed.status, 400);
+  const usage = await fetch(base + "/api/assistant/usage", {
+    headers: { Cookie: cookie.split(";")[0] },
+  });
+  assert.ok([200, 503].includes(usage.status));
+  if (usage.status === 503)
+    assert.match((await usage.json()).error, /persistent/);
   console.log(
     "PASS: production server, locked integrations, password unlock, HTTP-only secure cookie, authenticated weather, cross-origin rejection, and request validation.",
   );

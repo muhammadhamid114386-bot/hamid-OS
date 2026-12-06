@@ -1,4 +1,6 @@
-# Implementation record
+# Phase 01 implementation record
+
+Historical baseline. Phase 02 adds real speech infrastructure, local intelligence and stronger provider controls; see `PHASE02.md` and the updated README for current behavior.
 
 The empty `D:\hamidOS` workspace was implemented as a Next.js 16.5 App Router project. The user's explicit follow-up authorized live WeatherAPI and Gemini integration, overriding the attached brief's frontend-only provider restriction. Supabase and multi-user authentication remain deferred.
 

@@ -4,6 +4,7 @@ import { Download, RotateCcw, Check, LockKeyhole } from "lucide-react";
 import { useWorkspace } from "./provider";
 import { Preferences } from "@/lib/domain";
 import { PageHeading } from "./workspace-views";
+import { IntelligenceSettings } from "./intelligence-settings";
 export function SettingsView() {
   const { data, setPreferences, reset, notify } = useWorkspace();
   const p = data.preferences;
@@ -79,6 +80,33 @@ export function SettingsView() {
                 </option>
               ))}
             </select>
+          </label>
+          <label className="switch-row">
+            <span>
+              Fixed atmosphere
+              <small>
+                Freeze the current forest lighting and weather for this visit.
+              </small>
+            </span>
+            <input
+              type="checkbox"
+              checked={p.fixedAtmosphere ?? false}
+              onChange={(e) =>
+                setPreferences({ fixedAtmosphere: e.target.checked })
+              }
+            />
+          </label>
+          <label>
+            Ambient effects intensity
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value={p.effectsIntensity ?? 35}
+              onChange={(e) =>
+                setPreferences({ effectsIntensity: Number(e.target.value) })
+              }
+            />
           </label>
           {p.weather !== "live" && (
             <p className="small muted">
@@ -196,14 +224,16 @@ export function SettingsView() {
               <strong>Google Gemini</strong>
               <small>Live text chat through a private server route.</small>
             </span>
-            <span className="status-pill">Configured on server</span>
+            <span className="status-pill">Checked on request</span>
           </div>
           <div className="integration-row">
             <span>
               <strong>WeatherAPI.com</strong>
-              <small>Islamabad conditions, refreshed every 15 minutes.</small>
+              <small>
+                Islamabad conditions · 25-minute cache with stale fallback.
+              </small>
             </span>
-            <span className="status-pill">Live weather</span>
+            <span className="status-pill">Provider checked on request</span>
           </div>
           <p className="small muted">
             API availability is checked when requested. Credentials stay on the
@@ -218,7 +248,8 @@ export function SettingsView() {
             <Check size={18} />
           </label>
           <p className="small muted">
-            Voice is a visual preview. It never activates your microphone.
+            Speech capture starts only from the microphone control. Typed input
+            remains available.
           </p>
           <form
             onSubmit={async (e) => {
@@ -262,6 +293,7 @@ export function SettingsView() {
           </form>
         </div>
       </section>
+      <IntelligenceSettings />
       <section className="settings-section" id="workspace">
         <div>
           <h2>Your workspace</h2>

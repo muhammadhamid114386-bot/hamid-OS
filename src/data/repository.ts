@@ -10,6 +10,7 @@ const category = z.enum([
 ]);
 const schema: z.ZodType<WorkspaceData> = z.object({
   version: z.literal(1),
+  appliedActionIds: z.array(z.string()).max(500).default([]),
   tasks: z.array(
     z.object({
       id: z.string(),
@@ -29,6 +30,7 @@ const schema: z.ZodType<WorkspaceData> = z.object({
       repeat: z.enum(["Never", "Daily", "Weekly"]),
       completedAt: z.string().optional(),
       assigneeId: z.string().optional(),
+      ownerId: z.string().optional(),
       visibility: z.enum(["personal", "workspace"]),
     }),
   ),
@@ -43,7 +45,14 @@ const schema: z.ZodType<WorkspaceData> = z.object({
       start: z.string(),
       target: z.string(),
       notes: z.string(),
-      milestones: z.array(z.object({ title: z.string(), done: z.boolean() })),
+      milestones: z.array(
+        z.object({
+          title: z.string(),
+          done: z.boolean(),
+          id: z.string().optional(),
+          due: z.string().optional(),
+        }),
+      ),
     }),
   ),
   goals: z.array(
@@ -94,6 +103,15 @@ const schema: z.ZodType<WorkspaceData> = z.object({
     weekStart: z.enum(["Monday", "Sunday"]),
     defaultView: z.enum(["list", "board"]),
     reminders: z.boolean(),
+    fixedAtmosphere: z.boolean().default(false),
+    effectsIntensity: z.number().min(0).max(100).default(35),
+    speakBriefing: z.boolean().default(false),
+    speechLanguage: z.enum(["en-PK", "ur-PK"]).default("en-PK"),
+    speechVoice: z.string().default(""),
+    speechRate: z.number().min(0.5).max(2).default(1),
+    speechVolume: z.number().min(0).max(1).default(0.8),
+    aiEnabled: z.boolean().default(true),
+    detailedPlanning: z.boolean().default(false),
   }),
 });
 export interface WorkspaceRepository {

@@ -18,6 +18,7 @@ export interface Task {
   repeat: "Never" | "Daily" | "Weekly";
   completedAt?: string;
   assigneeId?: string;
+  ownerId?: string;
   visibility: "personal" | "workspace";
 }
 export interface Project {
@@ -30,7 +31,7 @@ export interface Project {
   start: string;
   target: string;
   notes: string;
-  milestones: { title: string; done: boolean }[];
+  milestones: { title: string; done: boolean; id?: string; due?: string }[];
 }
 export interface Goal {
   id: string;
@@ -73,9 +74,19 @@ export interface Preferences {
   weekStart: "Monday" | "Sunday";
   defaultView: "list" | "board";
   reminders: boolean;
+  fixedAtmosphere?: boolean;
+  effectsIntensity?: number;
+  speakBriefing?: boolean;
+  speechLanguage?: "en-PK" | "ur-PK";
+  speechVoice?: string;
+  speechRate?: number;
+  speechVolume?: number;
+  aiEnabled?: boolean;
+  detailedPlanning?: boolean;
 }
 export interface WorkspaceData {
   version: 1;
+  appliedActionIds?: string[];
   tasks: Task[];
   projects: Project[];
   goals: Goal[];
@@ -128,12 +139,18 @@ export function hourInIslamabad(date = new Date()) {
     }).format(date),
   );
 }
-export function moodForHour(hour: number) {
-  return hour >= 5 && hour < 11
+export const TIME_WINDOWS = {
+  morning: 5,
+  afternoon: 11,
+  evening: 17,
+  night: 20,
+};
+export function moodForHour(hour: number, windows = TIME_WINDOWS) {
+  return hour >= windows.morning && hour < windows.afternoon
     ? "morning"
-    : hour >= 11 && hour < 17
+    : hour >= windows.afternoon && hour < windows.evening
       ? "afternoon"
-      : hour >= 17 && hour < 20
+      : hour >= windows.evening && hour < windows.night
         ? "evening"
         : "night";
 }

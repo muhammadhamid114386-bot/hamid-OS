@@ -1,0 +1,366 @@
+import {
+  WorkspaceData,
+  dateKey,
+  hourInIslamabad,
+  shiftDate,
+  projectProgress,
+  moodForHour,
+} from "./domain";
+import { CurrentWeather, staleWeather } from "./weather";
+export const FOUNDER = {
+  workspaceId: "hamid-personal",
+  userId: "hamid-founder",
+  role: "founder" as "founder" | "member",
+};
+export function validDate(date: string) {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    !Number.isNaN(Date.parse(date)) &&
+    new Date(date + "T12:00:00Z").toISOString().slice(0, 10) === date
+  );
+}
+export function scopedData(data: WorkspaceData, scope = FOUNDER) {
+  const tasks = data.tasks.filter(
+    (t) =>
+      t.workspaceId === scope.workspaceId &&
+      ((scope.role === "founder" &&
+        (t.visibility === "workspace" ||
+          !t.ownerId ||
+          t.ownerId === scope.userId)) ||
+        (t.assigneeId === scope.userId && t.visibility === "workspace")),
+  );
+  return {
+    ...data,
+    tasks,
+    projects: data.projects.filter(
+      (p) =>
+        p.workspaceId === scope.workspaceId &&
+        (scope.role === "founder" || tasks.some((t) => t.projectId === p.id)),
+    ),
+  };
+}
+export interface Reminder {
+  id: string;
+  taskId?: string;
+  projectId?: string;
+  title: string;
+  detail: string;
+  kind:
+    | "overdue"
+    | "today"
+    | "upcoming"
+    | "priority"
+    | "active"
+    | "milestone"
+    | "project";
+  critical: boolean;
+  score: number;
+}
+export interface Acknowledgment {
+  until: number;
+  action: "snooze" | "dismiss";
+}
+export function selectReminders(
+  data: WorkspaceData,
+  now: Date,
+  acks: Record<string, Acknowledgment> = {},
+) {
+  const d = scopedData(data),
+    today = dateKey(now),
+    soon = shiftDate(today, 2);
+  const reminders: Reminder[] = [];
+  for (const t of d.tasks) {
+    if (t.status === "Done") continue;
+    const hasDue = validDate(t.due),
+      overdue = hasDue && t.due < today,
+      dueToday = t.due === today,
+      upcoming = hasDue && t.due > today && t.due <= soon;
+    const kind = overdue
+      ? "overdue"
+      : dueToday
+        ? "today"
+        : upcoming
+          ? "upcoming"
+          : t.priority === "High"
+            ? "priority"
+            : t.status === "In progress"
+              ? "active"
+              : null;
+    if (!kind) continue;
+    reminders.push({
+      id: `task:${t.id}:${t.due}:${t.status}:${t.priority}`,
+      taskId: t.id,
+      projectId: t.projectId,
+      title: t.title,
+      kind,
+      critical: overdue && t.priority === "High",
+      detail: `${overdue ? "Overdue · " + t.due : dueToday ? "Due today" : upcoming ? "Due " + t.due : t.priority === "High" ? "High priority" : "In progress"}${t.status === "Blocked" ? " · Blocked" : ""}`,
+      score:
+        (overdue
+          ? 100
+          : dueToday
+            ? 75
+            : upcoming
+              ? 60
+              : kind === "active"
+                ? 40
+                : 30) +
+        (t.priority === "High" ? 20 : t.priority === "Medium" ? 10 : 0) -
+        (t.status === "Blocked" ? 25 : 0),
+    });
+  }
+  for (const p of d.projects) {
+    if (p.status !== "Active") continue;
+    p.milestones.forEach((m, index) => {
+      if (!m.done && m.due && validDate(m.due) && m.due <= soon)
+        reminders.push({
+          id: `milestone:${p.id}:${m.id ?? index}:${m.due}`,
+          projectId: p.id,
+          title: m.title,
+          detail: `${p.name} · ${m.due! < today ? "Overdue" : "Due " + m.due}`,
+          kind: "milestone",
+          score: 50,
+          critical: false,
+        });
+    });
+    if (validDate(p.target) && p.target <= soon)
+      reminders.push({
+        id: `project:${p.id}:${p.target}`,
+        projectId: p.id,
+        title: p.name,
+        detail: `Project ${p.target < today ? "overdue" : "target " + p.target}`,
+        kind: "project",
+        critical: false,
+        score: 45,
+      });
+  }
+  return reminders
+    .filter((r) => !acks[r.id] || acks[r.id].until <= now.getTime())
+    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+}
+export function dailyBriefing(
+  data: WorkspaceData,
+  now: Date,
+  weather: CurrentWeather | null = null,
+) {
+  const d = scopedData(data),
+    today = dateKey(now),
+    due = d.tasks.filter((t) => t.due === today),
+    completed = d.tasks.filter(
+      (t) =>
+        t.status === "Done" &&
+        t.completedAt &&
+        !Number.isNaN(Date.parse(t.completedAt)) &&
+        dateKey(new Date(t.completedAt)) === today,
+    ),
+    overdue = d.tasks.filter(
+      (t) => t.status !== "Done" && validDate(t.due) && t.due < today,
+    ),
+    ranked = selectReminders(d, now),
+    recommended = ranked.find(
+      (r) =>
+        r.taskId &&
+        d.tasks.find((t) => t.id === r.taskId)?.status !== "Blocked",
+    );
+  const period = moodForHour(hourInIslamabad(now));
+  const greeting = `Good ${period}, Hamid.`;
+  const summary = !d.tasks.length
+    ? "Your workspace is clear. Add a task when you are ready."
+    : `${due.length} task${due.length === 1 ? "" : "s"} due today · ${completed.length} completed today${overdue.length ? ` · ${overdue.length} overdue` : ""}.`;
+  return {
+    greeting,
+    summary,
+    tasksDueToday: due.length,
+    tasksCompletedToday: completed.length,
+    overdueTasks: overdue.length,
+    importantTaskIds: ranked
+      .filter((r) => r.taskId)
+      .slice(0, 3)
+      .map((r) => r.taskId!),
+    recommendedTaskId: recommended?.taskId,
+    reminders: ranked.slice(0, 3),
+    weatherSummary:
+      weather && !weather.isStale && !staleWeather(weather, now.getTime())
+        ? `${weather.conditionText} in ${weather.location}, ${Math.round(weather.temperatureC)}°C.`
+        : undefined,
+    generatedAt: now.toISOString(),
+    source: "local-rules" as const,
+  };
+}
+// Only titles and bounded structured fields leave the browser. Descriptions/activity are omitted.
+export function assistantContext(
+  data: WorkspaceData,
+  now: Date,
+  message: string,
+  weather: CurrentWeather | null,
+) {
+  const d = scopedData(data),
+    brief = dailyBriefing(d, now, weather),
+    words = message
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w.length > 3);
+  const relevant = [...d.tasks]
+    .sort(
+      (a, b) =>
+        Number(words.some((w) => b.title.toLowerCase().includes(w))) -
+          Number(words.some((w) => a.title.toLowerCase().includes(w))) ||
+        Number(brief.importantTaskIds.includes(b.id)) -
+          Number(brief.importantTaskIds.includes(a.id)) ||
+        a.id.localeCompare(b.id),
+    )
+    .slice(0, 12);
+  return {
+    workspaceId: FOUNDER.workspaceId,
+    today: dateKey(now),
+    timezone: "Asia/Karachi",
+    summary: {
+      dueToday: brief.tasksDueToday,
+      completedToday: brief.tasksCompletedToday,
+      overdue: brief.overdueTasks,
+    },
+    tasks: relevant.map(
+      ({ id, title, status, priority, due, projectId, workspaceId }) => ({
+        id,
+        title: title.slice(0, 160),
+        status,
+        priority,
+        due: validDate(due) ? due : "",
+        projectId,
+        workspaceId,
+      }),
+    ),
+    projects: d.projects
+      .filter(
+        (p) =>
+          relevant.some((t) => t.projectId === p.id) ||
+          words.some((w) => p.name.toLowerCase().includes(w)),
+      )
+      .slice(0, 5)
+      .map((p) => ({
+        id: p.id,
+        name: p.name.slice(0, 100),
+        workspaceId: p.workspaceId,
+        progress: projectProgress(d.tasks, p.id),
+        target: p.target,
+        status: p.status,
+      })),
+    weather: brief.weatherSummary ?? null,
+  };
+}
+function normalize(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[?!.,؟]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+export function localCommand(
+  text: string,
+  data: WorkspaceData,
+  now: Date,
+  weather: CurrentWeather | null,
+): { reply: string; route?: string } | null {
+  const s = normalize(text),
+    d = scopedData(data),
+    b = dailyBriefing(d, now, weather);
+  const matches = (patterns: RegExp[]) => patterns.some((p) => p.test(s));
+  if (
+    matches([
+      /^(what('s| is) (the )?weather( in islamabad)?|islamabad (ka )?mausam( kya hai)?|mausam batao)$/,
+    ])
+  )
+    return {
+      reply:
+        b.weatherSummary ??
+        (weather
+          ? `Last known weather: ${weather.conditionText}, ${weather.temperatureC}°C. Current weather is unavailable.`
+          : "Current weather is unavailable. Refresh the weather panel to try again."),
+    };
+  if (
+    matches([
+      /^(what time is it|what('s| is) the time|time batao|waqt kya hai)$/,
+    ])
+  )
+    return {
+      reply: `Islamabad time is ${new Intl.DateTimeFormat("en-PK", { timeZone: "Asia/Karachi", hour: "numeric", minute: "2-digit" }).format(now)}.`,
+    };
+  if (
+    matches([
+      /^(read( my)? daily briefing|read my briefing|mera briefing|daily briefing|aaj ka plan batao)$/,
+    ])
+  )
+    return {
+      reply: [
+        b.greeting,
+        b.summary,
+        ...b.reminders.map((r) => `${r.title}: ${r.detail}.`),
+        b.weatherSummary,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    };
+  if (matches([/^(repeat( my)? reminders|my reminders|reminders batao)$/]))
+    return {
+      reply: b.reminders.length
+        ? b.reminders.map((r) => `${r.title}: ${r.detail}.`).join(" ")
+        : "You are all caught up on urgent tasks.",
+    };
+  if (
+    matches([
+      /^(show|find)( my)? overdue tasks$/,
+      /^(mere )?overdue tasks( dikhao)?$/,
+    ])
+  )
+    return {
+      reply: b.overdueTasks
+        ? `${b.overdueTasks} overdue: ${selectReminders(d, now)
+            .filter((r) => r.kind === "overdue")
+            .slice(0, 3)
+            .map((r) => r.title)
+            .join("; ")}.`
+        : "No overdue tasks.",
+      route: "/tasks?filter=overdue",
+    };
+  if (
+    matches([
+      /^(what('s| is) my next priority|what should i work on next|what('s| is) my focus task|agla (kaam|task)( kya hai)?)$/,
+    ])
+  ) {
+    const t = d.tasks.find((t) => t.id === b.recommendedTaskId);
+    return {
+      reply: t
+        ? `Next: ${t.title}. ${t.priority} priority${validDate(t.due) ? `, due ${t.due}` : ""}.`
+        : "No unblocked priority needs attention. Review your task list.",
+    };
+  }
+  if (
+    matches([
+      /^(how many tasks (do i have today|have i completed)|aaj kitne tasks( hain)?|kitne tasks complete( hue)?)$/,
+    ])
+  )
+    return {
+      reply:
+        s.includes("completed") || s.includes("complete")
+          ? `${b.tasksCompletedToday} tasks completed today.`
+          : b.summary,
+    };
+  if (matches([/^(open( my)? projects|projects kholo)$/]))
+    return { reply: "Opening your projects.", route: "/projects" };
+  if (matches([/^(go to( the)? task manager|open( my)? tasks|tasks kholo)$/]))
+    return { reply: "Opening your task manager.", route: "/tasks" };
+  if (
+    matches([
+      /^(what('s| is) my (current )?project progress|project progress( batao)?)$/,
+    ])
+  ) {
+    const p = d.projects.find((p) => p.status === "Active");
+    return {
+      reply: p
+        ? `${p.name}: ${projectProgress(d.tasks, p.id)}% of tasks completed.`
+        : "No active project is available.",
+    };
+  }
+  return null;
+}

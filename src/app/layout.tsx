@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import { WorkspaceProvider } from "@/components/provider";
 import { Shell } from "@/components/shell";
+import { WeatherProvider } from "@/components/weather-provider";
+import { AssistantProvider } from "@/components/assistant-provider";
+import { BriefingProvider } from "@/components/briefing-provider";
+import { SpeechProvider } from "@/components/speech-provider";
 import "./globals.css";
 import "./reference.css";
+import "./phase02.css";
 const workspaceFont = Roboto({
   subsets: ["latin"],
   variable: "--font-workspace",
@@ -26,7 +31,15 @@ export default function RootLayout({
           Skip to content
         </a>
         <WorkspaceProvider>
-          <Shell>{children}</Shell>
+          <WeatherProvider>
+            <BriefingProvider>
+              <AssistantProvider>
+                <SpeechProvider>
+                  <Shell>{children}</Shell>
+                </SpeechProvider>
+              </AssistantProvider>
+            </BriefingProvider>
+          </WeatherProvider>
         </WorkspaceProvider>
       </body>
     </html>

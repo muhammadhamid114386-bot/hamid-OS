@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef, ReactNode } from "react";
+import { useEffect, useState, useRef, useCallback, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -16,8 +16,6 @@ import {
   Search,
   Bell,
   ChevronDown,
-  CloudSun,
-  Mic,
   Plus,
   X,
   Command,
@@ -28,9 +26,6 @@ import {
   RotateCcw,
   Check,
   Menu,
-  CloudRain,
-  CloudFog,
-  Cloud,
   Trees,
   AudioLines,
   Users,
@@ -44,6 +39,11 @@ import {
   relativeTime,
 } from "@/lib/domain";
 import { TaskEditor } from "./task-editor";
+import { useWeather } from "./weather-provider";
+import { atmosphereWeather } from "@/lib/weather";
+import { WeatherWidget } from "./weather-widget";
+import { VoiceDialog } from "./voice-dialog";
+import { BriefingPanel, ReminderList } from "./briefing";
 export function Brand({ large = false }: { large?: boolean }) {
   return (
     <span className={`brand ${large ? "brand-large" : ""}`}>
@@ -88,10 +88,14 @@ const quotes = [
   "Make the next move.",
   "Create the future you imagine.",
 ];
-function Intro() {
+function Intro({ onDone }: { onDone: () => void }) {
   const [visible, setVisible] = useState(true);
   const [quote, setQuote] = useState<string | null>(null);
   const rotated = useRef(false);
+  const finish = useCallback(() => {
+    setVisible(false);
+    onDone();
+  }, [onDone]);
   useEffect(() => {
     if (!rotated.current)
       try {
@@ -107,16 +111,16 @@ function Intro() {
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const timer = setTimeout(() => setVisible(false), reduce ? 150 : 2400);
+    const timer = setTimeout(finish, reduce ? 150 : 2400);
     const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setVisible(false);
+      if (e.key === "Escape") finish();
     };
     document.addEventListener("keydown", escape);
     return () => {
       clearTimeout(timer);
       document.removeEventListener("keydown", escape);
     };
-  }, []);
+  }, [finish]);
   return visible ? (
     <div
       className="intro"
@@ -135,23 +139,12 @@ function Intro() {
           <i />
         </span>
       </div>
-      <button
-        autoFocus
-        className="intro-skip"
-        onClick={() => setVisible(false)}
-      >
+      <button autoFocus className="intro-skip" onClick={finish}>
         Skip introduction <kbd>Esc</kbd>
       </button>
     </div>
   ) : null;
 }
-type Weather = {
-  temperature: number;
-  text: string;
-  condition: string;
-  updatedAt: string;
-  error?: string;
-};
 export function Shell({ children }: { children: ReactNode }) {
   const { data, now, ready, notice, notify, setEditTask } = useWorkspace();
   const pathname = usePathname();
@@ -162,27 +155,14 @@ export function Shell({ children }: { children: ReactNode }) {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [voice, setVoice] = useState(false);
   const [focus, setFocus] = useState(false);
-  const [weather, setWeather] = useState<Weather | null>(null);
-  const [weatherError, setWeatherError] = useState("");
+  const { weather } = useWeather();
+  const [introDone, setIntroDone] = useState(false);
+  const onIntroDone = useCallback(() => setIntroDone(true), []);
+  const [hidden, setHidden] = useState(false);
   useEffect(() => {
-    const abort = new AbortController();
-    const load = () =>
-      fetch("/api/weather", { signal: abort.signal })
-        .then(async (r) => {
-          const json = await r.json();
-          if (!r.ok) throw new Error(json.error);
-          setWeather(json);
-          setWeatherError("");
-        })
-        .catch((e) => {
-          if (e.name !== "AbortError") setWeatherError(e.message);
-        });
-    load();
-    const timer = setInterval(load, 900000);
-    return () => {
-      abort.abort();
-      clearInterval(timer);
-    };
+    const sync = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -194,28 +174,36 @@ export function Shell({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const mood =
+  const baseMood =
     data.preferences.mood === "auto"
       ? moodForHour(hourInIslamabad(now))
       : data.preferences.mood;
-  const condition =
+  const baseCondition =
     data.preferences.weather === "live"
-      ? (weather?.condition ?? "clear")
+      ? atmosphereWeather(weather)
       : data.preferences.weather;
-  const WeatherIcon =
-    condition === "rainy" || condition === "stormy"
-      ? CloudRain
-      : condition === "foggy"
-        ? CloudFog
-        : condition === "cloudy"
-          ? Cloud
-          : CloudSun;
+  const [frozen, setFrozen] = useState<{
+    mood: string;
+    condition: string;
+  } | null>(null);
+  useEffect(() => {
+    if (data.preferences.fixedAtmosphere && !frozen)
+      setFrozen({ mood: baseMood, condition: baseCondition });
+    else if (!data.preferences.fixedAtmosphere && frozen) setFrozen(null);
+  }, [data.preferences.fixedAtmosphere, frozen, baseMood, baseCondition]);
+  const { mood, condition } =
+    data.preferences.fixedAtmosphere && frozen
+      ? frozen
+      : { mood: baseMood, condition: baseCondition };
   return (
     <div
-      className={`app-frame reference-shell ${pathname === "/" ? "is-overview" : ""} mood-${mood} weather-${condition} ${data.preferences.reducedMotion ? "reduce-motion" : ""}`}
+      className={`app-frame reference-shell ${pathname === "/" ? "is-overview" : ""} mood-${mood} weather-${condition} ${data.preferences.reducedMotion ? "reduce-motion" : ""} ${hidden ? "tab-hidden" : ""}`}
+      data-daylight={weather?.isDay ? "day" : "night"}
       style={
         {
           "--forest-intensity": data.preferences.intensity / 100,
+          "--effects-intensity":
+            (data.preferences.effectsIntensity ?? 35) / 100,
         } as React.CSSProperties
       }
     >
@@ -232,32 +220,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <kbd>⌘ K</kbd>
         </button>
         <div className="topbar-right">
-          <Link
-            href="/settings"
-            className="weather-widget"
-            title={
-              weatherError ||
-              `WeatherAPI.com · Updated ${weather?.updatedAt ?? "loading"}`
-            }
-          >
-            <WeatherIcon size={32} />
-            <span>
-              <strong>Islamabad</strong>
-              <small>
-                {data.preferences.weather !== "live"
-                  ? "Preview"
-                  : weather
-                    ? `${Math.round(weather.temperature)}°C`
-                    : "—"}
-                {" · "}
-                {data.preferences.weather !== "live"
-                  ? condition
-                  : weatherError
-                    ? "Weather unavailable"
-                    : (weather?.text ?? "Loading")}
-              </small>
-            </span>
-          </Link>
+          <WeatherWidget />
           <span className="header-divider" />
           <div className="clock-block">
             <time className="clock">
@@ -417,6 +380,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <X size={16} />
             </button>
           </div>
+          {data.preferences.reminders && <ReminderList />}
           {data.activity.slice(0, 4).map((a) => (
             <div className="notification-entry" key={a.id}>
               <span>{a.text}</span>
@@ -586,7 +550,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <FocusDialog open={focus} setOpen={setFocus} />
       <VoiceDialog open={voice} setOpen={setVoice} />
       <TaskEditor />
-      <Intro />
+      <Intro onDone={onIntroDone} />
+      <BriefingPanel enabled={ready && introDone && pathname === "/"} />
       {notice && (
         <div className="toast" role="status">
           <Check size={16} />
@@ -691,86 +656,6 @@ function FocusDialog({
           </div>
           <p className="small muted">
             You can close this panel. Your timer keeps running.
-          </p>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
-  );
-}
-function VoiceDialog({
-  open,
-  setOpen,
-}: {
-  open: boolean;
-  setOpen: (v: boolean) => void;
-}) {
-  const [state, setState] = useState("Ready");
-  const router = useRouter();
-  useEffect(() => {
-    if (!open) {
-      setState("Ready");
-      return;
-    }
-    if (state === "Listening preview") {
-      const timer = setTimeout(() => setState("Thinking preview"), 2200);
-      return () => clearTimeout(timer);
-    }
-    if (state === "Thinking preview") {
-      const timer = setTimeout(() => setState("Response preview"), 1800);
-      return () => clearTimeout(timer);
-    }
-  }, [state, open]);
-  return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="voice-overlay" />
-        <Dialog.Content
-          className="voice-dialog"
-          aria-describedby="voice-description"
-        >
-          <Dialog.Close
-            className="icon-button close-button"
-            aria-label="Close voice preview"
-          >
-            <X size={24} />
-          </Dialog.Close>
-          <Brand />
-          <div className={`voice-orb ${state !== "Ready" ? "listening" : ""}`}>
-            <div />
-            <div />
-            <div />
-          </div>
-          <Dialog.Title>
-            {state === "Response preview"
-              ? "Start with one meaningful step."
-              : "A little space to think out loud."}
-          </Dialog.Title>
-          <Dialog.Description id="voice-description">
-            Voice preview · Your microphone is off
-          </Dialog.Description>
-          <p className="voice-state" aria-live="polite">
-            {state}
-          </p>
-          <div className="center-actions">
-            <button
-              className="secondary"
-              onClick={() => setState("Listening preview")}
-            >
-              <Mic size={16} />
-              Preview voice experience
-            </button>
-            <button
-              className="primary"
-              onClick={() => {
-                setOpen(false);
-                router.push("/assistant");
-              }}
-            >
-              Talk to HAMID AI
-            </button>
-          </div>
-          <p className="small muted">
-            Voice is a visual demonstration. Text chat connects to Gemini.
           </p>
         </Dialog.Content>
       </Dialog.Portal>

@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:browser": "node scripts/browser-check.mjs",
+    "test:phase02": "node scripts/phase02-check.mjs",
     "test:live": "node scripts/live-check.mjs",
     "test:production": "node scripts/production-check.mjs",
     "format": "prettier --write src tests scripts"

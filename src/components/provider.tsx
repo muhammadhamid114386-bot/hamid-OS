@@ -5,6 +5,7 @@ import {
   useEffect,
   useState,
   useCallback,
+  useRef,
   ReactNode,
 } from "react";
 import {
@@ -16,6 +17,7 @@ import {
 } from "@/lib/domain";
 import { createSeed } from "@/data/seed";
 import { localRepository } from "@/data/repository";
+import { applyAction, Proposal } from "@/lib/assistant-actions";
 type Store = {
   data: WorkspaceData;
   ready: boolean;
@@ -30,6 +32,7 @@ type Store = {
   editTask: Task | "new" | null;
   setEditTask: (task: Task | "new" | null) => void;
   now: Date;
+  commitAction: (proposal: Proposal) => void;
 };
 const Context = createContext<Store | null>(null);
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
@@ -40,6 +43,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [notice, notify] = useState("");
   const [editTask, setEditTask] = useState<Task | "new" | null>(null);
   const [now, setNow] = useState(new Date("2026-12-05T10:00:00Z"));
+  const current = useRef(data);
+  useEffect(() => {
+    current.current = data;
+  }, [data]);
   useEffect(() => {
     try {
       setData(localRepository.load() ?? createSeed());
@@ -142,6 +149,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         editTask,
         setEditTask,
         now,
+        commitAction: (proposal) => {
+          const next = applyAction(current.current, proposal);
+          localRepository.save(next);
+          current.current = next;
+          setData(next);
+          notify("Approved & saved locally");
+        },
       }}
     >
       {children}
@@ -157,6 +171,7 @@ export function newTask(projectId = "project-1"): Task {
   return {
     id: crypto.randomUUID(),
     workspaceId: "hamid-personal",
+    ownerId: "hamid-founder",
     title: "",
     description: "",
     projectId,

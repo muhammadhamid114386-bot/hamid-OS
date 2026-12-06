@@ -1,0 +1,464 @@
+/* Feature surfaces extend the approved forest design; card grid/nav stay unchanged. */
+.reference-shell .weather-widget {
+  text-align: left;
+}
+.reference-shell .weather-widget .weather-status {
+  font-size: 9px;
+  color: #9fcedf;
+  display: block;
+  line-height: 1;
+}
+.weather-details {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100vw - 28px));
+  max-height: 85svh;
+  overflow: auto;
+  z-index: 101;
+  padding: 28px;
+  border: 1px solid #9edff54f;
+  border-radius: 25px;
+  background: #102b3bf5;
+  box-shadow: 0 20px 80px #0008;
+}
+.weather-details h2 {
+  font-size: 22px;
+  margin-bottom: 9px;
+}
+.weather-details > p {
+  font-size: 13px;
+  color: #c5dae6;
+  line-height: 1.5;
+}
+.weather-temperature {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 25px 0;
+}
+.weather-temperature strong {
+  font-size: 34px;
+}
+.weather-temperature span {
+  font-size: 14px;
+}
+.weather-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 17px;
+  margin: 0 0 25px;
+}
+.weather-grid dt {
+  font-size: 12px;
+  color: #acc8d7;
+}
+.weather-grid dd {
+  margin: 3px 0 0;
+  font-size: 17px;
+}
+.weather-detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 12px;
+}
+.weather-detail-actions a {
+  font-size: 12px;
+  text-decoration: underline;
+}
+.integration-error {
+  font-size: 13px;
+  color: #eed2b0;
+  margin: 12px 0;
+}
+.reference-shell .forest-background {
+  transition:
+    filter 1.8s,
+    opacity 1.8s;
+}
+.reference-shell.mood-afternoon .forest-background {
+  filter: saturate(0.95) brightness(1.08);
+}
+.reference-shell.mood-evening .atmosphere {
+  background: linear-gradient(130deg, #d39b4310, transparent 45%, #061e3955);
+}
+.reference-shell.weather-foggy .weather-effect,
+.reference-shell.weather-cloudy .weather-effect {
+  opacity: calc(var(--effects-intensity, 0.35) * 0.8);
+}
+.reference-shell.weather-rainy .weather-effect,
+.reference-shell.weather-stormy .weather-effect {
+  opacity: calc(var(--effects-intensity, 0.35) * 0.35);
+}
+.reference-shell.weather-snowy .weather-effect {
+  opacity: calc(var(--effects-intensity, 0.35) * 0.7);
+}
+.reference-shell[data-daylight="night"] .atmosphere {
+  box-shadow: inset 0 0 140px #02132366;
+}
+.tab-hidden *,
+.tab-hidden *:before,
+.tab-hidden *:after {
+  animation-play-state: paused !important;
+}
+.briefing-panel {
+  position: fixed;
+  z-index: 22;
+  bottom: 116px;
+  left: 214px;
+  width: 365px;
+  padding: 14px 17px;
+  background: #102b3aee;
+  box-shadow: 0 12px 40px #0006;
+  animation: briefing-enter 0.35s both;
+}
+.briefing-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #a8e4f6;
+}
+.briefing-panel > .card-heading {
+  align-items: center;
+}
+.briefing-panel > p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 4px 0 10px;
+}
+.briefing-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #9de7fa;
+}
+.briefing-actions button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 0;
+}
+.smart-reminders {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.smart-reminder {
+  padding: 9px 0;
+  border-top: 1px solid #addef21a;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.smart-reminder strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.smart-reminder small {
+  display: block;
+  font-size: 11px;
+  color: #b8d4e2;
+  margin-top: 3px;
+}
+.reminder-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reminder-actions button {
+  width: 30px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #9edaf014;
+}
+.reminder-actions button:hover {
+  background: #9edaf02d;
+}
+.reminder-actions a {
+  font-size: 12px;
+}
+.notification-popover {
+  max-height: 75svh;
+  overflow: auto;
+}
+.functional-voice {
+  display: block;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #9adff533;
+  border-radius: 28px;
+  background: #0b2533e8;
+  max-height: 92svh;
+  overflow: auto;
+  width: min(640px, calc(100vw - 24px));
+  padding: 58px 32px 28px;
+  text-align: center;
+}
+.functional-voice .voice-orb {
+  flex-shrink: 0;
+  width: 160px;
+  height: 160px;
+  margin: 24px auto;
+}
+.functional-voice > .brand {
+  top: 20px;
+  left: 28px;
+  font-size: 15px;
+}
+.functional-voice > .voice-state {
+  margin: 13px 0;
+}
+.functional-voice .voice-input {
+  width: 100%;
+}
+.reference-shell .voice-trigger {
+  z-index: 24;
+}
+.functional-voice > h2 {
+  font-size: 25px;
+}
+.functional-voice > p {
+  line-height: 1.5;
+}
+.voice-options {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin: 15px 0;
+}
+.voice-options label {
+  font-size: 12px;
+  text-align: left;
+}
+.voice-options select {
+  height: 34px;
+  max-width: 235px;
+  font-size: 12px;
+}
+.voice-options .speech-toggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+.microphone-control {
+  min-height: 46px;
+}
+.voice-input {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0;
+}
+.voice-input textarea {
+  flex: 1;
+  font-size: 14px;
+}
+.voice-input button {
+  width: 47px;
+  padding: 0;
+}
+.voice-response {
+  text-align: left;
+  padding: 15px;
+  border: 1px solid #8bd7eb33;
+  border-radius: 16px;
+  margin: 15px 0;
+  background: #071c2a60;
+}
+.voice-response p {
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.voice-response button {
+  margin-top: 10px;
+}
+.functional-voice .action-proposal {
+  text-align: left;
+  margin: 15px 0;
+}
+.functional-voice .small.muted {
+  font-size: 11px;
+  margin-top: 16px;
+}
+.voice-orb.state-speaking {
+  animation: voice-breathe 1.4s ease-in-out infinite;
+}
+.voice-orb.state-paused {
+  opacity: 0.65;
+}
+.voice-orb.state-thinking-ai,
+.voice-orb.state-processing-local {
+  animation: voice-breathe 2.2s ease-in-out infinite;
+}
+.proposal-edit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+.proposal-edit label:first-child {
+  grid-column: 1/-1;
+}
+.proposal-edit input,
+.proposal-edit select {
+  width: 100%;
+}
+.usage-breakdown {
+  font-size: 12px;
+  color: #c4dce7;
+}
+.usage-breakdown p {
+  margin-top: 7px;
+}
+.assistant-usage small {
+  display: block;
+  margin-top: 7px;
+  line-height: 1.5;
+}
+.chat-message p {
+  overflow-wrap: anywhere;
+}
+@keyframes briefing-enter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes voice-breathe {
+  50% {
+    transform: scale(1.035);
+    filter: brightness(1.15);
+  }
+}
+@media (max-width: 1390px) {
+  .briefing-panel {
+    left: 98px;
+  }
+}
+@media (max-width: 700px) {
+  .reference-shell .weather-widget {
+    display: flex;
+    gap: 4px;
+  }
+  .reference-shell .weather-widget > svg {
+    width: 19px;
+    height: 19px;
+  }
+  .reference-shell .weather-widget strong {
+    display: none;
+  }
+  .reference-shell .weather-widget .weather-status {
+    display: block;
+    font-size: 8px;
+    max-width: 75px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .reference-shell .weather-widget small {
+    display: block;
+    max-width: 75px;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .reference-shell .topbar {
+    gap: 10px;
+  }
+  .briefing-panel {
+    left: 14px;
+    right: 14px;
+    bottom: 87px;
+    width: auto;
+    max-height: 45svh;
+    overflow: auto;
+    padding: 12px 16px;
+  }
+  .smart-reminder {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .smart-reminder > div:first-child {
+    min-width: 0;
+  }
+  .smart-reminder strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 165px;
+  }
+  .reminder-actions {
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .reminder-actions button {
+    width: 27px;
+    height: 30px;
+  }
+  .functional-voice {
+    padding: 48px 18px 24px;
+    max-height: 94svh;
+  }
+  .functional-voice .voice-orb {
+    width: 120px;
+    height: 120px;
+    margin: 20px auto;
+  }
+  .voice-options {
+    gap: 12px;
+  }
+  .voice-options select {
+    max-width: 180px;
+  }
+  .functional-voice .center-actions {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .reference-shell .weather-effect {
+    animation-duration: 3s;
+  }
+  .proposal-edit {
+    grid-template-columns: 1fr;
+  }
+  .proposal-edit label:first-child {
+    grid-column: auto;
+  }
+  .weather-detail-actions {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .briefing-panel,
+  .voice-orb {
+    animation: none !important;
+  }
+  .reference-shell .forest-background {
+    transition: none;
+  }
+}
+.reduce-motion .briefing-panel,
+.reduce-motion .voice-orb {
+  animation: none !important;
+}

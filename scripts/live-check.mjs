@@ -31,7 +31,10 @@ assert.equal(
   "Proposal must not mutate workspace before approval",
 );
 await page.getByRole("button", { name: "Approve", exact: true }).click();
-await page.getByText("Approved & saved locally", { exact: true }).waitFor();
+await page
+  .locator(".action-proposal")
+  .getByText("Approved & saved locally", { exact: true })
+  .waitFor();
 assert.equal(
   await page.evaluate(
     () =>
@@ -54,15 +57,16 @@ assert.notEqual(await page.locator(".focus-clock").innerText(), "25:00");
 await page.getByRole("button", { name: "Pause", exact: true }).click();
 await page.keyboard.press("Escape");
 await page.locator(".voice-trigger").click();
+await page.getByRole("dialog", { name: "HAMID Voice" }).waitFor();
+await page.locator(".speech-toggle input").uncheck();
 await page
-  .getByText("Voice preview · Your microphone is off", { exact: true })
+  .getByLabel("Voice transcript or typed command")
+  .fill("What time is it?");
+await page.getByRole("button", { name: "Send voice command" }).click();
+await page
+  .locator(".voice-response")
+  .filter({ hasText: "Islamabad time" })
   .waitFor();
-await page
-  .getByRole("button", { name: "Preview voice experience", exact: true })
-  .click();
-await page
-  .getByText("Response preview", { exact: true })
-  .waitFor({ timeout: 8000 });
 await page.keyboard.press("Escape");
 await page.emulateMedia({ reducedMotion: "no-preference" });
 await page.reload();
@@ -82,6 +86,6 @@ assert.equal(
 );
 assert.deepEqual(errors, []);
 console.log(
-  "PASS: live Gemini proposal, approval-only mutation, live Islamabad weather, focus countdown, voice preview, rotating reload quotes, Escape/Skip, no intro on internal navigation, and no console errors.",
+  "PASS: live Gemini proposal, approval-only mutation, live Islamabad weather, focus countdown, local typed voice command, rotating reload quotes, Escape/Skip, no intro on internal navigation, and no console errors. Physical microphone and audio are not tested.",
 );
 await browser.close();

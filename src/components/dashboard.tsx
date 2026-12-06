@@ -18,10 +18,10 @@ import {
   Plus,
 } from "lucide-react";
 import { useWorkspace } from "./provider";
+import { useBriefing } from "./briefing-provider";
 import {
   dateKey,
   dateLabel,
-  hourInIslamabad,
   priorities,
   projectProgress,
   relativeTime,
@@ -45,8 +45,8 @@ type Mode = (typeof modes)[number]["name"];
 
 export function Dashboard() {
   const { data, now, setEditTask } = useWorkspace();
-  const today = dateKey(now),
-    hour = hourInIslamabad(now);
+  const { briefing } = useBriefing();
+  const today = dateKey(now);
   const [offset, setOffset] = useState(0);
   const [mode, setMode] = useState<Mode>("Focus");
   const todayTasks = data.tasks.filter((t) => t.due === today);
@@ -140,13 +140,12 @@ export function Dashboard() {
       <section className="forest-workspace">
         <div className="greeting">
           <h1>
-            Good {hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening"},
-            Hamid{" "}
+            {briefing.greeting.replace(/\.$/, "")}{" "}
             <span className="greeting-wave" role="img" aria-label="waving hand">
               👋
             </span>
           </h1>
-          <p>Let’s make progress on what matters today.</p>
+          <p>{briefing.summary}</p>
           <button
             className="greeting-new-task icon-button"
             aria-label="New task"
