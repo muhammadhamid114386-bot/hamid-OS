@@ -96,6 +96,11 @@ try {
       return start.apply(this, args);
     };
   });
+  // A first click must await readiness instead of silently selecting browser voice.
+  await page.route("**/api/speech/status", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
   await page.goto(base);
   await page
     .getByRole("heading", { name: /Good / })

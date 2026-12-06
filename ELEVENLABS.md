@@ -4,6 +4,8 @@ The assistant now speaks through **Will**, ElevenLabs' premade young adult male 
 
 The existing voice orb, inline controls, listening/speaking animations, playback speed, volume, Stop and browser fallback remain. Google still transcribes microphone audio; Gemini still handles reasoning. The voice dock identifies **Will · ElevenLabs** during replies and **Google transcription** while listening. Settings identifies the browser voice picker as fallback-only.
 
+The first interaction waits for the shared voice-readiness request instead of switching to browser speech while configuration is still loading. Repeated checks reuse that pending request. Stop cancels pending preparation as well as active playback. The browser test deliberately delays readiness to cover this first-click case.
+
 ## Language and delivery
 
 The server selects `language_code=ur` for Urdu script and common Roman Urdu phrases even when the saved preference is English. Ordinary English keeps `en`; the Urdu preference is the fallback for ambiguous text. This is a small deterministic language detector, not an extra translation/model request. Displayed answers are not rewritten. Unusual spellings or ambiguous mixed-language phrases may need the Urdu language preference.

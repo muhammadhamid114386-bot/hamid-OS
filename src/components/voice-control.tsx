@@ -140,7 +140,7 @@ export function VoiceControl() {
       end();
       return;
     }
-    if (assistant.busy) {
+    if (assistant.busy || speech.state === "thinking-ai") {
       end();
       return;
     }
@@ -193,8 +193,8 @@ export function VoiceControl() {
         : "Listening · click to stop"
     : state === "speaking"
       ? "Speaking · click to interrupt"
-      : assistant.busy
-        ? "Thinking…"
+      : assistant.busy || speech.state === "thinking-ai"
+        ? "Preparing reply…"
         : speech.cloud === "locked"
           ? "Unlock once · then tap to talk"
           : active
@@ -359,7 +359,10 @@ export function VoiceControl() {
         </span>
       </button>
       <div className="voice-dock-actions">
-        {(active || state === "speaking" || assistant.busy) && (
+        {(active ||
+          state === "speaking" ||
+          state === "thinking-ai" ||
+          assistant.busy) && (
           <button aria-label="End voice session" onClick={end}>
             <Square size={12} />
             Stop

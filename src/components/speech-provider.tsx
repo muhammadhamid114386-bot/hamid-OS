@@ -51,6 +51,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     ),
     [voiceName, setVoiceName] = useState("Will");
   const version = useRef(0),
+    statusRequest = useRef<Promise<CloudSpeech> | null>(null),
     level = useRef(0),
     engine = useRef<AudioContext | null>(null),
     stream = useRef<MediaStream | null>(null),
@@ -110,27 +111,43 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     settle.current = null;
     setState("idle");
   }, [clearTimers, releaseMic]);
-  const refreshCloud = useCallback(async () => {
-    try {
-      const r = await fetch("/api/speech/status");
-      const value = await r.json();
-      if (typeof value.voice?.name === "string") setVoiceName(value.voice.name);
-      if (mode === "cloud" && (r.status === 401 || r.status === 403)) {
-        cancel();
-        void refresh();
-        return;
+  const resolveCloud = useCallback((): Promise<CloudSpeech> => {
+    if (statusRequest.current) return statusRequest.current;
+    const pending = (async (): Promise<CloudSpeech> => {
+      try {
+        const r = await fetch("/api/speech/status", {
+          signal: AbortSignal.timeout(10000),
+        });
+        const value = await r.json();
+        if (typeof value.voice?.name === "string")
+          setVoiceName(value.voice.name);
+        if (mode === "cloud" && (r.status === 401 || r.status === 403)) {
+          cancel();
+          void refresh();
+          return "unavailable";
+        }
+        const available: CloudSpeech =
+          r.status === 401
+            ? "locked"
+            : r.ok && value.ready
+              ? "ready"
+              : "unavailable";
+        setCloud(available);
+        return available;
+      } catch {
+        setCloud("unavailable");
+        return "unavailable";
       }
-      setCloud(
-        r.status === 401
-          ? "locked"
-          : r.ok && value.ready
-            ? "ready"
-            : "unavailable",
-      );
-    } catch {
-      setCloud("unavailable");
-    }
+    })();
+    statusRequest.current = pending;
+    void pending.finally(() => {
+      if (statusRequest.current === pending) statusRequest.current = null;
+    });
+    return pending;
   }, [mode, refresh, cancel]);
+  const refreshCloud = useCallback(async () => {
+    await resolveCloud();
+  }, [resolveCloud]);
   const activate = useCallback(() => {
     try {
       if (!engine.current || engine.current.state === "closed") {
@@ -403,20 +420,31 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
       setError("Microphone access requires HTTPS or localhost.");
       return;
     }
-    if (
-      cloud === "ready" &&
-      typeof navigator.mediaDevices?.getUserMedia === "function" &&
-      window.MediaRecorder
-    )
-      void listenGoogle(onFinal);
-    else listenBrowser(onFinal);
+    const token = version.current;
+    const start = (available: CloudSpeech) => {
+      if (token !== version.current) return;
+      if (
+        available === "ready" &&
+        typeof navigator.mediaDevices?.getUserMedia === "function" &&
+        window.MediaRecorder
+      )
+        void listenGoogle(onFinal);
+      else listenBrowser(onFinal);
+    };
+    if (cloud === "checking") {
+      setState("requesting-permission");
+      void resolveCloud().then(start);
+    } else start(cloud);
   }
   async function speak(text: string): Promise<boolean> {
     cancel();
     activate();
     setError("");
     const token = version.current;
-    if (cloud === "ready" && engine.current) {
+    if (cloud === "checking") setState("thinking-ai");
+    const available = cloud === "checking" ? await resolveCloud() : cloud;
+    if (token !== version.current) return false;
+    if (available === "ready" && engine.current) {
       setState("thinking-ai");
       setSource("elevenlabs");
       abort.current = new AbortController();
