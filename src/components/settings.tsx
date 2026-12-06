@@ -15,6 +15,7 @@ import { IntelligenceSettings } from "./intelligence-settings";
 import { LegacyImport } from "./legacy-import";
 import { PlanningSettingsForm } from "./smart-planner";
 import { NotificationSettingsForm } from "./notification-settings";
+import { WorkflowSettings } from "./workflow-settings";
 
 export function SettingsView() {
   const { data, setPreferences, reset, notify, mode, busy, error } =
@@ -404,6 +405,7 @@ export function SettingsView() {
 
       <PlanningSettingsForm />
       <NotificationSettingsForm />
+      <WorkflowSettings />
       <IntelligenceSettings />
       {mode === "cloud" && <LegacyImport />}
 

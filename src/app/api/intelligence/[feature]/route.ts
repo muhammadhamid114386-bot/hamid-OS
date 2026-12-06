@@ -8,10 +8,42 @@ import {
 } from "@/lib/intelligence-types";
 import { plannerCommand, validatePlan } from "@/lib/planner";
 import { notificationCommand } from "@/lib/notifications";
+import { workflowCommand } from "@/lib/workflows";
+import { z } from "zod";
 import { guard } from "@/lib/server-access";
 import { workspaceFailure } from "../../workspace/route";
 import type { Json } from "@/lib/supabase/database.types";
 export const dynamic = "force-dynamic";
+export async function GET(
+  req: NextRequest,
+  ctx: RouteContext<"/api/intelligence/[feature]">,
+) {
+  try {
+    const identity = await verifiedWorkspace(),
+      { feature } = await ctx.params;
+    if (feature !== "workflows")
+      throw new WorkspaceError("Unknown history.", 422, "validation");
+    const before = req.nextUrl.searchParams.get("before"),
+      beforeId = req.nextUrl.searchParams.get("beforeId");
+    const query = z
+      .object({
+        before: z.string().datetime({ offset: true }).nullable(),
+        beforeId: z.uuid().nullable(),
+      })
+      .parse({ before, beforeId });
+    const client = await serverSupabase();
+    const { data, error } = await client.rpc("hamid_workflow_history", {
+      p_workspace: identity.workspaceId,
+      ...(query.before ? { p_before: query.before } : {}),
+      ...(query.beforeId ? { p_before_id: query.beforeId } : {}),
+      p_limit: 20,
+    });
+    if (error) databaseError(error);
+    return NextResponse.json(data, { headers: privateHeaders });
+  } catch (error) {
+    return workspaceFailure(error);
+  }
+}
 export async function POST(
   req: NextRequest,
   ctx: RouteContext<"/api/intelligence/[feature]">,
@@ -21,7 +53,9 @@ export async function POST(
   try {
     const identity = await verifiedWorkspace(),
       { feature } = await ctx.params;
-    if (!["recurrence", "planner", "notifications"].includes(feature))
+    if (
+      !["recurrence", "planner", "notifications", "workflows"].includes(feature)
+    )
       throw new WorkspaceError("Unknown command.", 422, "validation");
     const raw = await req.text();
     if (raw.length > 64000)
@@ -33,7 +67,9 @@ export async function POST(
         ? recurrenceCommand
         : feature === "planner"
           ? plannerCommand
-          : notificationCommand
+          : feature === "notifications"
+            ? notificationCommand
+            : workflowCommand
     ).parse(p.command);
     if (feature === "planner" && command.action === "accept") {
       const current = await loadWorkspace(client, identity);
@@ -64,7 +100,9 @@ export async function POST(
         ? "hamid_recurrence_command"
         : feature === "planner"
           ? "hamid_planner_command"
-          : "hamid_notification_command",
+          : feature === "notifications"
+            ? "hamid_notification_command"
+            : "hamid_workflow_command",
       {
         p_workspace: identity.workspaceId,
         p_revision: p.revision,

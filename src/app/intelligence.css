@@ -380,6 +380,109 @@
 .reminder-actions {
   flex-wrap: wrap;
 }
+.workflow-builder {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(159, 207, 225, 0.2);
+}
+.workflow-builder fieldset {
+  border: 1px solid rgba(159, 207, 225, 0.16);
+  border-radius: 12px;
+  padding: 18px;
+  min-width: 0;
+  display: grid;
+  gap: 15px;
+}
+.workflow-builder legend {
+  font-weight: 650;
+  font-size: 13px;
+  padding: 0 8px;
+}
+.workflow-action + .workflow-action {
+  border-top: 1px solid rgba(159, 207, 225, 0.14);
+  padding-top: 18px;
+  margin-top: 6px;
+}
+.workflow-action > button {
+  margin-top: 12px;
+}
+.workflow-preview {
+  padding: 16px;
+  border: 1px solid rgba(159, 207, 225, 0.18);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.workflow-preview small {
+  color: var(--muted);
+}
+.workflow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 0;
+  border-top: 1px solid rgba(159, 207, 225, 0.14);
+}
+.workflow-row > div:first-child {
+  flex: 1;
+  min-width: 130px;
+}
+.workflow-row small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.workflow-row .workflow-preview {
+  flex-basis: 100%;
+}
+.workflow-history {
+  margin-top: 24px;
+  border-top: 1px solid rgba(159, 207, 225, 0.2);
+  padding-top: 18px;
+}
+.workflow-history > summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.workflow-history > p {
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 12px 0;
+}
+.workflow-log {
+  padding: 14px 0;
+  border-top: 1px solid rgba(159, 207, 225, 0.12);
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.workflow-log small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.workflow-log span {
+  font-variant-numeric: tabular-nums;
+}
+.settings-panel > .card-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.workflow-builder .form-grid {
+  align-items: start;
+}
+@media (max-width: 640px) {
+  .workflow-builder fieldset {
+    padding: 14px;
+  }
+  .workflow-row button {
+    min-height: 42px;
+  }
+}
 @media (max-width: 640px) {
   .notification-toggles {
     grid-template-columns: 1fr;

@@ -1232,6 +1232,253 @@ export type Database = {
           },
         ];
       };
+      workflow_action_executions: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          run_id: string;
+          action_index: number;
+          action_type: string;
+          result_id: string | null;
+          status: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
+          run_id: string;
+          action_index: number;
+          action_type: string;
+          result_id?: string | null;
+          status: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string;
+          run_id?: string;
+          action_index?: number;
+          action_type?: string;
+          result_id?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workflow_action_executions_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workflow_action_executions_run_id_workspace_id_fkey";
+            columns: ["run_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workflow_runs";
+            referencedColumns: ["id", "workspace_id"];
+          },
+        ];
+      };
+      workflow_events: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          source_key: string;
+          kind: string;
+          subject_id: string | null;
+          subject_type: string;
+          project_id: string | null;
+          target_rule_id: string | null;
+          payload: Json;
+          origin: string;
+          depth: number;
+          occurred_at: string;
+          processed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
+          source_key: string;
+          kind: string;
+          subject_id?: string | null;
+          subject_type: string;
+          project_id?: string | null;
+          target_rule_id?: string | null;
+          payload?: Json;
+          origin: string;
+          depth?: number;
+          occurred_at?: string;
+          processed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string;
+          source_key?: string;
+          kind?: string;
+          subject_id?: string | null;
+          subject_type?: string;
+          project_id?: string | null;
+          target_rule_id?: string | null;
+          payload?: Json;
+          origin?: string;
+          depth?: number;
+          occurred_at?: string;
+          processed_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workflow_events_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workflow_events_target_rule_id_workspace_id_fkey";
+            columns: ["target_rule_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workflow_rules";
+            referencedColumns: ["id", "workspace_id"];
+          },
+        ];
+      };
+      workflow_rules: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          name: string;
+          config: Json;
+          enabled: boolean;
+          activated_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
+          created_by: string;
+          name: string;
+          config: Json;
+          enabled?: boolean;
+          activated_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string;
+          created_by?: string;
+          name?: string;
+          config?: Json;
+          enabled?: boolean;
+          activated_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workflow_rules_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workflow_rules_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      workflow_runs: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          rule_id: string;
+          event_id: string | null;
+          source_key: string;
+          trigger_kind: string;
+          status: string;
+          attempts: number;
+          reason: string | null;
+          action_count: number;
+          started_at: string;
+          finished_at: string | null;
+          retry_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
+          rule_id: string;
+          event_id?: string | null;
+          source_key: string;
+          trigger_kind: string;
+          status?: string;
+          attempts?: number;
+          reason?: string | null;
+          action_count?: number;
+          started_at?: string;
+          finished_at?: string | null;
+          retry_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string;
+          rule_id?: string;
+          event_id?: string | null;
+          source_key?: string;
+          trigger_kind?: string;
+          status?: string;
+          attempts?: number;
+          reason?: string | null;
+          action_count?: number;
+          started_at?: string;
+          finished_at?: string | null;
+          retry_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workflow_runs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workflow_runs_rule_id_workspace_id_fkey";
+            columns: ["rule_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workflow_rules";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "workflow_runs_event_id_workspace_id_fkey";
+            columns: ["event_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workflow_events";
+            referencedColumns: ["id", "workspace_id"];
+          },
+        ];
+      };
       workspace_memberships: {
         Row: {
           id: string;
@@ -1384,6 +1631,24 @@ export type Database = {
           p_revision: number;
           p_operation: string;
           p_command: Json;
+        };
+        Returns: Json;
+      };
+      hamid_workflow_command: {
+        Args: {
+          p_workspace: string;
+          p_revision: number;
+          p_operation: string;
+          p_command: Json;
+        };
+        Returns: Json;
+      };
+      hamid_workflow_history: {
+        Args: {
+          p_workspace: string;
+          p_before?: string;
+          p_before_id?: string;
+          p_limit?: number;
         };
         Returns: Json;
       };
