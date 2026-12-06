@@ -10,6 +10,7 @@ import type {
 } from "../domain";
 import { dateKey } from "../domain";
 import { defaultPreferences } from "../workspace-defaults";
+import type { IntelligenceData } from "../intelligence-types";
 import { WorkspaceError, type WorkspaceIdentity } from "./access";
 type Row<K extends keyof Database["public"]["Tables"]> =
   Database["public"]["Tables"][K]["Row"];
@@ -112,7 +113,14 @@ export async function loadWorkspace(
     } while (after);
     if (retry) continue;
     const s = first!;
+    const extra = await client.rpc("hamid_intelligence_snapshot", {
+      p_workspace: identity.workspaceId,
+      p_revision: s.revision,
+    });
+    if (extra.error?.code === "40001") continue;
+    if (extra.error) databaseError(extra.error);
     return {
+      intelligence: extra.data as unknown as IntelligenceData,
       version: 1,
       identity,
       revision: s.revision,
@@ -128,6 +136,10 @@ export async function loadWorkspace(
         priority: t.priority as Task["priority"],
         due: t.due_date ?? "",
         dueAt: t.due_at ?? undefined,
+        archivedAt: t.archived_at ?? undefined,
+        recurrenceRuleId: t.recurrence_rule_id ?? undefined,
+        occurrenceKey: t.occurrence_key ?? undefined,
+        originalScheduledAt: t.original_scheduled_at ?? undefined,
         minutes: t.estimated_minutes,
         category: t.category as Task["category"],
         tags: t.tags,

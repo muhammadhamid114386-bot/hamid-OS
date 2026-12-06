@@ -3,6 +3,9 @@ export type Priority = "Urgent" | "High" | "Medium" | "Low";
 export type Category =
   "Development" | "Design" | "Client work" | "Outreach" | "Planning";
 export interface Task {
+  recurrenceRuleId?: string;
+  occurrenceKey?: string;
+  originalScheduledAt?: string;
   updatedAt?: string;
   dueAt?: string;
   archivedAt?: string;
@@ -98,6 +101,7 @@ export interface Preferences {
   detailedPlanning?: boolean;
 }
 export interface WorkspaceData {
+  intelligence?: import("./intelligence-types").IntelligenceData;
   identity?: {
     userId: string;
     workspaceId: string;

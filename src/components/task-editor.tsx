@@ -4,6 +4,9 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X, Plus, Trash2, Copy, Check } from "lucide-react";
 import { useWorkspace, newTask } from "./provider";
 import { Task, STATUSES, CATEGORIES } from "@/lib/domain";
+import { RecurrenceBuilder, defaultRecurrence } from "./recurrence-builder";
+import { dateKey } from "@/lib/domain";
+import { recurrenceSchema } from "@/lib/recurrence";
 export function TaskEditor() {
   const { editTask, setEditTask, data } = useWorkspace();
   const isNew =
@@ -51,19 +54,55 @@ export function TaskEditor() {
   );
 }
 function TaskForm({ task, isNew }: { task: Task; isNew: boolean }) {
-  const { data, saveTask, removeTask, notify, mode, busy, error } =
-    useWorkspace();
+  const {
+    data,
+    saveTask,
+    removeTask,
+    notify,
+    mode,
+    busy,
+    error,
+    intelligenceCommand,
+    setEditTask,
+  } = useWorkspace();
   const [draft, setDraft] = useState(task);
   const [check, setCheck] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [recurring, setRecurring] = useState(false),
+    [rule, setRule] = useState(() => defaultRecurrence(task.due || dateKey()));
+  const [enabled, setEnabled] = useState(false);
   const change = (patch: Partial<Task>) =>
     setDraft((d) => ({ ...d, ...patch }));
   return (
     <form
       className="task-form"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         if (!draft.title.trim()) return;
+        if (recurring) {
+          if (!recurrenceSchema.safeParse(rule).success) return;
+          const ok = await intelligenceCommand("recurrence", {
+            action: "create",
+            id: draft.id,
+            projectId: draft.projectId,
+            config: rule,
+            template: {
+              title: draft.title.trim(),
+              description: draft.description,
+              priority: draft.priority,
+              category: draft.category,
+              minutes: draft.minutes,
+              tags: draft.tags,
+              checklist: draft.checklist.map((c) => c.title),
+            },
+            enabled,
+          });
+          if (ok) {
+            notify("Recurring schedule saved");
+            setEditTask(null);
+          }
+          return;
+        }
         saveTask({
           ...draft,
           title: draft.title.trim(),
@@ -190,16 +229,14 @@ function TaskForm({ task, isNew }: { task: Task; isNew: boolean }) {
           />
         </label>
         <label>
-          Repeat
+          Schedule
           <select
-            value={draft.repeat}
-            onChange={(e) =>
-              change({ repeat: e.target.value as Task["repeat"] })
-            }
+            value={recurring ? "recurring" : "once"}
+            disabled={!isNew}
+            onChange={(e) => setRecurring(e.target.value === "recurring")}
           >
-            <option>Never</option>
-            <option>Daily</option>
-            <option>Weekly</option>
+            <option value="once">One task</option>
+            <option value="recurring">Recurring schedule</option>
           </select>
         </label>
         <label>
@@ -216,6 +253,27 @@ function TaskForm({ task, isNew }: { task: Task; isNew: boolean }) {
           </select>
         </label>
       </div>
+      {task.recurrenceRuleId && (
+        <p>
+          This edits only this occurrence. Manage the series under Tasks →
+          Recurring tasks.
+        </p>
+      )}
+      {recurring && (
+        <fieldset>
+          <legend>Recurring schedule</legend>
+          <RecurrenceBuilder value={rule} onChange={setRule} />
+          <label className="inline-choice">
+            <input
+              type="checkbox"
+              checked={enabled}
+              onChange={(e) => setEnabled(e.target.checked)}
+            />{" "}
+            Enable automatic task generation
+          </label>
+          <p>Unchecked schedules are saved paused.</p>
+        </fieldset>
+      )}
       <label>
         Tags
         <input

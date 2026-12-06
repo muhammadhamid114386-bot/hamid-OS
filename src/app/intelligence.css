@@ -1,0 +1,118 @@
+.recurrence-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 650;
+  list-style: none;
+  padding: 3px 0;
+}
+.recurrence-panel > summary span {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.recurrence-content {
+  padding-top: 18px;
+}
+.recurrence-content > p {
+  margin-bottom: 14px;
+}
+.routine-row {
+  padding: 18px 0;
+  border-top: 1px solid rgba(159, 207, 225, 0.14);
+  margin-top: 14px;
+}
+.routine-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.routine-heading > div {
+  flex: 1;
+  min-width: 0;
+}
+.routine-heading strong,
+.routine-heading small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.routine-heading small {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.routine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.routine-actions button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.recurrence-builder {
+  display: grid;
+  gap: 16px;
+}
+.weekday-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.weekday-controls button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid rgba(157, 211, 231, 0.22);
+  border-radius: 8px;
+  background: rgba(8, 29, 39, 0.65);
+  color: inherit;
+}
+.weekday-controls button[aria-pressed="true"] {
+  background: var(--accent, #8edbf5);
+  color: #06202a;
+}
+.schedule-summary {
+  color: var(--accent, #a3dcf3);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.recurrence-builder small {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.inline-choice {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+.inline-choice input {
+  width: 18px !important;
+  height: 18px !important;
+  flex: none;
+}
+.routine-edit {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(159, 207, 225, 0.14);
+}
+.task-form fieldset {
+  min-width: 0;
+}
+.recurrence-content button {
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .weekday-controls button {
+    min-height: 44px;
+  }
+  .recurrence-content .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .recurrence-panel > summary {
+    flex-wrap: wrap;
+  }
+}

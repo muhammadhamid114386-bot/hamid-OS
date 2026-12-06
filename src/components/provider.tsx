@@ -40,6 +40,11 @@ type Store = {
   now: Date;
   commitAction: (proposal: Proposal) => Promise<boolean>;
   refresh: () => Promise<boolean>;
+  intelligenceCommand: (
+    feature: string,
+    command: unknown,
+    revision?: number,
+  ) => Promise<boolean>;
   focus: (
     action: "start" | "pause" | "resume" | "stop" | "heartbeat",
     session?: string,
@@ -344,6 +349,20 @@ export function WorkspaceProvider({
         setEditTask,
         now,
         refresh,
+        intelligenceCommand: (feature, command, revision) =>
+          enqueue(async () => {
+            if (mode !== "cloud")
+              throw Error("Sign in to save intelligent schedules.");
+            const fingerprint = JSON.stringify({ feature, command });
+            const payload = pendingWrites.current.get(fingerprint) ?? {
+              revision: revision ?? current.current.revision,
+              operation: crypto.randomUUID(),
+              command,
+            };
+            pendingWrites.current.set(fingerprint, payload);
+            install(await request(`/api/intelligence/${feature}`, payload));
+            pendingWrites.current.delete(fingerprint);
+          }),
         focus,
         commitAction: async (p) => {
           const ok =

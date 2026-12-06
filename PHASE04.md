@@ -1,0 +1,45 @@
+# Phase 04 — implementation and verification record
+
+## 04.0 audit — complete
+
+Audited branch baseline `7d6654c`, Next.js 16.5 / React 19 / TypeScript, existing Supabase project `sdpzblhoweupdcnopzrk`. Hosted inspection found 13 RLS-protected public tables, five existing migrations, one real task, no projects/focus history, and no installed Cron extension. Actual user records are preserved. Work is isolated on `codex/phase04-intelligence` until rollout checks pass.
+
+| Feature | Existing source and UI | Reuse / upgrade |
+| --- | --- | --- |
+| Tasks/projects/goals | Supabase snapshot → `WorkspaceProvider`, task drawer, workspace views | One store; additive recurrence and planning metadata, no duplicate task repository |
+| Auth / RLS | SSR clients, Next Proxy, verified owner membership and guarded RPCs | Reuse for every new endpoint/table; workers remain private privileged SQL |
+| Recurrence | Task `repeat` metadata only; no scheduler/templates | Real rules, exceptions, idempotent occurrences, bounded server worker |
+| My Day / planner | Due-date lists and day/week/month calendar | Approved non-overlapping time blocks, constraints, locked commitments and explicit approval |
+| Reminders | Deterministic ranking, existing bell/panel, persistent snooze/dismiss acknowledgments | Central persistent notification events; reuse panels instead of a competing inbox |
+| Workflow | Database activity triggers only | Validated disabled-by-default rules, event origins, deduplication and execution history |
+| AI / voice | Gemini bounded context, Redis budgets, typed approval cards; Google ASR and ElevenLabs Will | Extend proposals and deterministic commands, preserve provider budgets and voice orb |
+| Focus / analytics | Server elapsed sessions/segments; actual task charts | Planned vs logged, deadline outcomes, transparent aggregates and reflections |
+| Background jobs | None installed | One private Supabase Cron entry point, bounded batches, failure logs and disable switches |
+
+Constraints inspected include same-workspace project FKs, immutable ownership, completion timestamps and date-only/exact due-time semantics. Existing task due dates are Karachi display dates; recurrence retains its own logical date/timezone separately. Foreign workspace references, public worker execution and client-supplied roles remain forbidden.
+
+## Execution plan
+
+1. **04.1–04.2:** shared types/timezone helpers, recurrence schema/engine, management UI, local SQL/calendar tests, hosted rollback verification, protected Cron setup. Do not start daily planning until recurrence is reliable.
+2. **04.3:** deterministic priority/capacity scheduling, reviewable drafts, locked blocks and approved-plan persistence; verify overlaps, overnight work, overflow and stale edits.
+3. **04.4:** upgrade the existing reminder engine/bell, add deduplicated server notification records, snooze/read/dismiss and opt-in browser delivery. Closed-app Web Push is deferred unless existing infrastructure supports it.
+4. **04.5:** validated trigger/condition/action builder, explicit enable, idempotent execution and bounded retries; block arbitrary code, destructive actions and recursive chains.
+5. **04.6:** extend the existing Gemini/voice adapter with compact planning/breakdown proposals; deterministic calculations remain local, mutations require review and commit confirmation.
+6. **04.7–04.10:** measured productivity/reflections, cohesive existing-screen integration, responsive/security/regression tests, generated hosted types, safe migration/worker rollout, GitHub push and actual Vercel verification.
+
+## Architecture decisions
+
+- Keep Supabase and `WorkspaceProvider` as the single source/store. New feature commands return the shared workspace after a successful transaction.
+- Use PostgreSQL calendar/worker procedures for closed-browser scheduling, with the Temporal polyfill for matching IANA-aware previews and planning. No additional hosted service or database.
+- New tables receive RLS, explicit owner/workspace relationships, same-scope foreign keys, revision checks and validated RPC writes. Privileged worker functions are in `hamid_private`, unavailable to anonymous/ordinary authenticated callers.
+- Keep the forest, typography, cards, chart animations, navigation and inline voice experience. Detailed controls belong in My Day, Tasks and Settings; no dashboard redesign.
+
+## Checkpoints
+
+### 04.1–04.2 recurrence foundation — verified
+
+Added typed recurrence/calendar helpers, shared intelligence commands/snapshot, one-off/recurring creation in the existing task drawer, weekday/month/year builder, schedule preview, pause/resume/stop, future replacement and skip controls under Tasks. Individual occurrence edits use the existing drawer and preserve series identity. Month overflow has explicit skip/clamp choices; IANA DST gaps move forward and ambiguous times use the later instant. Calendar scans and catch-up are bounded; unique rule/date keys prevent duplicates. Old repeat metadata is not silently converted into schedules.
+
+Database migration `20261206153723` adds owner-protected rules/exceptions, immutable occurrence identity, a private bounded worker and worker log foundation. Same-workspace references, stale edits, private worker execution and operation receipts are enforced. Applied to hosted Supabase; `scripts/phase04-recurrence-check.sql` verified generation/deduplication/private execution with all fixtures rolled back. Local PostgreSQL/calendar tests cover weekly anchors, short months, leap years, New York/Berlin DST, independent completion/deletion, pause/resume and ownership. All 33 tests passed before the final grant hardening; the six affected SQL/calendar regression tests passed again afterward. Type checking and lint passed.
+
+UI builder structure references [Redrob Schedule Picker](https://21st.dev/r/redrob-labs/schedule-picker), adapted to existing native controls, Temporal/calendar semantics and HAMID OS styling. No scheduler is enabled yet. Browser verification and centralized Cron rollout remain in stages 04.8–04.10. Next: deterministic planner, approved time blocks and capacity/lock validation.

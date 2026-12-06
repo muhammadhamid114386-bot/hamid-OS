@@ -38,6 +38,7 @@ import {
   GoalEditor,
 } from "./record-editors";
 import { DistributionChart, MomentumChart, TrendChart } from "./charts";
+import { RecurrencePanel } from "./recurrence-builder";
 export function PageHeading({
   title,
   description,
@@ -135,6 +136,7 @@ export function TasksView() {
           New task
         </button>
       </PageHeading>
+      <RecurrencePanel />
       <section className="glass workspace-panel">
         <div className="toolbar">
           <div className="filter-search">

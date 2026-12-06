@@ -1,17 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PGlite } from "@electric-sql/pglite";
-import { readFile, readdir } from "node:fs/promises";
-
-export async function testDatabase() {
-  const db = new PGlite();
-  await db.exec(await readFile("scripts/database-test-bootstrap.sql", "utf8"));
-  for (const file of (await readdir("supabase/migrations"))
-    .filter((name) => name.endsWith(".sql"))
-    .sort())
-    await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
-  return db;
-}
+import { testDatabase } from "./helpers/database";
 test("PostgreSQL foundation enforces ownership, RLS, immutable scope, relationships and completion state", async () => {
   const db = await testDatabase();
   const owner = "11111111-1111-4111-8111-111111111111",

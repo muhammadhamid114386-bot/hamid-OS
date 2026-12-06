@@ -49,6 +49,11 @@ try {
   console.log(
     `Generated database types for ${new Set(columns.map((c) => c.table_name)).size} public tables and ${functions.length} RPC functions from real PostgreSQL metadata.`,
   );
+} catch (error) {
+  console.error(
+    `Database generation failed: ${error.message} (${error.code ?? "unknown"}, position ${error.position ?? "unknown"})`,
+  );
+  process.exitCode = 1;
 } finally {
   await db.close();
 }

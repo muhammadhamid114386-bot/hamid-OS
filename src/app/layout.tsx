@@ -8,6 +8,7 @@ import "./dashboard-polish.css";
 import "./voice-dock.css";
 import "./overview-layout.css";
 import "./auth.css";
+import "./intelligence.css";
 const workspaceFont = Manrope({
   subsets: ["latin"],
   variable: "--font-workspace",
