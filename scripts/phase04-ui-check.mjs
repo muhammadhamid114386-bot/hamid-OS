@@ -362,6 +362,7 @@ try {
     "Phase 04 UI passed: recurrence defaults/monthly builder, reviewed plan/locks, snooze, workflow activation, fixed sidebar, 390px routes and one-screen overview. No hosted business writes.",
   );
 } catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
   await page.screenshot({
     path: "artifacts/phase04-ui-failure.png",
     fullPage: true,
@@ -369,9 +370,9 @@ try {
   console.error(
     (
       await page
-        .locator(".task-drawer")
-        .innerText()
-        .catch(() => page.locator("main").innerText())
+        .locator("body")
+        .innerText({ timeout: 2000 })
+        .catch(() => "Page unavailable")
     ).slice(0, 1800),
   );
   throw error;
