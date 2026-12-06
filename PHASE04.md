@@ -128,7 +128,7 @@ Snapshot limits: 90 recent accepted plans and reflections, 200 recent notificati
 | 4 | New tables | Complete and tested — 14 public tables added (27 total); private bounded worker/control/check tables |
 | 5 | RLS | Complete and tested — 27/27 public tables; owner RPC guard tests; private workers denied |
 | 6 | Recurrence | Complete and tested — calendar, DST, duplicates, pause/resume, edits, checklist/history preservation |
-| 7 | Scheduler | Implemented but not fully tested — central worker hosted check passed; actual Cron activation/run pending rollout |
+| 7 | Scheduler | Complete and tested — native minute Cron enabled, initial tick and four automatic runs succeeded with zero errors |
 | 8 | Smart Planner | Complete and tested — local/SQL/browser capacity, conflicts, locks and approval |
 | 9 | Reminder engine | Complete and tested — stable events, snooze, stale cancellation, real unread and history |
 | 10 | Browser notifications | Implemented but not fully tested — explicit permission and atomic claim covered; actual OS delivery not manually verified. Closed-browser Web Push deferred |
@@ -140,7 +140,15 @@ Snapshot limits: 90 recent accepted plans and reflections, 200 recent notificati
 | 16 | Mobile | Complete and tested — 390px five-route checks, screenshots and no horizontal page overflow |
 | 17 | Security | Complete and tested for changed code — private worker denial, scope/RLS, stale revisions, safe action boundaries; pre-existing Auth advisor limitation documented |
 | 18 | Database tests | Complete and tested — local PostgreSQL plus hosted rollback scripts; no production fixtures retained |
-| 19 | Production build | Complete and tested — Next 16.5 build, TypeScript, lint and 46 tests pass |
-| 20 | Vercel | Implemented but not fully tested — production-mode staging passed; existing project deployment pending rollout |
+| 19 | Production build | Complete and tested — Next 16.5 build, TypeScript, zero-warning lint and 47 tests pass |
+| 20 | Vercel | Complete and tested — production Ready; live Auth/mobile/UI/Gemini/cache checks pass on existing site |
 | 21 | Known limitations | Complete — listed above, including Web Push, bounded snapshots and data sufficiency |
-| 22 | Remaining tasks | Actual production deployment, Cron activation and production smoke verification before release sign-off |
+| 22 | Remaining tasks | No required implementation or rollout task remains. Optional manual OS notification delivery verification and deferred closed-browser Web Push are documented |
+
+### 04.10 production rollout — complete
+
+On 6 December 2026, the existing Vercel `hamid-os` project deployed Phase 04 code commit `68f03b3` to [hamid-os.vercel.app](https://hamid-os.vercel.app/) with state **Ready**. The GitHub `main` and `codex/phase04-intelligence` branches contain the full implementation history. Vercel preview compilation passed; preview browser execution was account-protected, so staging functional checks used the local production build. Production then passed actual founder Auth/protected-route/read/speech-status/logout smoke checks and the full Phase 04 desktop/mobile browser fixture suite, including permission denial, local assistant approval, recurrence, plan locks, snooze and explicit workflow activation. A real production Gemini plan and cache replay also passed without approval or business mutation.
+
+Supabase local/remote migration histories align through `20261206230000`. The one native minute Cron job is active. Its first verified automatic run completed at **22:43 Islamabad time**; four scheduled runs subsequently succeeded, with zero failed jobs/worker errors. The actual task count remains **1**. No rollback test rules/workflows or other fixture business data remain. Release documentation/test-only follow-up commits preserve this application code and are pushed to the same branches.
+
+Final reproducible checks: `npm test` (**47/47**), `npm run lint` (zero warnings), `npm run typecheck`, `npm run build`, `npm run test:phase04:ui`, `npm run test:phase04:live`, and `npm run test:secrets`. Set `HAMID_BASE_URL` for the existing production deployment when running browser/live checks. Live checks consume one bounded AI request and then verify the cache; they never approve a proposal. Database fixture scripts use explicit transactions and rollback. The only remaining optional manual check is actual operating-system notification display on the founder’s browser after explicit opt-in; denied permission and server delivery claims are already verified.

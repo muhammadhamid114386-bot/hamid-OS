@@ -1,6 +1,150 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { testDatabase } from "./helpers/database";
+import { defaultRecurrence } from "../src/lib/recurrence";
+test("Project threshold, milestone completion and recurring-generation triggers emit real deduplicated events", async () => {
+  const db = await testDatabase(),
+    owner = "11111111-1111-4111-8111-111111111111";
+  try {
+    await db.query(
+      "insert into auth.users(id,email) values($1,'owner@test.invalid')",
+      [owner],
+    );
+    const w = (
+      await db.query<{ id: string }>(
+        "select public.hamid_provision_founder($1,'Owner') id",
+        [owner],
+      )
+    ).rows[0].id;
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [
+      owner,
+    ]);
+    await db.exec("set role authenticated");
+    const project = (
+      await db.query<{ id: string }>(
+        "insert into public.projects(workspace_id,name) values($1,'Milestone project') returning id",
+        [w],
+      )
+    ).rows[0].id;
+    const command = async (name: string, config: WorkflowConfig) => {
+      const rev = (
+        await db.query<{ r: number }>(
+          "select data_revision r from public.workspaces where id=$1",
+          [w],
+        )
+      ).rows[0].r;
+      return db.query(
+        "select public.hamid_workflow_command($1,$2,$3,$4::jsonb)",
+        [
+          w,
+          rev,
+          crypto.randomUUID(),
+          JSON.stringify({
+            action: "save",
+            id: crypto.randomUUID(),
+            name,
+            config,
+            enabled: true,
+            confirmed: true,
+          }),
+        ],
+      );
+    };
+    for (const [trigger, message] of [
+      ["project_progress", "Reached halfway"],
+      ["milestone_completed", "Milestone complete"],
+      ["recurring_generated", "Routine ready"],
+    ] as const)
+      await command(message, {
+        ...defaultWorkflow,
+        trigger,
+        threshold: 50,
+        conditions:
+          trigger === "recurring_generated" ? {} : { projectId: project },
+        actions: [{ type: "notify", message }],
+      });
+    const tasks = (
+      await db.query<{ id: string }>(
+        "insert into public.tasks(workspace_id,project_id,title) values($1,$2,'One'),($1,$2,'Two') returning id",
+        [w, project],
+      )
+    ).rows;
+    await db.query("update public.tasks set status='Done' where id=$1", [
+      tasks[0].id,
+    ]);
+    await db.query(
+      "insert into public.project_milestones(workspace_id,project_id,title,status,position) values($1,$2,'Ship','Completed',0)",
+      [w, project],
+    );
+    const today = (
+        await db.query<{ d: string }>(
+          "select (clock_timestamp() at time zone 'Asia/Karachi')::date::text d",
+        )
+      ).rows[0].d,
+      rev = (
+        await db.query<{ r: number }>(
+          "select data_revision r from public.workspaces where id=$1",
+          [w],
+        )
+      ).rows[0].r;
+    await db.query(
+      "select public.hamid_recurrence_command($1,$2,$3,$4::jsonb)",
+      [
+        w,
+        rev,
+        crypto.randomUUID(),
+        JSON.stringify({
+          action: "create",
+          id: crypto.randomUUID(),
+          enabled: true,
+          config: {
+            ...defaultRecurrence(today),
+            time: "00:00",
+            maxOccurrences: 1,
+          },
+          template: {
+            title: "Recurring step",
+            description: "",
+            priority: "Medium",
+            minutes: 15,
+            category: "Planning",
+            tags: [],
+            checklist: [],
+          },
+        }),
+      ],
+    );
+    await db.exec("reset role");
+    await db.exec(
+      "select hamid_private.run_recurrence();select hamid_private.run_workflows();select hamid_private.run_workflows()",
+    );
+    for (const title of [
+      "Reached halfway",
+      "Milestone complete",
+      "Routine ready",
+    ])
+      assert.equal(
+        (
+          await db.query(
+            "select id from public.reminder_events where title=$1",
+            [title],
+          )
+        ).rows.length,
+        1,
+        title,
+      );
+    assert.equal(
+      (
+        await db.query(
+          "select id from public.workflow_runs where status='failed'",
+        )
+      ).rows.length,
+      0,
+    );
+  } finally {
+    await db.close();
+  }
+});
 import {
   defaultWorkflow,
   workflowConfigSchema,
