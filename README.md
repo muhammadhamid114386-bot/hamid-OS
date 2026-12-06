@@ -43,6 +43,8 @@ node scripts/cloud-ui-check.mjs
 node scripts/cloud-sync-check.mjs
 ```
 
+`node scripts/cloud-integrations-check.mjs` intentionally consumes one Gemini request and two speech requests to check the configured providers. It never approves a task proposal. This check passed on the live Vercel domain.
+
 These operator checks read the ignored founder credential file. Smoke tests use real Auth and read-only workspace loading. UI tests intercept record writes with in-memory fixtures. The sync check uses two real Auth sessions, changes one preference and restores it. Set `HAMID_BASE_URL` to test another deployment. Physical microphone hardware, speaker output and email inbox delivery require separate verification.
 
 Earlier `test:browser`, `test:dashboard`, `test:phase02` and voice scripts describe the development demo/legacy integration gate. They must not be used to seed production with sample work. See the current verification matrix in `PHASE03.md`.

@@ -114,9 +114,10 @@ Import requests are bounded to 200 entity changes/200 focus logs and 512 KB. Imp
 | `npm run build` | Production build passed; Next 16 Proxy and protected route group compiled |
 | Hosted SQL verification | Actual owner CRUD/completion state, snapshot, stale revision rejection, focus elapsed time, denied direct timer writes, membership protection, anonymous and foreign reads/updates/RPC checks passed; fixture writes rolled back |
 | Hosted schema/history | All 13 public tables have RLS; five migration versions applied and checked; no business seed records |
-| `cloud-smoke.mjs` | Actual founder login, protected redirects, workspace read/no-store, speech gate, all pages, desktop/mobile width and logout passed in development and production mode |
+| `cloud-smoke.mjs` | Actual founder login, protected redirects, workspace read/no-store, speech gate, all pages, desktop/mobile width and logout passed in development, local production mode and on the live Vercel domain |
 | `cloud-ui-check.mjs` | In-memory HTTP fixtures verified save failure/retry UUID reuse, preserved task/project drafts, optional project/date, checklist, project/goal creation and focus transitions; no hosted business writes |
 | `cloud-sync-check.mjs` | Two real Supabase Auth sessions, both-way preference propagation/restoration, stale writes, idempotent retry, refresh token rotation and denied scopes passed |
+| `cloud-integrations-check.mjs` | Live Vercel weather returned a real observation; Gemini reasoning and Google WAV synthesis/transcription round trip passed behind founder Auth and durable budgets; no proposal approved |
 | Physical hardware / inbox | Physical microphone, audible speaker output and email-delivered recovery flow not verified by this phase |
 
 The checked-in scripts distinguish local PostgreSQL fixtures, browser HTTP fixtures and actual hosted access. Earlier demo browser scripts retain their historical meaning; do not run their fixture CRUD against production.
@@ -146,7 +147,13 @@ Future team roles/assignments, push notifications, autonomous recurrence, advanc
 
 ## Final deployment entry
 
-Pending final GitHub publication and live Vercel smoke verification. This entry will be replaced with the verified commit/deployment result.
+Implementation commit **`d768d9a`** was pushed to both `codex/phase03-supabase` and `main` in the requested GitHub repository. Vercel production deployment **`dpl_CUvxLPQeG1C2zjayvnV7yDfjhMB7`** reached **Ready** and was confirmed as the alias target for [hamid-os.vercel.app](https://hamid-os.vercel.app/). Its build completed in 32 seconds on 6 December 2026 (Asia/Karachi).
+
+The live-domain smoke check passed real founder login, protected redirects, authorized workspace loading, no-store responses, speech authorization, all application pages, mobile width and logout. A separate live integration check verified WeatherAPI observations, a Gemini reply, and real Google WAV generation plus transcription. No task proposal was approved and no sample business records were written. The hosted sync check restored its temporary preference. Local lint, 28 tests, production build, dependency audit (zero production vulnerabilities), staged secret scan and five-version migration-history comparison passed.
+
+Completed and tested: project connection, normalized schema/RLS, founder Auth, connected repositories, task/project/goal UI, measured focus tracking, import transactions, refresh-based sync, approved-action validation and live Google/weather routes. Test coverage is distinguished above: browser record-write checks use HTTP fixtures, database CRUD/RLS tests execute real SQL with rollback, and hosted Auth/sync/provider checks use the real services.
+
+Partially verified: email recovery routes/redirect configuration are implemented, but email delivery and the delivered-link journey remain unverified without SMTP/inbox checks. Physical microphone/speaker verification remains outside automated coverage. These limitations do not prevent founder password login or authenticated Google speech API use. No paid upgrade was performed.
 
 ## References
 
