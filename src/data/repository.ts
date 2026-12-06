@@ -8,7 +8,7 @@ const category = z.enum([
   "Outreach",
   "Planning",
 ]);
-const schema: z.ZodType<WorkspaceData> = z.object({
+export const workspaceSchema: z.ZodType<WorkspaceData> = z.object({
   version: z.literal(1),
   appliedActionIds: z.array(z.string()).max(500).default([]),
   tasks: z.array(
@@ -19,7 +19,7 @@ const schema: z.ZodType<WorkspaceData> = z.object({
       description: z.string(),
       projectId: z.string(),
       status: z.enum(["Backlog", "To do", "In progress", "Blocked", "Done"]),
-      priority: z.enum(["High", "Medium", "Low"]),
+      priority: z.enum(["Urgent", "High", "Medium", "Low"]),
       due: z.string(),
       minutes: z.number().nonnegative(),
       category,
@@ -124,7 +124,7 @@ export const localRepository: WorkspaceRepository = {
   load() {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
-    const parsed = schema.safeParse(JSON.parse(raw));
+    const parsed = workspaceSchema.safeParse(JSON.parse(raw));
     if (!parsed.success) throw new Error("Saved workspace could not be read.");
     return parsed.data as WorkspaceData;
   },

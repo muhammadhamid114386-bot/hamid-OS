@@ -1,4 +1,5 @@
 "use client";
+import { focusMinutes } from "@/lib/focus-time";
 import { useId, useMemo, useSyncExternalStore } from "react";
 import {
   BarChart,
@@ -268,9 +269,7 @@ export function DayFlow({
         const date = shiftDate(today, i - 6);
         return {
           name: dateLabel(date),
-          minutes: sessions
-            .filter((s) => s.date === date)
-            .reduce((sum, s) => sum + s.minutes, 0),
+          minutes: focusMinutes(sessions, date),
         };
       }),
     [sessions, today],

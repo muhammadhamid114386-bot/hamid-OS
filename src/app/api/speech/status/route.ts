@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { guard } from "@/lib/server-access";
+import { integrationAccess } from "@/lib/integration-access";
 import { distributedBudgetConfigured } from "@/lib/ai-budget";
 import { speechModels } from "@/lib/google-speech";
 export async function GET(req: NextRequest) {
-  const denied = guard(req, 40);
+  const { denied } = await integrationAccess(req, 40);
   if (denied) return denied;
   return NextResponse.json(
     {

@@ -1,0 +1,209 @@
+.auth-screen {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px 72px;
+  position: relative;
+  isolation: isolate;
+  background: #041019;
+}
+.auth-forest {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(2, 13, 20, 0.38), rgba(2, 13, 20, 0.65)),
+    url("/images/forest.webp") center/cover;
+}
+.auth-card {
+  width: min(440px, 100%);
+  padding: 38px;
+  border: 1px solid #75cde72d;
+  border-radius: 26px;
+  background: linear-gradient(140deg, #163140ed, #071b25ef);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 24px 100px #0005;
+}
+.auth-card .brand {
+  display: inline-flex;
+  margin-bottom: 38px;
+  font-size: 22px;
+  text-decoration: none;
+}
+.auth-heading > svg {
+  color: var(--accent, #7cdff7);
+  margin-bottom: 14px;
+}
+.auth-heading h1 {
+  font-size: 27px;
+  letter-spacing: -1px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.auth-heading p {
+  color: #b4cdd9;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 10px 0 25px;
+  font-weight: 550;
+}
+.auth-card label {
+  display: block;
+  font-size: 12px;
+  font-weight: 750;
+  margin: 18px 0 8px;
+  color: #d4e9f2;
+}
+.auth-card input {
+  width: 100%;
+  height: 48px;
+  display: block;
+  margin-top: 8px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #95d8eb30;
+  background: #04151db3;
+  color: #f0fbff;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.auth-card input:focus {
+  border-color: #83def4;
+  box-shadow: 0 0 0 3px #7bddf014;
+}
+.auth-password {
+  position: relative;
+}
+.auth-password input {
+  padding-right: 48px;
+}
+.auth-password > button {
+  position: absolute;
+  right: 8px;
+  top: 7px;
+}
+.auth-submit {
+  width: 100%;
+  justify-content: center;
+  gap: 12px;
+  margin: 22px 0 16px;
+  min-height: 46px;
+  font-weight: 800;
+}
+.auth-link {
+  font-size: 12px;
+  font-weight: 650;
+  color: #9ed4e5;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.auth-note {
+  display: block;
+  margin-top: 30px;
+  color: #8ba9b8;
+  font-size: 10px;
+}
+.auth-message {
+  font-size: 12px;
+  line-height: 1.8;
+  background: #071820;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 16px;
+  color: #d4edf5;
+}
+.auth-quote {
+  position: absolute;
+  bottom: 25px;
+  font-size: 13px;
+  font-style: italic;
+  color: #a9c7d4;
+}
+@media (max-width: 480px) {
+  .auth-screen {
+    padding: 24px 18px 65px;
+  }
+  .auth-card {
+    padding: 28px 24px;
+  }
+  .auth-heading h1 {
+    font-size: 24px;
+  }
+}
+
+.record-editor {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.record-editor label {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.record-editor input,
+.record-editor select,
+.record-editor textarea {
+  width: 100%;
+  min-width: 0;
+}
+.record-editor .milestone-edit {
+  display: flex;
+  gap: 8px;
+}
+.milestone-edit input[type="checkbox"] {
+  width: 16px;
+  flex-shrink: 0;
+}
+.milestone-edit input[type="date"] {
+  max-width: 130px;
+}
+.focus-options {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  text-align: left;
+  margin-top: 22px;
+}
+.focus-options label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+.focus-options input,
+.focus-options select {
+  width: 100%;
+  min-width: 0;
+}
+.legacy-list {
+  max-height: 360px;
+  overflow: auto;
+  padding-right: 8px;
+}
+.legacy-list label {
+  gap: 18px;
+}
+.legacy-list label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.legacy-list input[type="checkbox"] {
+  flex-shrink: 0;
+}
+.record-editor .center-actions input {
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .milestone-edit {
+    flex-wrap: wrap;
+  }
+  .milestone-edit input[type="date"] {
+    max-width: none;
+    width: 100%;
+  }
+  .record-editor .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

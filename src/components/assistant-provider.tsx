@@ -62,7 +62,7 @@ type Store = {
 };
 const Context = createContext<Store | null>(null);
 export function AssistantProvider({ children }: { children: ReactNode }) {
-  const { data, now, commitAction } = useWorkspace(),
+  const { data, now, commitAction, mode } = useWorkspace(),
     { weather, status } = useWeather(),
     router = useRouter();
   const [messages, setMessages] = useState<AssistantMessage[]>([]),
@@ -202,14 +202,22 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       }
     }
   }
-  function approve(id: string, edited?: Proposal) {
+  async function approve(id: string, edited?: Proposal) {
     const message = messages.find((m) => m.id === id);
     if (!message?.proposal || message.resolved) return;
     try {
-      commitAction(edited ?? message.proposal);
+      if (!(await commitAction(edited ?? message.proposal))) return;
       setMessages((m) =>
         m.map((x) =>
-          x.id === id ? { ...x, resolved: "Approved & saved locally" } : x,
+          x.id === id
+            ? {
+                ...x,
+                resolved:
+                  mode === "cloud"
+                    ? "Approved and saved"
+                    : "Approved & saved locally",
+              }
+            : x,
         ),
       );
     } catch (error) {

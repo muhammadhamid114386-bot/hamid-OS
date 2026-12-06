@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { guard } from "@/lib/server-access";
+import { integrationAccess } from "@/lib/integration-access";
 import {
   assistantInput,
   assistantOutput,
@@ -18,11 +18,16 @@ import {
   readUsage,
   ProviderUsage,
 } from "@/lib/ai-budget";
+import { loadWorkspace } from "@/lib/supabase/workspace";
+import { serverSupabase } from "@/lib/supabase/server";
+import { assistantContext } from "@/lib/intelligence";
+import { currentWeather } from "@/lib/weather-server";
 export const maxDuration = 45;
 export async function POST(req: NextRequest) {
-  const denied = guard(req, 10);
+  const { denied, identity, scope } = await integrationAccess(req, 10);
   if (denied) return denied;
   let body;
+  let workspaceRevision: number | undefined;
   try {
     const raw = await req.text();
     if (raw.length > 20000)
@@ -31,6 +36,18 @@ export async function POST(req: NextRequest) {
         { status: 413 },
       );
     body = assistantInput.parse(JSON.parse(raw));
+    if (identity) {
+      const workspace = await loadWorkspace(await serverSupabase(), identity);
+      workspaceRevision = workspace.revision;
+      body.context = assistantInput.shape.context.parse(
+        assistantContext(
+          workspace,
+          new Date(),
+          body.message,
+          await currentWeather().catch(() => null),
+        ),
+      );
+    }
   } catch {
     return NextResponse.json(
       { error: "Send a valid, bounded personal-workspace context." },
@@ -58,6 +75,7 @@ export async function POST(req: NextRequest) {
         context,
         history,
         detailed: body.detailed,
+        workspaceRevision,
       }),
     )
     .digest("hex");
@@ -74,16 +92,22 @@ export async function POST(req: NextRequest) {
       "utf8",
     ) + ceiling;
   try {
-    const cached = (await cachedAnswer(fingerprint)) as Record<
+    const cached = (await cachedAnswer(fingerprint, "ai", scope)) as Record<
       string,
       unknown
     > | null;
     if (cached)
       return NextResponse.json(
-        { ...cached, cached: true, usage: await readUsage() },
+        { ...cached, cached: true, usage: await readUsage("ai", scope) },
         { headers: { "Cache-Control": "no-store" } },
       );
-    reservationKey = await reserveBudget(body.requestId, reserve, model);
+    reservationKey = await reserveBudget(
+      body.requestId,
+      reserve,
+      model,
+      "ai",
+      scope,
+    );
     reserved = true;
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
@@ -141,7 +165,12 @@ export async function POST(req: NextRequest) {
     const answer = {
       reply: parsed.reply,
       proposal: action
-        ? { id: body.requestId, workspaceId: body.context.workspaceId, action }
+        ? {
+            id: body.requestId,
+            workspaceId: body.context.workspaceId,
+            baseRevision: workspaceRevision,
+            action,
+          }
         : null,
       model,
       tokens: usage?.totalTokenCount ?? null,
@@ -158,9 +187,9 @@ export async function POST(req: NextRequest) {
     failed = false;
     await settleBudget(body.requestId, reserve, usage, false, reservationKey);
     reserved = false;
-    await saveAnswer(fingerprint, answer);
+    await saveAnswer(fingerprint, answer, "ai", scope);
     return NextResponse.json(
-      { ...answer, usage: await readUsage() },
+      { ...answer, usage: await readUsage("ai", scope) },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

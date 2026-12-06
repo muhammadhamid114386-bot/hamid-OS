@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { guard } from "@/lib/server-access";
+import { integrationAccess } from "@/lib/integration-access";
 import { transcribe, speechModels, speechMimeTypes } from "@/lib/google-speech";
 import { z } from "zod";
 import { reserveBudget, settleBudget, ProviderUsage } from "@/lib/ai-budget";
@@ -9,7 +9,7 @@ const metadataSchema = z.object({
   language: z.enum(["en-PK", "ur-PK"]).default("en-PK"),
 });
 export async function POST(req: NextRequest) {
-  const denied = guard(req, 20);
+  const { denied, scope } = await integrationAccess(req, 20);
   if (denied) return denied;
   if (Number(req.headers.get("content-length") ?? 0) > 1250000)
     return NextResponse.json(
@@ -45,6 +45,7 @@ export async function POST(req: NextRequest) {
       reserve,
       speechModels().asr,
       "speech",
+      scope,
     );
     const result = await transcribe(
       Buffer.from(await audio.arrayBuffer()),

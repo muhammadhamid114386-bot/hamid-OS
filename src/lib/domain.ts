@@ -1,8 +1,11 @@
 export type Status = "Backlog" | "To do" | "In progress" | "Blocked" | "Done";
-export type Priority = "High" | "Medium" | "Low";
+export type Priority = "Urgent" | "High" | "Medium" | "Low";
 export type Category =
   "Development" | "Design" | "Client work" | "Outreach" | "Planning";
 export interface Task {
+  updatedAt?: string;
+  dueAt?: string;
+  archivedAt?: string;
   id: string;
   workspaceId: string;
   title: string;
@@ -22,6 +25,8 @@ export interface Task {
   visibility: "personal" | "workspace";
 }
 export interface Project {
+  updatedAt?: string;
+  archivedAt?: string;
   id: string;
   workspaceId: string;
   name: string;
@@ -34,6 +39,7 @@ export interface Project {
   milestones: { title: string; done: boolean; id?: string; due?: string }[];
 }
 export interface Goal {
+  updatedAt?: string;
   id: string;
   name: string;
   description: string;
@@ -50,6 +56,12 @@ export interface Activity {
   kind: "task" | "project" | "focus" | "goal";
 }
 export interface FocusSession {
+  durationSeconds?: number;
+  daySeconds?: Record<string, number>;
+  status?: "running" | "paused" | "completed" | "stopped";
+  plannedSeconds?: number;
+  runningSince?: string;
+  leaseExpiresAt?: string;
   id: string;
   date: string;
   minutes: number;
@@ -86,6 +98,20 @@ export interface Preferences {
   detailedPlanning?: boolean;
 }
 export interface WorkspaceData {
+  identity?: {
+    userId: string;
+    workspaceId: string;
+    displayName: string;
+    workspaceName: string;
+    email: string;
+    role: "founder";
+  };
+  revision?: number;
+  serverNow?: string;
+  reminderState?: Record<
+    string,
+    { until: number; action: "snooze" | "dismiss" }
+  >;
   version: 1;
   appliedActionIds?: string[];
   tasks: Task[];
@@ -126,6 +152,7 @@ export function dateLabel(
   date: string,
   options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" },
 ) {
+  if (!date || Number.isNaN(Date.parse(date))) return "No date";
   return new Intl.DateTimeFormat("en-US", {
     ...options,
     timeZone: "Asia/Karachi",
@@ -164,12 +191,12 @@ export function projectProgress(tasks: Task[], id: string) {
     : 0;
 }
 export function priorities(tasks: Task[], today: string) {
-  const rank = { High: 0, Medium: 1, Low: 2 };
+  const rank = { Urgent: -1, High: 0, Medium: 1, Low: 2 };
   return tasks
     .filter((t) => t.status !== "Done" && t.status !== "Blocked")
     .sort(
       (a, b) =>
-        (a.due <= today ? 0 : 1) - (b.due <= today ? 0 : 1) ||
+        (a.due && a.due <= today ? 0 : 1) - (b.due && b.due <= today ? 0 : 1) ||
         rank[a.priority] - rank[b.priority] ||
         a.due.localeCompare(b.due),
     );

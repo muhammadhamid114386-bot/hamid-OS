@@ -46,6 +46,7 @@ import { ReminderList } from "./briefing";
 import { useBriefing } from "./briefing-provider";
 import { forestScene } from "@/lib/forest-scenes";
 import { ForestBackground } from "./forest-background";
+import { CloudFocusDialog } from "./focus-dialog";
 export function Brand({ large = false }: { large?: boolean }) {
   return (
     <span className={`brand ${large ? "brand-large" : ""}`}>
@@ -257,7 +258,8 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link href="/settings" className="profile">
             <span className="avatar">H</span>
             <span>
-              Hamid<small>Founder</small>
+              {data.identity?.displayName ?? "Hamid"}
+              <small>Founder</small>
             </span>
             <ChevronDown size={13} />
           </Link>
@@ -343,8 +345,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="app-footer">
         <span className="workspace-disclosure">
           <i />
-          Personal workspace <span className="footer-divider">/</span> Local
-          sample data
+          Personal workspace <span className="footer-divider">/</span>{" "}
+          {data.identity ? "Synced workspace" : "Local sample data"}
         </span>
         <blockquote className="footer-quote">
           <Quote size={27} fill="currentColor" />
@@ -550,7 +552,7 @@ export function Shell({ children }: { children: ReactNode }) {
     </div>
   );
 }
-function FocusDialog({
+function DemoFocusDialog({
   open,
   setOpen,
 }: {
@@ -642,5 +644,13 @@ function FocusDialog({
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+function FocusDialog(props: { open: boolean; setOpen: (v: boolean) => void }) {
+  const { mode } = useWorkspace();
+  return mode === "cloud" ? (
+    <CloudFocusDialog {...props} />
+  ) : (
+    <DemoFocusDialog {...props} />
   );
 }

@@ -6,8 +6,8 @@ const fields = z.object({
   title: z.string().trim().min(1).max(180),
   description: z.string().max(1000),
   due: date,
-  priority: z.enum(["High", "Medium", "Low"]),
-  projectId: z.string().min(1).max(100),
+  priority: z.enum(["Urgent", "High", "Medium", "Low"]),
+  projectId: z.string().max(100),
 });
 export const actionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("create_task"), fields }),
@@ -27,16 +27,25 @@ export const actionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("get_progress") }),
 ]);
 export const proposalSchema = z.object({
+  baseRevision: z.number().int().nonnegative().optional(),
   id: z.string().min(1).max(120),
-  workspaceId: z.literal("hamid-personal"),
+  workspaceId: z.union([z.uuid(), z.literal("hamid-personal")]),
   action: actionSchema,
 });
 export type Proposal = z.infer<typeof proposalSchema>;
 export function validateTarget(proposal: Proposal, data: WorkspaceData) {
   const p = proposalSchema.parse(proposal),
     d = scopedData(data);
-  if (p.workspaceId !== FOUNDER.workspaceId)
+  if (p.workspaceId !== (data.identity ?? FOUNDER).workspaceId)
     throw Error("Unauthorized workspace.");
+  if (
+    data.identity &&
+    p.baseRevision !== undefined &&
+    p.baseRevision !== data.revision
+  )
+    throw Error(
+      "Workspace changed. Ask for a fresh proposal before approving.",
+    );
   const a = p.action;
   if ("taskId" in a && !d.tasks.some((t) => t.id === a.taskId))
     throw Error("This task is no longer available in your workspace.");
@@ -68,16 +77,16 @@ export function applyAction(
     ...data,
     appliedActionIds: [...(data.appliedActionIds ?? []), p.id].slice(-500),
   };
-  const id = `assistant-${p.id}`;
+  const id = data.identity ? z.uuid().parse(p.id) : `assistant-${p.id}`;
   if (a.type === "create_task") {
     if (data.tasks.some((t) => t.id === id)) return data;
-    const project = data.projects.find((x) => x.id === a.fields.projectId)!;
+    const project = data.projects.find((x) => x.id === a.fields.projectId);
     const task: Task = {
       ...a.fields,
       id,
       workspaceId: p.workspaceId,
-      ownerId: FOUNDER.userId,
-      category: project.category,
+      ownerId: (data.identity ?? FOUNDER).userId,
+      category: project?.category ?? "Development",
       status: "To do",
       minutes: 30,
       tags: [],
@@ -100,8 +109,12 @@ export function applyAction(
           : a.type === "complete_task"
             ? { ...t, status: "Done", completedAt: now.toISOString() }
             : a.type === "reschedule_task"
-              ? { ...t, due: a.due }
-              : { ...t, ...a.fields },
+              ? { ...t, due: a.due, dueAt: undefined }
+              : {
+                  ...t,
+                  ...a.fields,
+                  dueAt: a.fields.due ? undefined : t.dueAt,
+                },
       ),
     };
   return data;

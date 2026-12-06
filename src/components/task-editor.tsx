@@ -51,7 +51,8 @@ export function TaskEditor() {
   );
 }
 function TaskForm({ task, isNew }: { task: Task; isNew: boolean }) {
-  const { data, saveTask, removeTask, notify } = useWorkspace();
+  const { data, saveTask, removeTask, notify, mode, busy, error } =
+    useWorkspace();
   const [draft, setDraft] = useState(task);
   const [check, setCheck] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -101,27 +102,32 @@ function TaskForm({ task, isNew }: { task: Task; isNew: boolean }) {
             onChange={(e) =>
               change({
                 projectId: e.target.value,
-                category: data.projects.find((p) => p.id === e.target.value)!
-                  .category,
+                category:
+                  data.projects.find((p) => p.id === e.target.value)
+                    ?.category ?? draft.category,
               })
             }
           >
-            {data.projects.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
+            <option value="">Unassigned</option>
+            {data.projects
+              .filter((p) => !p.archivedAt || p.id === draft.projectId)
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
           </select>
         </label>
         <label>
           Priority
           <select
+            aria-label="Priority"
             value={draft.priority}
             onChange={(e) =>
               change({ priority: e.target.value as Task["priority"] })
             }
           >
-            {["High", "Medium", "Low"].map((p) => (
+            {["Urgent", "High", "Medium", "Low"].map((p) => (
               <option key={p}>{p}</option>
             ))}
           </select>
@@ -142,23 +148,59 @@ function TaskForm({ task, isNew }: { task: Task; isNew: boolean }) {
         <label>
           Due date
           <input
-            required
             type="date"
             value={draft.due}
-            onChange={(e) => change({ due: e.target.value })}
+            onChange={(e) => change({ due: e.target.value, dueAt: undefined })}
           />
         </label>
         <label>
           Estimate · minutes
           <input
             type="number"
-            min={5}
+            min={0}
             max={1440}
             step={5}
             required
             value={draft.minutes}
             onChange={(e) => change({ minutes: Number(e.target.value) })}
           />
+        </label>
+        <label>
+          Due time · Islamabad (optional)
+          <input
+            type="time"
+            disabled={!draft.due}
+            value={
+              draft.dueAt
+                ? new Intl.DateTimeFormat("en-GB", {
+                    timeZone: "Asia/Karachi",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hourCycle: "h23",
+                  }).format(new Date(draft.dueAt))
+                : ""
+            }
+            onChange={(e) =>
+              change({
+                dueAt: e.target.value
+                  ? `${draft.due}T${e.target.value}:00+05:00`
+                  : undefined,
+              })
+            }
+          />
+        </label>
+        <label>
+          Repeat
+          <select
+            value={draft.repeat}
+            onChange={(e) =>
+              change({ repeat: e.target.value as Task["repeat"] })
+            }
+          >
+            <option>Never</option>
+            <option>Daily</option>
+            <option>Weekly</option>
+          </select>
         </label>
         <label>
           Category
@@ -191,7 +233,7 @@ function TaskForm({ task, isNew }: { task: Task; isNew: boolean }) {
       </label>
       <fieldset className="checklist">
         <legend>Small steps</legend>
-        {draft.checklist.map((c) => (
+        {draft.checklist.map((c, index) => (
           <div key={c.id}>
             <button
               type="button"
@@ -207,7 +249,31 @@ function TaskForm({ task, isNew }: { task: Task; isNew: boolean }) {
             >
               {c.done && <Check size={12} />}
             </button>
-            <span>{c.title}</span>
+            <input
+              aria-label={`Step ${index + 1}`}
+              value={c.title}
+              maxLength={180}
+              onChange={(e) =>
+                change({
+                  checklist: draft.checklist.map((x) =>
+                    x.id === c.id ? { ...x, title: e.target.value } : x,
+                  ),
+                })
+              }
+            />
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={`Move ${c.title} up`}
+              disabled={!index}
+              onClick={() => {
+                const next = [...draft.checklist];
+                [next[index - 1], next[index]] = [next[index], next[index - 1]];
+                change({ checklist: next });
+              }}
+            >
+              ↑
+            </button>
             <button
               type="button"
               className="icon-button"
@@ -253,7 +319,42 @@ function TaskForm({ task, isNew }: { task: Task; isNew: boolean }) {
           </button>
         </div>
       </fieldset>
-      <p className="muted small">Saved in this browser · Personal workspace</p>
+      <p className="muted small">
+        {mode === "cloud"
+          ? "Private workspace · Synced across your devices"
+          : "Saved in this browser · Demo workspace"}
+      </p>
+      {error && (
+        <p className="auth-message" role="alert">
+          {error}
+        </p>
+      )}
+      {error && mode === "cloud" && (
+        <div className="settings-actions">
+          <button
+            className="secondary"
+            type="button"
+            onClick={() => {
+              const saved = data.tasks.find((t) => t.id === task.id);
+              if (saved) setDraft(saved);
+              else
+                setDraft({
+                  ...draft,
+                  id: crypto.randomUUID(),
+                  updatedAt: undefined,
+                  checklist: draft.checklist.map((c) => ({
+                    ...c,
+                    id: crypto.randomUUID(),
+                  })),
+                });
+            }}
+          >
+            {data.tasks.some((t) => t.id === task.id)
+              ? "Load latest saved version"
+              : "Keep draft as a new task"}
+          </button>
+        </div>
+      )}
       <div className="drawer-actions">
         {!isNew && (
           <>
@@ -269,23 +370,28 @@ function TaskForm({ task, isNew }: { task: Task; isNew: boolean }) {
               type="button"
               className="icon-button"
               aria-label="Duplicate task"
-              onClick={() => {
-                saveTask({
+              onClick={async () => {
+                const ok = await saveTask({
                   ...draft,
                   id: crypto.randomUUID(),
                   title: `${draft.title} (copy)`,
                   status: "To do",
                   completedAt: undefined,
+                  updatedAt: undefined,
+                  checklist: draft.checklist.map((c) => ({
+                    ...c,
+                    id: crypto.randomUUID(),
+                  })),
                 });
-                notify("Task duplicated");
+                if (ok) notify("Task duplicated");
               }}
             >
               <Copy size={17} />
             </button>
           </>
         )}
-        <button type="submit" className="primary">
-          {isNew ? "Create task" : "Save changes"}
+        <button type="submit" className="primary" disabled={busy}>
+          {busy ? "Saving…" : isNew ? "Create task" : "Save changes"}
         </button>
       </div>
       {confirmDelete && (

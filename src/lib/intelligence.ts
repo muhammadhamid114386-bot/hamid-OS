@@ -7,6 +7,7 @@ import {
   moodForHour,
 } from "./domain";
 import { CurrentWeather, staleWeather } from "./weather";
+import { focusMinutes } from "./focus-time";
 export const FOUNDER = {
   workspaceId: "hamid-personal",
   userId: "hamid-founder",
@@ -19,7 +20,10 @@ export function validDate(date: string) {
     new Date(date + "T12:00:00Z").toISOString().slice(0, 10) === date
   );
 }
-export function scopedData(data: WorkspaceData, scope = FOUNDER) {
+export function scopedData(
+  data: WorkspaceData,
+  scope = data.identity ?? FOUNDER,
+) {
   const tasks = data.tasks.filter(
     (t) =>
       t.workspaceId === scope.workspaceId &&
@@ -35,6 +39,7 @@ export function scopedData(data: WorkspaceData, scope = FOUNDER) {
     projects: data.projects.filter(
       (p) =>
         p.workspaceId === scope.workspaceId &&
+        !p.archivedAt &&
         (scope.role === "founder" || tasks.some((t) => t.projectId === p.id)),
     ),
   };
@@ -72,7 +77,9 @@ export function selectReminders(
   for (const t of d.tasks) {
     if (t.status === "Done") continue;
     const hasDue = validDate(t.due),
-      overdue = hasDue && t.due < today,
+      overdue =
+        hasDue &&
+        (t.due < today || (!!t.dueAt && Date.parse(t.dueAt) < now.getTime())),
       dueToday = t.due === today,
       upcoming = hasDue && t.due > today && t.due <= soon;
     const kind = overdue
@@ -81,20 +88,20 @@ export function selectReminders(
         ? "today"
         : upcoming
           ? "upcoming"
-          : t.priority === "High"
+          : ["Urgent", "High"].includes(t.priority)
             ? "priority"
             : t.status === "In progress"
               ? "active"
               : null;
     if (!kind) continue;
     reminders.push({
-      id: `task:${t.id}:${t.due}:${t.status}:${t.priority}`,
+      id: `task:${t.id}:${t.due}:${t.status}:${t.priority}:${t.dueAt ?? ""}`,
       taskId: t.id,
       projectId: t.projectId,
       title: t.title,
       kind,
-      critical: overdue && t.priority === "High",
-      detail: `${overdue ? "Overdue · " + t.due : dueToday ? "Due today" : upcoming ? "Due " + t.due : t.priority === "High" ? "High priority" : "In progress"}${t.status === "Blocked" ? " · Blocked" : ""}`,
+      critical: overdue && ["Urgent", "High"].includes(t.priority),
+      detail: `${overdue ? "Overdue · " + t.due : dueToday ? "Due today" : upcoming ? "Due " + t.due : ["Urgent", "High"].includes(t.priority) ? "High priority" : "In progress"}${t.status === "Blocked" ? " · Blocked" : ""}`,
       score:
         (overdue
           ? 100
@@ -105,12 +112,16 @@ export function selectReminders(
               : kind === "active"
                 ? 40
                 : 30) +
-        (t.priority === "High" ? 20 : t.priority === "Medium" ? 10 : 0) -
+        (["Urgent", "High"].includes(t.priority)
+          ? 20
+          : t.priority === "Medium"
+            ? 10
+            : 0) -
         (t.status === "Blocked" ? 25 : 0),
     });
   }
   for (const p of d.projects) {
-    if (p.status !== "Active") continue;
+    if (p.status !== "Active" || p.archivedAt) continue;
     p.milestones.forEach((m, index) => {
       if (!m.done && m.due && validDate(m.due) && m.due <= soon)
         reminders.push({
@@ -163,7 +174,7 @@ export function dailyBriefing(
         d.tasks.find((t) => t.id === r.taskId)?.status !== "Blocked",
     );
   const period = moodForHour(hourInIslamabad(now));
-  const greeting = `Good ${period}, Hamid.`;
+  const greeting = `Good ${period}, ${data.identity?.displayName.split(" ")[0] ?? "Hamid"}.`;
   const summary = !d.tasks.length
     ? "Your workspace is clear. Add a task when you are ready."
     : `${due.length} task${due.length === 1 ? "" : "s"} due today · ${completed.length} completed today${overdue.length ? ` · ${overdue.length} overdue` : ""}.`;
@@ -211,7 +222,7 @@ export function assistantContext(
     )
     .slice(0, 12);
   return {
-    workspaceId: FOUNDER.workspaceId,
+    workspaceId: (data.identity ?? FOUNDER).workspaceId,
     today: dateKey(now),
     timezone: "Asia/Karachi",
     summary: {
@@ -219,6 +230,22 @@ export function assistantContext(
       completedToday: brief.tasksCompletedToday,
       overdue: brief.overdueTasks,
     },
+    focus: {
+      minutesToday: focusMinutes(d.sessions, dateKey(now)),
+      activeTaskId:
+        d.sessions.find((s) => s.status === "running" || s.status === "paused")
+          ?.taskId ?? null,
+    },
+    goals: d.goals
+      .slice(0, 5)
+      .map((g) => ({
+        id: g.id,
+        name: g.name.slice(0, 100),
+        current: g.current,
+        target: g.target,
+        unit: g.unit.slice(0, 80),
+        deadline: g.deadline,
+      })),
     tasks: relevant.map(
       ({ id, title, status, priority, due, projectId, workspaceId }) => ({
         id,
@@ -234,7 +261,8 @@ export function assistantContext(
       .filter(
         (p) =>
           relevant.some((t) => t.projectId === p.id) ||
-          words.some((w) => p.name.toLowerCase().includes(w)),
+          words.some((w) => p.name.toLowerCase().includes(w)) ||
+          p.status === "Active",
       )
       .slice(0, 5)
       .map((p) => ({
@@ -266,6 +294,16 @@ export function localCommand(
     d = scopedData(data),
     b = dailyBriefing(d, now, weather);
   const matches = (patterns: RegExp[]) => patterns.some((p) => p.test(s));
+  if (
+    matches([
+      /^(how much focus time have i logged|how much focus time (today|have i logged today)|aaj kitna focus (time|hua)|mera focus time)$/,
+    ])
+  ) {
+    const minutes = focusMinutes(d.sessions, dateKey(now));
+    return {
+      reply: `You have logged ${Math.floor(minutes / 60)}h ${minutes % 60}m of focus today.`,
+    };
+  }
   if (
     matches([
       /^(what('s| is) (the )?weather( in islamabad)?|islamabad (ka )?mausam( kya hai)?|mausam batao)$/,

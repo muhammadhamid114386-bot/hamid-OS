@@ -1,4 +1,5 @@
 "use client";
+import { focusMinutes } from "@/lib/focus-time";
 import Link from "next/link";
 import { useId, useState } from "react";
 import {
@@ -77,18 +78,14 @@ export function TodayOverview({ featured }: { featured?: Task }) {
   const percent = todayTasks.length
     ? Math.round((done / todayTasks.length) * 100)
     : 0;
-  const focus = data.sessions
-    .filter((session) => session.date === today)
-    .reduce((sum, session) => sum + session.minutes, 0);
+  const focus = focusMinutes(data.sessions, today);
   const history = Array.from({ length: 7 }, (_, i) => {
     const day = shiftDate(today, i - 6),
       tasks = data.tasks.filter((task) => task.due === day),
       complete = tasks.filter((task) => task.status === "Done").length;
     return {
       complete,
-      focus: data.sessions
-        .filter((session) => session.date === day)
-        .reduce((sum, session) => sum + session.minutes, 0),
+      focus: focusMinutes(data.sessions, day),
       percent: tasks.length ? Math.round((complete / tasks.length) * 100) : 0,
     };
   });

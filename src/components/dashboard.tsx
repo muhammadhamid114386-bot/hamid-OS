@@ -49,7 +49,8 @@ export function Dashboard() {
   const ranked = priorities(data.tasks, today);
   const active = data.tasks.find((t) => t.status === "In progress");
   const project =
-    data.projects.find((p) => p.id === active?.projectId) ?? data.projects[0];
+    data.projects.find((p) => p.id === active?.projectId) ??
+    data.projects.find((p) => !p.archivedAt);
   const progress = project ? projectProgress(data.tasks, project.id) : 0;
   const filtered =
     mode === "Focus"

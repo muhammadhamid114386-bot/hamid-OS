@@ -1,0 +1,70 @@
+import { chromium } from "@playwright/test";
+import { readFile, mkdir } from "node:fs/promises";
+import assert from "node:assert/strict";
+const base = process.env.HAMID_BASE_URL ?? "http://127.0.0.1:3001";
+const file = await readFile(".hamid-founder-login.txt", "utf8");
+const email = file.match(/^Email: (.+)$/m)?.[1],
+  password = file.match(/^Password: (.+)$/m)?.[1];
+assert.ok(email && password, "Private founder credentials must exist locally");
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+const context = await browser.newContext({
+  viewport: { width: 1366, height: 768 },
+  reducedMotion: "reduce",
+});
+const page = await context.newPage(),
+  errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+try {
+  await page.goto(base + "/tasks");
+  await page.waitForURL(/\/login/);
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Enter your workspace" }).click();
+  await page.waitForURL(base + "/tasks", { timeout: 60000 });
+  await page.goto(base);
+  await page
+    .getByRole("heading", { name: /Good / })
+    .waitFor({ timeout: 60000 });
+  const response = await context.request.get(base + "/api/workspace");
+  assert.equal(response.status(), 200);
+  const workspace = await response.json();
+  assert.ok(workspace.identity?.workspaceId);
+  assert.ok(Number.isInteger(workspace.revision));
+  assert.ok(response.headers()["cache-control"].includes("no-store"));
+  const speech = await context.request.get(base + "/api/speech/status");
+  assert.equal(speech.status(), 200);
+  await mkdir("artifacts", { recursive: true });
+  await page.screenshot({ path: "artifacts/cloud-desktop.png" });
+  for (const path of [
+    "tasks",
+    "projects",
+    "planner",
+    "analytics",
+    "goals",
+    "settings",
+    "assistant",
+  ]) {
+    await page.goto(base + "/" + path);
+    await page.locator("main").waitFor();
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base);
+  await page.getByRole("heading", { name: /Good / }).waitFor();
+  await page.screenshot({ path: "artifacts/cloud-mobile.png", fullPage: true });
+  assert.equal(
+    await page.locator("body").evaluate((e) => e.scrollWidth > innerWidth),
+    false,
+  );
+  await context.request.post(base + "/api/auth/logout", {
+    headers: { origin: base },
+    data: {},
+  });
+  const privateResponse = await context.request.get(base + "/api/workspace");
+  assert.equal(privateResponse.status(), 401);
+  assert.deepEqual(errors, []);
+  console.log(
+    "Cloud smoke passed: protected routes, founder sign in, workspace read, speech gate, all pages, mobile width, logout. No records created.",
+  );
+} finally {
+  await browser.close();
+}

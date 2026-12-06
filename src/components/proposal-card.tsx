@@ -95,8 +95,14 @@ export function ProposalCard({ message: m }: { message: AssistantMessage }) {
                           value={projectId}
                           onChange={(e) => setProjectId(e.target.value)}
                         >
+                          <option value="">Unassigned</option>
                           {data.projects
-                            .filter((p) => p.workspaceId === "hamid-personal")
+                            .filter(
+                              (p) =>
+                                p.workspaceId ===
+                                (data.identity?.workspaceId ??
+                                  "hamid-personal"),
+                            )
                             .map((p) => (
                               <option key={p.id} value={p.id}>
                                 {p.name}
@@ -112,7 +118,7 @@ export function ProposalCard({ message: m }: { message: AssistantMessage }) {
                             setPriority(e.target.value as typeof priority)
                           }
                         >
-                          {["High", "Medium", "Low"].map((p) => (
+                          {["Urgent", "High", "Medium", "Low"].map((p) => (
                             <option key={p}>{p}</option>
                           ))}
                         </select>

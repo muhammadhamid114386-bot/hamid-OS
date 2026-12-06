@@ -72,9 +72,11 @@ const memory = new Map<
     cache: Map<string, { until: number; value: unknown }>;
   }
 >();
-function scopeKey(channel: "ai" | "speech" = "ai") {
+function scopeKey(channel: "ai" | "speech" = "ai", ownerScope?: string) {
   return `hamid:${channel}:${createHash("sha256")
-    .update(process.env.APP_ACCESS_PASSWORD ?? "local-development")
+    .update(
+      ownerScope ?? process.env.APP_ACCESS_PASSWORD ?? "local-development",
+    )
     .digest("hex")
     .slice(0, 16)}:${dateKey()}`;
 }
@@ -121,30 +123,36 @@ function requireStore() {
       "Live AI is disabled until a persistent server-side budget store is configured. Local commands still work.",
     );
 }
-export async function readUsage(channel: "ai" | "speech" = "ai") {
+export async function readUsage(
+  channel: "ai" | "speech" = "ai",
+  ownerScope?: string,
+) {
   requireStore();
   let usage = empty();
   if (distributedBudgetConfigured()) {
-    const values = (await redis(["HGETALL", scopeKey(channel)])) as string[];
+    const values = (await redis([
+      "HGETALL",
+      scopeKey(channel, ownerScope),
+    ])) as string[];
     const raw: Record<string, string> = {};
     for (let i = 0; i < values.length; i += 2) raw[values[i]] = values[i + 1];
     for (const k of Object.keys(usage))
       usage[k as keyof Usage] = Number(raw[k] ?? 0) as never;
     usage.model = raw.model;
     usage.lastAt = raw.lastAt;
-  } else usage = { ...local(scopeKey(channel)).usage };
+  } else usage = { ...local(scopeKey(channel, ownerScope)).usage };
   return {
     ...usage,
     recentRequests: distributedBudgetConfigured()
       ? (
           (await redis([
             "LRANGE",
-            scopeKey(channel) + ":events",
+            scopeKey(channel, ownerScope) + ":events",
             0,
             11,
           ])) as string[]
         ).map((value) => JSON.parse(value))
-      : local(scopeKey(channel)).events,
+      : local(scopeKey(channel, ownerScope)).events,
     limits: aiLimits(channel),
     persistent: distributedBudgetConfigured(),
     date: dateKey(),
@@ -155,10 +163,11 @@ export async function reserveBudget(
   reserve: number,
   model: string,
   channel: "ai" | "speech" = "ai",
+  ownerScope?: string,
 ) {
   requireStore();
   const limits = aiLimits(channel),
-    key = scopeKey(channel);
+    key = scopeKey(channel, ownerScope);
   if (distributedBudgetConfigured()) {
     const result = await redis([
       "EVAL",
@@ -255,16 +264,20 @@ export async function settleBudget(
 export async function cachedAnswer(
   key: string,
   channel: "ai" | "speech" = "ai",
+  ownerScope?: string,
 ): Promise<unknown> {
   requireStore();
   if (distributedBudgetConfigured()) {
-    const result = await redis(["GET", `${scopeKey(channel)}:answer:${key}`]);
+    const result = await redis([
+      "GET",
+      `${scopeKey(channel, ownerScope)}:answer:${key}`,
+    ]);
     if (result) {
-      await redis(["HINCRBY", scopeKey(channel), "cached", 1]);
+      await redis(["HINCRBY", scopeKey(channel, ownerScope), "cached", 1]);
       return JSON.parse(result);
     }
   } else {
-    const state = local(scopeKey(channel)),
+    const state = local(scopeKey(channel, ownerScope)),
       cached = state.cache.get(key);
     if (cached && cached.until > Date.now()) {
       state.usage.cached++;
@@ -278,17 +291,18 @@ export async function saveAnswer(
   key: string,
   value: unknown,
   channel: "ai" | "speech" = "ai",
+  ownerScope?: string,
 ) {
   if (distributedBudgetConfigured())
     await redis([
       "SET",
-      `${scopeKey(channel)}:answer:${key}`,
+      `${scopeKey(channel, ownerScope)}:answer:${key}`,
       JSON.stringify(value),
       "EX",
       600,
     ]);
   else {
-    const cache = local(scopeKey(channel)).cache;
+    const cache = local(scopeKey(channel, ownerScope)).cache;
     cache.set(key, { until: Date.now() + 600000, value });
     if (cache.size > 30) cache.delete(cache.keys().next().value!);
   }

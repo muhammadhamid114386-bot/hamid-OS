@@ -6,168 +6,398 @@ import {
   useState,
   useCallback,
   useRef,
-  ReactNode,
+  type ReactNode,
 } from "react";
 import {
-  WorkspaceData,
-  Task,
-  Activity,
-  Preferences,
+  type WorkspaceData,
+  type Task,
+  type Preferences,
   dateKey,
 } from "@/lib/domain";
 import { createSeed } from "@/data/seed";
 import { localRepository } from "@/data/repository";
-import { applyAction, Proposal } from "@/lib/assistant-actions";
+import { applyAction, type Proposal } from "@/lib/assistant-actions";
+import { emptyWorkspace } from "@/lib/workspace-defaults";
+import { workspaceChanges } from "@/lib/workspace-changes";
+import { browserSupabase } from "@/lib/supabase/browser";
+type Mutation = (data: WorkspaceData) => WorkspaceData;
 type Store = {
   data: WorkspaceData;
   ready: boolean;
+  mode: "demo" | "cloud";
+  busy: boolean;
+  error: string;
   notice: string;
   notify: (text: string) => void;
-  update: (fn: (data: WorkspaceData) => WorkspaceData) => void;
-  saveTask: (task: Task) => void;
-  removeTask: (id: string) => void;
-  completeTask: (id: string) => void;
-  setPreferences: (p: Partial<Preferences>) => void;
+  update: (fn: Mutation) => Promise<boolean>;
+  saveTask: (task: Task) => Promise<boolean>;
+  removeTask: (id: string) => Promise<boolean>;
+  completeTask: (id: string) => Promise<boolean>;
+  setPreferences: (p: Partial<Preferences>) => Promise<boolean>;
   reset: () => void;
   editTask: Task | "new" | null;
   setEditTask: (task: Task | "new" | null) => void;
   now: Date;
-  commitAction: (proposal: Proposal) => void;
+  commitAction: (proposal: Proposal) => Promise<boolean>;
+  refresh: () => Promise<boolean>;
+  focus: (
+    action: "start" | "pause" | "resume" | "stop" | "heartbeat",
+    session?: string,
+    task?: string,
+    planned?: number,
+  ) => Promise<boolean>;
 };
 const Context = createContext<Store | null>(null);
-export function WorkspaceProvider({ children }: { children: ReactNode }) {
+export function WorkspaceProvider({
+  children,
+  mode = "demo",
+  identity,
+}: {
+  children: ReactNode;
+  mode?: "demo" | "cloud";
+  identity?: WorkspaceData["identity"];
+}) {
   const [data, setData] = useState<WorkspaceData>(() =>
-    createSeed(new Date("2026-12-05T10:00:00Z")),
+    mode === "cloud"
+      ? emptyWorkspace(identity)
+      : createSeed(new Date("2026-12-05T10:00:00Z")),
   );
-  const [ready, setReady] = useState(false);
-  const [notice, notify] = useState("");
-  const [editTask, setEditTask] = useState<Task | "new" | null>(null);
-  const [now, setNow] = useState(new Date("2026-12-05T10:00:00Z"));
-  const current = useRef(data);
-  useEffect(() => {
-    current.current = data;
-  }, [data]);
-  useEffect(() => {
-    try {
-      setData(localRepository.load() ?? createSeed());
-    } catch {
-      setData(createSeed());
-      notify(
-        "Saved data could not be loaded. A fresh sample workspace is open.",
-      );
-    }
-    setNow(new Date());
-    setReady(true);
-    const timer = setInterval(() => setNow(new Date()), 30000);
-    return () => clearInterval(timer);
+  const [ready, setReady] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [notice, notify] = useState("");
+  const [editTask, setEditTask] = useState<Task | "new" | null>(null),
+    [now, setNow] = useState(new Date("2026-12-05T10:00:00Z"));
+  const current = useRef(data),
+    queue = useRef<Promise<unknown>>(Promise.resolve()),
+    alive = useRef(true);
+  const pendingWrites = useRef(new Map<string, unknown>());
+  const install = useCallback((next: WorkspaceData) => {
+    current.current = next;
+    if (alive.current) setData(next);
   }, []);
+  const request = useCallback(
+    async (path: string, body?: unknown) => {
+      const response = await fetch(path, {
+        method: body ? "POST" : "GET",
+        cache: "no-store",
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        if (response.status === 409) {
+          pendingWrites.current.clear();
+          try {
+            const latest = await fetch("/api/workspace", { cache: "no-store" });
+            if (latest.ok) install(await latest.json());
+          } catch {
+            /* Form drafts stay open while the connection is unavailable. */
+          }
+        }
+        if (response.status === 401 || response.status === 403) {
+          install(emptyWorkspace(identity));
+          setEditTask(null);
+          window.location.assign(
+            new URL("/login?reason=access", window.location.origin).href,
+          );
+        }
+        throw Error(
+          result.error ?? "The change could not be saved. Please retry.",
+        );
+      }
+      return result as WorkspaceData;
+    },
+    [identity, install],
+  );
+  const enqueue = useCallback((work: () => Promise<void>) => {
+    const next = queue.current.then(async () => {
+      if (!alive.current) return false;
+      setBusy(true);
+      try {
+        await work();
+        setError("");
+        return true;
+      } catch (e) {
+        const message = e instanceof Error ? e.message : "Please try again.";
+        setError(message);
+        notify(message);
+        return false;
+      } finally {
+        if (alive.current) setBusy(false);
+      }
+    });
+    queue.current = next;
+    return next;
+  }, []);
+  const refresh = useCallback(
+    () =>
+      enqueue(async () => {
+        if (mode === "cloud") install(await request("/api/workspace"));
+        setReady(true);
+      }),
+    [enqueue, install, mode, request],
+  );
+  const mutate = useCallback(
+    (fn: Mutation, operation = crypto.randomUUID(), kind = "edit") =>
+      enqueue(async () => {
+        const before = current.current,
+          next = fn(before);
+        if (mode === "demo") {
+          localRepository.save(next);
+          install(next);
+          return;
+        }
+        const changes = workspaceChanges(before, next);
+        if (!Object.keys(changes).length) return;
+        const fingerprint = JSON.stringify(changes);
+        const payload = pendingWrites.current.get(fingerprint) ?? {
+          revision: before.revision,
+          operation,
+          kind,
+          changes,
+        };
+        pendingWrites.current.set(fingerprint, payload);
+        if (pendingWrites.current.size > 50)
+          pendingWrites.current.delete(
+            pendingWrites.current.keys().next().value!,
+          );
+        install(await request("/api/workspace", payload));
+        pendingWrites.current.delete(fingerprint);
+      }),
+    [enqueue, mode, install, request],
+  );
   useEffect(() => {
-    if (!ready) return;
-    try {
-      localRepository.save(data);
-    } catch {
-      notify(
-        "Browser storage is unavailable. Changes last for this session only.",
-      );
-    }
-  }, [data, ready]);
+    alive.current = true;
+    setNow(new Date());
+    if (mode === "demo") {
+      try {
+        install(localRepository.load() ?? createSeed());
+      } catch {
+        install(createSeed());
+        notify("Saved data could not be read. A sample workspace is open.");
+      }
+      setReady(true);
+    } else void refresh();
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => {
+      alive.current = false;
+      clearInterval(timer);
+    };
+  }, [mode, install, refresh]);
+  useEffect(() => {
+    if (mode !== "cloud") return;
+    const focus = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    window.addEventListener("focus", focus);
+    document.addEventListener("visibilitychange", focus);
+    const {
+      data: { subscription },
+    } = browserSupabase().auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        install(emptyWorkspace(identity));
+        setEditTask(null);
+        window.location.assign(new URL("/login", window.location.origin).href);
+      }
+    });
+    return () => {
+      window.removeEventListener("focus", focus);
+      document.removeEventListener("visibilitychange", focus);
+      subscription.unsubscribe();
+    };
+  }, [mode, refresh, identity, install]);
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => notify(""), 5000);
+    const timer = setTimeout(() => notify(""), 6000);
     return () => clearTimeout(timer);
   }, [notice]);
-  const update = useCallback(
-    (fn: (d: WorkspaceData) => WorkspaceData) => setData(fn),
-    [],
+  const focus = useCallback(
+    (
+      action: "start" | "pause" | "resume" | "stop" | "heartbeat",
+      session?: string,
+      task?: string,
+      planned?: number,
+    ) =>
+      enqueue(async () => {
+        if (mode !== "cloud")
+          throw Error(
+            "Server focus tracking is available in your signed-in workspace.",
+          );
+        install(
+          await request("/api/focus", {
+            action,
+            session,
+            task,
+            planned,
+            operation: crypto.randomUUID(),
+          }),
+        );
+      }),
+    [enqueue, install, mode, request],
   );
-  const record = (text: string, kind: Activity["kind"] = "task"): Activity => ({
-    id: crypto.randomUUID(),
-    text,
-    kind,
-    at: new Date().toISOString(),
-  });
-  const saveTask = (task: Task) => {
-    setData((d) => ({
+  useEffect(() => {
+    if (mode !== "cloud" || !ready) return;
+    const timer = setInterval(() => {
+      const open = current.current.sessions.find((s) => s.status === "running");
+      if (open && document.visibilityState === "visible")
+        void focus("heartbeat", open.id);
+    }, 60000);
+    const pause = () => {
+      const open = current.current.sessions.find((s) => s.status === "running");
+      if (open)
+        void fetch("/api/focus", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "pause",
+            session: open.id,
+            operation: crypto.randomUUID(),
+          }),
+          keepalive: true,
+        });
+    };
+    window.addEventListener("pagehide", pause);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("pagehide", pause);
+    };
+  }, [mode, ready, focus]);
+  const saveTask = async (task: Task) => {
+    const ok = await mutate((d) => ({
       ...d,
       tasks: d.tasks.some((t) => t.id === task.id)
-        ? d.tasks.map((t) => (t.id === task.id ? task : t))
-        : [task, ...d.tasks],
-      activity: [record(`${task.title} saved`), ...d.activity].slice(0, 60),
+        ? d.tasks.map((t) =>
+            t.id === task.id
+              ? {
+                  ...task,
+                  workspaceId: d.identity?.workspaceId ?? task.workspaceId,
+                  ownerId: d.identity?.userId ?? task.ownerId,
+                }
+              : t,
+          )
+        : [
+            {
+              ...task,
+              workspaceId: d.identity?.workspaceId ?? task.workspaceId,
+              ownerId: d.identity?.userId ?? task.ownerId,
+            },
+            ...d.tasks,
+          ],
     }));
-    notify("Task saved to your local workspace");
-    setEditTask(null);
+    if (ok) {
+      notify(
+        mode === "cloud" ? "Task saved" : "Task saved to your local workspace",
+      );
+      setEditTask(null);
+    }
+    return ok;
   };
-  const completeTask = (id: string) =>
-    setData((d) => {
-      const t = d.tasks.find((t) => t.id === id);
-      if (!t) return d;
-      const done = t.status !== "Done";
-      notify(done ? "Task completed. One step closer." : "Task reopened");
-      return {
-        ...d,
-        tasks: d.tasks.map((t) =>
-          t.id === id
-            ? {
-                ...t,
-                status: done ? "Done" : "To do",
-                completedAt: done ? new Date().toISOString() : undefined,
-              }
-            : t,
-        ),
-        activity: [
-          record(`${t.title} ${done ? "completed" : "reopened"}`),
-          ...d.activity,
-        ].slice(0, 60),
-      };
-    });
-  const removeTask = (id: string) => {
-    setData((d) => ({
+  const removeTask = async (id: string) => {
+    const ok = await mutate((d) => ({
       ...d,
       tasks: d.tasks.filter((t) => t.id !== id),
-      activity: [record("Task deleted"), ...d.activity],
     }));
-    setEditTask(null);
-    notify("Task deleted");
+    if (ok) {
+      setEditTask(null);
+      notify("Task deleted");
+    }
+    return ok;
+  };
+  const completeTask = async (id: string) => {
+    const ok = await mutate((d) => ({
+      ...d,
+      tasks: d.tasks.map((t) =>
+        t.id === id
+          ? {
+              ...t,
+              status: t.status === "Done" ? "To do" : "Done",
+              completedAt:
+                t.status === "Done" ? undefined : new Date().toISOString(),
+            }
+          : t,
+      ),
+    }));
+    if (ok) notify("Task updated");
+    return ok;
   };
   return (
     <Context.Provider
       value={{
         data,
         ready,
+        mode,
+        busy,
+        error,
         notice,
         notify,
-        update,
+        update: mutate,
         saveTask,
         removeTask,
         completeTask,
         setPreferences: (p) =>
-          setData((d) => ({ ...d, preferences: { ...d.preferences, ...p } })),
+          mutate((d) => ({ ...d, preferences: { ...d.preferences, ...p } })),
         reset: () => {
-          setData(createSeed());
-          notify("Sample workspace restored");
+          if (mode === "demo") void mutate(() => createSeed());
         },
         editTask,
         setEditTask,
         now,
-        commitAction: (proposal) => {
-          const next = applyAction(current.current, proposal);
-          localRepository.save(next);
-          current.current = next;
-          setData(next);
-          notify("Approved & saved locally");
+        refresh,
+        focus,
+        commitAction: async (p) => {
+          const ok =
+            mode === "demo"
+              ? await mutate((d) => applyAction(d, p), p.id, "assistant")
+              : await enqueue(async () => {
+                  install(
+                    await request("/api/workspace/action", {
+                      revision: p.baseRevision ?? current.current.revision,
+                      proposal: p,
+                    }),
+                  );
+                });
+          if (ok)
+            notify(
+              mode === "cloud"
+                ? "Approved and saved"
+                : "Approved & saved locally",
+            );
+          return ok;
         },
       }}
     >
-      {children}
+      {mode === "cloud" && !ready ? (
+        <main id="main" className="auth-screen">
+          <div className="auth-forest" aria-hidden="true" />
+          <section className="auth-card">
+            <h1>
+              {error
+                ? "Your workspace is unavailable"
+                : "Opening your workspace…"}
+            </h1>
+            <p role="status">
+              {error || "Loading your projects, tasks, and preferences."}
+            </p>
+            {error && (
+              <button className="primary" onClick={() => void refresh()}>
+                Try again
+              </button>
+            )}
+          </section>
+        </main>
+      ) : (
+        children
+      )}
     </Context.Provider>
   );
 }
 export function useWorkspace() {
   const store = useContext(Context);
-  if (!store) throw new Error("WorkspaceProvider is required");
+  if (!store) throw Error("WorkspaceProvider is required");
   return store;
 }
-export function newTask(projectId = "project-1"): Task {
+export function newTask(projectId = ""): Task {
   return {
     id: crypto.randomUUID(),
     workspaceId: "hamid-personal",

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "hamidOS",
+  "auth": {
+    "site_url": "https://hamid-os.vercel.app",
+    "additional_redirect_urls": [
+      "https://hamid-os.vercel.app/auth/callback",
+      "http://127.0.0.1:3001/auth/callback"
+    ],
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 12
+  }
+}

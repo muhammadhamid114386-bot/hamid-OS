@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { unstable_cache, revalidateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { guard } from "@/lib/server-access";
-import { fetchWeather, staleWeather, WeatherFailure } from "@/lib/weather";
-const currentWeather = unstable_cache(
-  async () => fetchWeather(process.env.WEATHER_API_KEY ?? ""),
-  ["islamabad-weather-v3"],
-  { revalidate: 1500, tags: ["islamabad-weather"] },
-);
+import { staleWeather, WeatherFailure } from "@/lib/weather";
+import { currentWeather } from "@/lib/weather-server";
 export async function GET(req: NextRequest) {
   const denied = guard(req, 30, { private: false });
   if (denied) return denied;

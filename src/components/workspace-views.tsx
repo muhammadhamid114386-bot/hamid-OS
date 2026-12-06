@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { focusMinutesInRange } from "@/lib/focus-time";
 import {
   Plus,
   Search,
@@ -32,6 +32,11 @@ import {
   relativeTime,
   weeklyData,
 } from "@/lib/domain";
+import {
+  ProjectDetailsEditor,
+  NewProjectForm,
+  GoalEditor,
+} from "./record-editors";
 import { DistributionChart, MomentumChart, TrendChart } from "./charts";
 export function PageHeading({
   title,
@@ -78,7 +83,9 @@ export function TaskRow({ task }: { task: Task }) {
       <span className="task-status">{task.status}</span>
       <time
         className={
-          task.due < dateKey(now) && task.status !== "Done" ? "overdue" : ""
+          task.due && task.due < dateKey(now) && task.status !== "Done"
+            ? "overdue"
+            : ""
         }
       >
         {task.due === dateKey(now) ? "Today" : dateLabel(task.due)}
@@ -113,8 +120,8 @@ export function TasksView() {
       sort === "title"
         ? a.title.localeCompare(b.title)
         : sort === "priority"
-          ? ["High", "Medium", "Low"].indexOf(a.priority) -
-            ["High", "Medium", "Low"].indexOf(b.priority)
+          ? ["Urgent", "High", "Medium", "Low"].indexOf(a.priority) -
+            ["Urgent", "High", "Medium", "Low"].indexOf(b.priority)
           : a.due.localeCompare(b.due),
     );
   return (
@@ -187,7 +194,7 @@ export function TasksView() {
             value={priority}
             onChange={(e) => setPriority(e.target.value)}
           >
-            {["All priorities", "High", "Medium", "Low"].map((p) => (
+            {["All priorities", "Urgent", "High", "Medium", "Low"].map((p) => (
               <option key={p}>{p}</option>
             ))}
           </select>
@@ -225,11 +232,11 @@ export function TasksView() {
               <section
                 key={s}
                 onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
+                onDrop={async (e) => {
                   e.preventDefault();
                   const id = e.dataTransfer.getData("text/plain");
                   if (!data.tasks.some((t) => t.id === id)) return;
-                  update((d) => ({
+                  const ok = await update((d) => ({
                     ...d,
                     tasks: d.tasks.map((t) =>
                       t.id === id
@@ -244,7 +251,7 @@ export function TasksView() {
                         : t,
                     ),
                   }));
-                  notify(`Task moved to ${s}`);
+                  if (ok) notify(`Task moved to ${s}`);
                 }}
               >
                 <h3>
@@ -297,7 +304,7 @@ export function MyDayView() {
     (t) => t.due === today && t.status !== "Done",
   );
   const overdue = data.tasks.filter(
-    (t) => t.due < today && t.status !== "Done",
+    (t) => t.due && t.due < today && t.status !== "Done",
   );
   const complete = data.tasks.filter(
     (t) =>
@@ -412,13 +419,11 @@ export function MyDayView() {
   );
 }
 export function ProjectsView({ projectId }: { projectId?: string }) {
-  const { data, update, setEditTask, notify } = useWorkspace();
+  const { data, update, setEditTask } = useWorkspace();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All categories");
   const [status, setStatus] = useState("All statuses");
   const [creating, setCreating] = useState(false);
-  const [name, setName] = useState("");
-  const router = useRouter();
   const p = data.projects.find((p) => p.id === projectId);
   if (projectId && !p)
     return (
@@ -480,49 +485,7 @@ export function ProjectsView({ projectId }: { projectId?: string }) {
               <span>Started {dateLabel(p.start)}</span>
               <span>Target {dateLabel(p.target)}</span>
             </div>
-            <h3>Milestones</h3>
-            {p.milestones.map((m, i) => (
-              <label className="milestone" key={m.title}>
-                <input
-                  type="checkbox"
-                  checked={m.done}
-                  onChange={() =>
-                    update((d) => ({
-                      ...d,
-                      projects: d.projects.map((x) =>
-                        x.id === p.id
-                          ? {
-                              ...x,
-                              milestones: x.milestones.map((n, j) =>
-                                j === i ? { ...n, done: !n.done } : n,
-                              ),
-                            }
-                          : x,
-                      ),
-                    }))
-                  }
-                />
-                <span>{m.title}</span>
-              </label>
-            ))}
-            <label className="project-notes">
-              Notes
-              <textarea
-                rows={5}
-                value={p.notes}
-                onChange={(e) =>
-                  update((d) => ({
-                    ...d,
-                    projects: d.projects.map((x) =>
-                      x.id === p.id ? { ...x, notes: e.target.value } : x,
-                    ),
-                  }))
-                }
-              />
-            </label>
-            <small className="muted">
-              Notes save automatically in this browser.
-            </small>
+            <ProjectDetailsEditor project={p} />
           </section>
           <section className="glass workspace-panel">
             <div className="card-heading">
@@ -546,7 +509,9 @@ export function ProjectsView({ projectId }: { projectId?: string }) {
     (p) =>
       p.name.toLowerCase().includes(query.toLowerCase()) &&
       (category === "All categories" || p.category === category) &&
-      (status === "All statuses" || p.status === status),
+      (status === "Archived"
+        ? !!p.archivedAt
+        : !p.archivedAt && (status === "All statuses" || p.status === status)),
   );
   return (
     <div className="workspace-page">
@@ -559,51 +524,7 @@ export function ProjectsView({ projectId }: { projectId?: string }) {
           New project
         </button>
       </PageHeading>
-      {creating && (
-        <form
-          className="glass project-create"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const id = crypto.randomUUID();
-            update((d) => ({
-              ...d,
-              projects: [
-                ...d.projects,
-                {
-                  id,
-                  workspaceId: "hamid-personal",
-                  name: name.trim(),
-                  description: "A new idea, ready to take shape.",
-                  category: "Development",
-                  status: "Active",
-                  start: dateKey(),
-                  target: shiftDate(dateKey(), 30),
-                  notes: "",
-                  milestones: [
-                    { title: "First meaningful version", done: false },
-                  ],
-                },
-              ],
-            }));
-            notify("Project created");
-            setCreating(false);
-            router.push(`/projects/${id}`);
-          }}
-        >
-          <label>
-            Project name
-            <input
-              autoFocus
-              required
-              maxLength={100}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="What are you building?"
-            />
-          </label>
-          <button className="primary">Create project</button>
-        </form>
-      )}
+      {creating && <NewProjectForm onDone={() => setCreating(false)} />}
       <div className="toolbar standalone-toolbar">
         <div className="filter-search">
           <Search size={16} />
@@ -628,9 +549,11 @@ export function ProjectsView({ projectId }: { projectId?: string }) {
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         >
-          {["All statuses", "Active", "Paused", "Completed"].map((c) => (
-            <option key={c}>{c}</option>
-          ))}
+          {["All statuses", "Active", "Paused", "Completed", "Archived"].map(
+            (c) => (
+              <option key={c}>{c}</option>
+            ),
+          )}
         </select>
       </div>
       <div className="projects-grid">
@@ -815,10 +738,17 @@ export function AnalyticsView() {
     return relevantDate >= start && relevantDate <= today;
   });
   const completed = tasks.filter((t) => t.status === "Done").length;
-  const sessions = data.sessions.filter(
-    (s) => s.date >= start && s.date <= today,
+  const sessions = data.sessions.flatMap((s) =>
+    Object.entries(s.daySeconds ?? { [s.date]: s.minutes * 60 })
+      .filter(([date]) => date >= start && date <= today)
+      .map(([date, seconds]) => ({
+        ...s,
+        id: s.id + ":" + date,
+        date,
+        minutes: seconds / 60,
+      })),
   );
-  const hours = sessions.reduce((a, s) => a + s.minutes, 0) / 60;
+  const hours = focusMinutesInRange(data.sessions, start, today) / 60;
   return (
     <div className="workspace-page">
       <PageHeading
@@ -849,7 +779,8 @@ export function AnalyticsView() {
           ["Focus hours", hours.toFixed(1)],
           [
             "Overdue tasks",
-            tasks.filter((t) => t.status !== "Done" && t.due < today).length,
+            tasks.filter((t) => t.status !== "Done" && t.due && t.due < today)
+              .length,
           ],
         ].map(([label, value]) => (
           <div key={label}>
@@ -906,11 +837,11 @@ export function AnalyticsView() {
               <span className="focus-history-bar">
                 <i
                   style={{
-                    width: `${(s.minutes / Math.max(...sessions.map((x) => x.minutes))) * 100}%`,
+                    width: `${(s.minutes / Math.max(1, ...sessions.map((x) => x.minutes))) * 100}%`,
                   }}
                 />
               </span>
-              <strong>{s.minutes} min</strong>
+              <strong>{Math.floor(s.minutes)} min</strong>
             </div>
           ))}
           {!sessions.length && (
@@ -922,13 +853,26 @@ export function AnalyticsView() {
   );
 }
 export function GoalsView() {
-  const { data, update, notify } = useWorkspace();
+  const { data } = useWorkspace();
+  const [editing, setEditing] = useState<string | null>(null);
   return (
     <div className="workspace-page">
       <PageHeading
         title="Keep the bigger picture close."
         description="Small, consistent steps toward the things that matter."
-      />
+      >
+        <button className="primary" onClick={() => setEditing("new")}>
+          <Plus size={16} />
+          New goal
+        </button>
+      </PageHeading>
+      {editing && (
+        <GoalEditor
+          key={editing}
+          goal={data.goals.find((g) => g.id === editing)}
+          onDone={() => setEditing(null)}
+        />
+      )}
       <div className="goals-grid">
         {data.goals.map((g) => (
           <section className="glass goal-card" key={g.id}>
@@ -958,36 +902,9 @@ export function GoalsView() {
               </span>
               <span>{g.current >= g.target ? "Complete" : "In progress"}</span>
             </div>
-            <form
-              className="goal-update"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const value = Number(
-                  new FormData(e.currentTarget).get("progress"),
-                );
-                update((d) => ({
-                  ...d,
-                  goals: d.goals.map((x) =>
-                    x.id === g.id ? { ...x, current: value } : x,
-                  ),
-                }));
-                notify("Goal progress updated");
-              }}
-            >
-              <label>
-                Update progress
-                <input
-                  type="number"
-                  name="progress"
-                  aria-label={`${g.name} progress`}
-                  defaultValue={g.current}
-                  min={0}
-                  max={100000}
-                  required
-                />
-              </label>
-              <button className="secondary">Save</button>
-            </form>
+            <button className="secondary" onClick={() => setEditing(g.id)}>
+              Edit goal & progress
+            </button>
             <small className="muted">
               Your target · {dateLabel(g.deadline)}
             </small>

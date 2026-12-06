@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
-import { guard } from "@/lib/server-access";
+import { integrationAccess } from "@/lib/integration-access";
 import {
   speechTextSchema,
   synthesize,
@@ -15,7 +15,7 @@ import {
 } from "@/lib/ai-budget";
 export const maxDuration = 45;
 export async function POST(req: NextRequest) {
-  const denied = guard(req, 20);
+  const { denied, scope } = await integrationAccess(req, 20);
   if (denied) return denied;
   let input;
   try {
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
         .update(model + input.language + input.text)
         .digest("hex");
   try {
-    const cached = (await cachedAnswer(key, "speech")) as {
+    const cached = (await cachedAnswer(key, "speech", scope)) as {
       audio: string;
     } | null;
     if (cached)
@@ -60,12 +60,18 @@ export async function POST(req: NextRequest) {
       reserve,
       model,
       "speech",
+      scope,
     );
     const result = await synthesize(input.text);
     usage = result.usage;
     await settleBudget(input.requestId, reserve, usage, false, reservation);
     settled = true;
-    await saveAnswer(key, { audio: result.audio.toString("base64") }, "speech");
+    await saveAnswer(
+      key,
+      { audio: result.audio.toString("base64") },
+      "speech",
+      scope,
+    );
     return new Response(new Uint8Array(result.audio), {
       headers: {
         "Content-Type": "audio/wav",

@@ -37,7 +37,7 @@ type Store = {
 };
 const Context = createContext<Store | null>(null);
 export function SpeechProvider({ children }: { children: ReactNode }) {
-  const { data } = useWorkspace();
+  const { data, mode, refresh } = useWorkspace();
   const [state, setState] = useState<VoiceState>("idle"),
     [error, setError] = useState(""),
     [transcript, setTranscript] = useState(""),
@@ -110,6 +110,11 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     try {
       const r = await fetch("/api/speech/status");
       const value = await r.json();
+      if (mode === "cloud" && (r.status === 401 || r.status === 403)) {
+        cancel();
+        void refresh();
+        return;
+      }
       setCloud(
         r.status === 401
           ? "locked"
@@ -120,7 +125,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     } catch {
       setCloud("unavailable");
     }
-  }, []);
+  }, [mode, refresh, cancel]);
   const activate = useCallback(() => {
     try {
       if (!engine.current || engine.current.state === "closed") {

@@ -27,20 +27,26 @@ type Store = {
 };
 const Context = createContext<Store | null>(null);
 export function BriefingProvider({ children }: { children: ReactNode }) {
-  const { data, now, notify } = useWorkspace(),
+  const { data, now, notify, mode, update } = useWorkspace(),
     { weather, status } = useWeather();
   const [acks, setAcks] = useState<Record<string, Acknowledgment>>({}),
     [dismissed, setDismissed] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
   const finishIntro = useCallback(() => setIntroComplete(true), []);
-  useEffect(() => setAcks(reminderRepository.load()), []);
+  useEffect(() => {
+    if (mode === "demo") setAcks(reminderRepository.load());
+  }, [mode]);
   const briefing = dailyBriefing(
     data,
     now,
     status === "live" || status === "cached" ? weather : null,
   );
-  const reminders = selectReminders(data, now, acks);
-  function acknowledge(reminder: Reminder, action: "snooze" | "dismiss") {
+  const reminders = selectReminders(
+    data,
+    now,
+    mode === "cloud" ? data.reminderState : acks,
+  );
+  async function acknowledge(reminder: Reminder, action: "snooze" | "dismiss") {
     const until =
       now.getTime() +
       (action === "snooze"
@@ -48,12 +54,19 @@ export function BriefingProvider({ children }: { children: ReactNode }) {
         : reminder.critical
           ? 4 * 3600000
           : 24 * 3600000);
-    const next = { ...acks, [reminder.id]: { until, action } };
-    setAcks(next);
-    try {
-      reminderRepository.save(next);
-    } catch {
-      notify("Reminder acknowledgment lasts for this session only.");
+    const next = {
+      ...(mode === "cloud" ? data.reminderState : acks),
+      [reminder.id]: { until, action },
+    };
+    if (mode === "cloud") {
+      if (!(await update((d) => ({ ...d, reminderState: next })))) return;
+    } else {
+      setAcks(next);
+      try {
+        reminderRepository.save(next);
+      } catch {
+        notify("Reminder acknowledgment lasts for this session only.");
+      }
     }
     notify(
       action === "snooze"
