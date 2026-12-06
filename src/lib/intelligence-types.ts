@@ -41,11 +41,17 @@ export const recurrenceCommand = z.discriminatedUnion("action", [
 ]);
 export interface IntelligenceData {
   rules: RecurrenceRule[];
+  planningSettings?: import("./planner").PlanningSettings;
+  plans?: import("./planner").DailyPlan[];
+  traits?: Record<
+    string,
+    { pinned: boolean; needsReview: boolean; milestoneId?: string }
+  >;
 }
 export const intelligenceCommandSchema = z
   .object({
     revision: z.number().int().nonnegative(),
     operation: id,
-    command: recurrenceCommand,
+    command: z.unknown(),
   })
   .strict();

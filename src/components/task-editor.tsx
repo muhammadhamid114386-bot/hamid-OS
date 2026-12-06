@@ -7,6 +7,7 @@ import { Task, STATUSES, CATEGORIES } from "@/lib/domain";
 import { RecurrenceBuilder, defaultRecurrence } from "./recurrence-builder";
 import { dateKey } from "@/lib/domain";
 import { recurrenceSchema } from "@/lib/recurrence";
+import { TaskPlanningFlags } from "./task-planning-flags";
 export function TaskEditor() {
   const { editTask, setEditTask, data } = useWorkspace();
   const isNew =
@@ -46,6 +47,11 @@ export function TaskEditor() {
               key={typeof editTask === "string" ? "new" : editTask.id}
               task={editTask === "new" ? newTask() : editTask}
               isNew={isNew}
+            />
+          )}
+          {!isNew && editTask && typeof editTask !== "string" && (
+            <TaskPlanningFlags
+              task={data.tasks.find((t) => t.id === editTask.id) ?? editTask}
             />
           )}
         </Dialog.Content>

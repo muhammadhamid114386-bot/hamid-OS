@@ -39,6 +39,7 @@ import {
 } from "./record-editors";
 import { DistributionChart, MomentumChart, TrendChart } from "./charts";
 import { RecurrencePanel } from "./recurrence-builder";
+import { SmartPlanner } from "./smart-planner";
 export function PageHeading({
   title,
   description,
@@ -332,6 +333,7 @@ export function MyDayView() {
       </PageHeading>
       <div className="today-layout">
         <div>
+          <SmartPlanner />
           <section className="glass workspace-panel priority-panel">
             <div className="card-heading">
               <h2>Your three next steps</h2>
@@ -637,6 +639,7 @@ export function PlannerView() {
           Plan a task
         </button>
       </PageHeading>
+      <SmartPlanner key={anchor} date={anchor} />
       <section className="glass workspace-panel">
         <div className="planner-toolbar">
           <div>
