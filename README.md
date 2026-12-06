@@ -28,6 +28,7 @@ These are server-only variables. Do not prefix them with `NEXT_PUBLIC_`. No key 
 - Forest overview, narrow navigation rail, focus trail, shared dashboard metrics, locally hosted WebP wallpaper, responsive tablet layout and mobile navigation.
 - Intro on a full page load, fifteen rotating statements, Escape/Skip, reduced motion, and no intro on internal navigation.
 - Islamabad clock and greeting; four time-of-day treatments; six generated weather-specific forest photographs, smooth crossfades, matched dark glass accents, live cached weather and manual previews.
+- Two slowly drifting, textured mist layers give the forest a live wallpaper feel. Their density follows the weather; Ambient effects intensity controls visibility. Reduced motion stops the drift and hidden tabs pause it. The effect uses local SVG/CSS, with no video download or per-frame JavaScript.
 - Local task creation, editing, completion, deletion, duplication, description, project, priority, status, date, category, estimates, tags, and checklist steps.
 - List and draggable desktop Kanban views, search, filters, sorting, task drawers, and Ctrl/Cmd+K workspace search. Status selection in the drawer provides a keyboard/touch alternative to dragging.
 - My Day priorities based on due date and priority, blocked-work exclusion, capacity feedback, due/overdue/completed sections.

@@ -58,6 +58,7 @@ export function ForestBackground({ scene }: { scene: ForestScene }) {
     <div className="forest-layers" aria-hidden="true">
       {layer(shown.active)}
       {shown.previous && layer(shown.previous, true)}
+      <div className="forest-mist" />
     </div>
   );
 }

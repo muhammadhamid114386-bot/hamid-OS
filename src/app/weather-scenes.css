@@ -32,6 +32,7 @@
   }
 }
 .reference-shell[data-scene] {
+  --mist-strength: 0.85;
   --scene-accent: #73def8;
   --scene-accent-end: #4ec6e9;
   --scene-glass: #233e4dcc;
@@ -39,36 +40,42 @@
   --accent: var(--scene-accent);
 }
 .reference-shell[data-scene="sunny"] {
+  --mist-strength: 0.58;
   --scene-accent: #a4e1d0;
   --scene-accent-end: #63cbd6;
   --scene-glass: #263f40cf;
   --scene-glass-deep: #091e26df;
 }
 .reference-shell[data-scene="cloudy"] {
+  --mist-strength: 1.05;
   --scene-accent: #a3d9e8;
   --scene-accent-end: #76baca;
   --scene-glass: #293f4bcf;
   --scene-glass-deep: #0a202bdf;
 }
 .reference-shell[data-scene="fog"] {
+  --mist-strength: 1.45;
   --scene-accent: #b6deed;
   --scene-accent-end: #82bece;
   --scene-glass: #2b424fd4;
   --scene-glass-deep: #0c212ee3;
 }
 .reference-shell[data-scene="rain"] {
+  --mist-strength: 0.95;
   --scene-accent: #7ed9eb;
   --scene-accent-end: #40b6d4;
   --scene-glass: #193e4dcf;
   --scene-glass-deep: #071d2be0;
 }
 .reference-shell[data-scene="storm"] {
+  --mist-strength: 1.2;
   --scene-accent: #9ecfee;
   --scene-accent-end: #589ac4;
   --scene-glass: #203c50d9;
   --scene-glass-deep: #071a2ae8;
 }
 .reference-shell[data-scene="snow"] {
+  --mist-strength: 1.05;
   --scene-accent: #c5effb;
   --scene-accent-end: #87d2ed;
   --scene-glass: #2a4859d9;
@@ -115,6 +122,68 @@
 .reduce-motion .forest-outgoing {
   animation: none !important;
   opacity: 0 !important;
+}
+/* Static textured wisps are composited above the forest photo. Only their transforms move. */
+.forest-mist {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: calc(var(--effects-intensity, 0.35) * var(--mist-strength, 0.85));
+  transition: opacity 1.6s ease;
+  contain: strict;
+}
+.forest-mist::before,
+.forest-mist::after {
+  content: "";
+  position: absolute;
+  inset: -18% -22%;
+  background: url("/images/forest-mist.svg") center / cover no-repeat;
+  transform: translate3d(-4%, 1%, 0) scale(1.04);
+}
+.forest-mist::after {
+  opacity: 0.65;
+  background-position: 65% 35%;
+  transform: translate3d(7%, -2%, 0) scale(-1.12, 1.12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .forest-mist::before {
+    animation: forest-mist-far 86s ease-in-out -28s infinite alternate;
+    will-change: transform;
+  }
+  .forest-mist::after {
+    animation: forest-mist-near 123s ease-in-out -57s infinite alternate;
+    will-change: transform;
+  }
+}
+@keyframes forest-mist-far {
+  from {
+    transform: translate3d(-7%, 2%, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(6%, -3%, 0) scale(1.08);
+  }
+}
+@keyframes forest-mist-near {
+  from {
+    transform: translate3d(8%, -4%, 0) scale(-1.12, 1.12);
+  }
+  to {
+    transform: translate3d(-6%, 4%, 0) scale(-1.06, 1.06);
+  }
+}
+.reduce-motion .forest-mist::before,
+.reduce-motion .forest-mist::after {
+  animation: none !important;
+  will-change: auto;
+}
+@media (max-width: 700px) {
+  .forest-mist::before,
+  .forest-mist::after {
+    /* Preserve broad, wispy banks instead of magnifying the desktop texture on phones. */
+    background-size: auto 100%;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .reference-shell .forest-layers .forest-outgoing {
