@@ -1,6 +1,17 @@
 import { z } from "zod";
 import { clockTime, timeZone } from "./recurrence";
 export const workflowTriggers = [
+  "business_lead_created",
+  "business_lead_followup_due",
+  "business_quote_issued",
+  "business_quote_expiring",
+  "business_quote_accepted",
+  "business_invoice_issued",
+  "business_invoice_due",
+  "business_invoice_overdue",
+  "business_payment_confirmed",
+  "business_project_completed",
+  "business_retainer_due",
   "task_created",
   "task_completed",
   "task_reopened",
@@ -14,6 +25,13 @@ export const workflowTriggers = [
   "recurring_generated",
 ] as const;
 export const workflowActionSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("invoice_draft") }).strict(),
+  z
+    .object({
+      type: z.literal("payment_followup"),
+      message: z.string().trim().min(1).max(1000),
+    })
+    .strict(),
   z
     .object({
       type: z.literal("notify"),
@@ -79,18 +97,34 @@ export const workflowConfigSchema = z
   .strict()
   .superRefine((v, ctx) => {
     if (
-      [
-        "milestone_completed",
-        "project_progress",
-        "schedule_daily",
-        "schedule_weekly",
-      ].includes(v.trigger) &&
+      (v.trigger.startsWith("business_") ||
+        [
+          "milestone_completed",
+          "project_progress",
+          "schedule_daily",
+          "schedule_weekly",
+        ].includes(v.trigger)) &&
       (v.actions.some((a) => ["flag", "status"].includes(a.type)) ||
         Object.keys(v.conditions).some((k) => k !== "projectId"))
     )
       ctx.addIssue({
         code: "custom",
         message: "Task conditions and task edits need a task trigger",
+      });
+    if (
+      v.actions.some(
+        (a) =>
+          (a.type === "invoice_draft" &&
+            v.trigger !== "business_quote_accepted") ||
+          (a.type === "payment_followup" &&
+            !["business_invoice_due", "business_invoice_overdue"].includes(
+              v.trigger,
+            )),
+      )
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Choose a matching business trigger for this draft action",
       });
   });
 export type WorkflowConfig = z.infer<typeof workflowConfigSchema>;

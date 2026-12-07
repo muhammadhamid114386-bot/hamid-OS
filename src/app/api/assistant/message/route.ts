@@ -24,6 +24,14 @@ import { assistantContext } from "@/lib/intelligence";
 import { currentWeather } from "@/lib/weather-server";
 import { materializeProposal } from "@/lib/planning-copilot";
 import type { WorkspaceData } from "@/lib/domain";
+import { businessIntent } from "@/lib/business/copilot-schema";
+import {
+  businessFacts,
+  localBusinessAnswer,
+  materializeBusinessAction,
+  localClientRanking,
+} from "@/lib/business/copilot";
+import type { Proposal } from "@/lib/assistant-actions";
 export const maxDuration = 45;
 export async function POST(req: NextRequest) {
   const { denied, identity, scope } = await integrationAccess(req, 10);
@@ -50,6 +58,25 @@ export async function POST(req: NextRequest) {
           await currentWeather().catch(() => null),
         ),
       );
+      if (businessIntent(body.message)) {
+        body.context.business = await businessFacts(
+          await serverSupabase(),
+          identity.workspaceId,
+          body.message,
+        );
+        const reply =
+          (await localClientRanking(
+            await serverSupabase(),
+            identity.workspaceId,
+            body.message,
+            body.context.business,
+          )) ?? localBusinessAnswer(body.message, body.context.business);
+        if (reply)
+          return NextResponse.json(
+            { reply, proposal: null, local: true, model: null },
+            { headers: { "Cache-Control": "no-store" } },
+          );
+      }
     }
   } catch {
     return NextResponse.json(
@@ -59,6 +86,14 @@ export async function POST(req: NextRequest) {
   }
   const key = process.env.GEMINI_API_KEY,
     model = process.env.GEMINI_MODEL;
+  if (workspace?.preferences.aiEnabled === false)
+    return NextResponse.json(
+      {
+        error:
+          "Gemini is disabled in Settings. Local business totals remain available.",
+      },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
   if (process.env.AI_ENABLED === "false" || !key || !model)
     return NextResponse.json(
       {
@@ -165,7 +200,7 @@ export async function POST(req: NextRequest) {
     const action = parsed.action
       ? validateServerAction(parsed.action, body.context)
       : null;
-    const proposal = action
+    let proposal: Proposal | null = action
       ? {
           id: body.requestId,
           workspaceId: body.context.workspaceId,
@@ -173,6 +208,19 @@ export async function POST(req: NextRequest) {
           action,
         }
       : null;
+    if (action?.type === "business_draft" && identity && proposal) {
+      const materialized = await materializeBusinessAction(
+        await serverSupabase(),
+        identity.workspaceId,
+        action,
+        body.requestId,
+      );
+      proposal = {
+        ...proposal,
+        businessRevision: materialized.revision,
+        businessPreview: materialized.preview,
+      };
+    }
     const answer = {
       reply: parsed.reply,
       proposal:

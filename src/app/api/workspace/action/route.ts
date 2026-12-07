@@ -14,6 +14,8 @@ import { workspaceChanges } from "@/lib/workspace-changes";
 import { guard } from "@/lib/server-access";
 import type { Json } from "@/lib/supabase/database.types";
 import { workspaceFailure } from "../route";
+import { materializeBusinessAction } from "@/lib/business/copilot";
+import { businessCommandSchema } from "@/lib/business/domain";
 const schema = z.object({
   revision: z.number().int().nonnegative(),
   proposal: proposalSchema.extend({ id: z.uuid() }),
@@ -31,6 +33,52 @@ export async function POST(req: NextRequest) {
       throw new WorkspaceError("Unauthorized workspace.", 403, "membership");
     const client = await serverSupabase(),
       before = await loadWorkspace(client, identity);
+    if (p.proposal.action.type === "business_draft") {
+      if (p.proposal.businessRevision === undefined)
+        throw new WorkspaceError("Review a fresh business proposal.", 422);
+      const action = p.proposal.action,
+        table =
+          action.draft.kind === "followup"
+            ? "crm_activities"
+            : "commercial_documents";
+      const existing = await client
+        .from(table)
+        .select("id")
+        .eq("workspace_id", identity.workspaceId)
+        .eq("id", p.proposal.id)
+        .maybeSingle();
+      if (existing.error) databaseError(existing.error);
+      if (existing.data)
+        return NextResponse.json(before, { headers: privateHeaders });
+      const materialized = await materializeBusinessAction(
+        client,
+        identity.workspaceId,
+        action,
+        p.proposal.id,
+      );
+      if (materialized.revision !== p.proposal.businessRevision)
+        throw new WorkspaceError(
+          "Business records changed. Ask for a fresh draft proposal.",
+          409,
+          "conflict",
+        );
+      const command = businessCommandSchema.parse(materialized.command);
+      if (!["save_draft", "interaction"].includes(command.action))
+        throw new WorkspaceError(
+          "Only business drafts can be approved here.",
+          422,
+        );
+      const { error } = await client.rpc("hamid_business_command", {
+        p_workspace: identity.workspaceId,
+        p_revision: p.proposal.businessRevision,
+        p_operation: p.proposal.id,
+        p_command: command as unknown as Json,
+      });
+      if (error) databaseError(error);
+      return NextResponse.json(await loadWorkspace(client, identity), {
+        headers: privateHeaders,
+      });
+    }
     if (before.appliedActionIds?.includes(p.proposal.id))
       return NextResponse.json(before, { headers: privateHeaders });
     if (p.revision !== before.revision)

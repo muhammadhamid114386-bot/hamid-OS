@@ -3,6 +3,7 @@ import { WorkspaceData, Task } from "./domain";
 import { FOUNDER, validDate, scopedData } from "./intelligence";
 import { calendarDate, clockTime, timeZone } from "./recurrence";
 import { planDraftSchema } from "./planner";
+import { businessActionSchema } from "./business/copilot-schema";
 const date = z.string().refine(validDate, "Use a valid calendar date.");
 const fields = z.object({
   title: z.string().trim().min(1).max(180),
@@ -12,6 +13,7 @@ const fields = z.object({
   projectId: z.string().max(100),
 });
 export const actionSchema = z.discriminatedUnion("type", [
+  businessActionSchema,
   z.object({ type: z.literal("create_task"), fields }),
   z.object({
     type: z.literal("update_task"),
@@ -80,6 +82,8 @@ export const actionSchema = z.discriminatedUnion("type", [
   }),
 ]);
 export const proposalSchema = z.object({
+  businessRevision: z.number().int().nonnegative().optional(),
+  businessPreview: z.string().max(3000).optional(),
   plan: planDraftSchema.optional(),
   acknowledgeAssumptions: z.boolean().optional(),
   enableRecurrence: z.boolean().optional(),
@@ -176,6 +180,8 @@ export function applyAction(
   if (data.appliedActionIds?.includes(proposal.id)) return data;
   const p = validateTarget(proposal, data),
     a = p.action;
+  if (a.type === "business_draft")
+    throw Error("Business drafts require the authenticated business server.");
   data = {
     ...data,
     appliedActionIds: [...(data.appliedActionIds ?? []), p.id].slice(-500),

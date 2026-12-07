@@ -159,6 +159,9 @@ export async function loadWorkspace(
       })),
       projects: s.projects.map((p) => ({
         id: p.id,
+        kind: p.kind as Project["kind"],
+        clientId: p.client_id ?? undefined,
+        quoteId: p.quote_id ?? undefined,
         workspaceId: p.workspace_id,
         name: p.name,
         description: p.description,

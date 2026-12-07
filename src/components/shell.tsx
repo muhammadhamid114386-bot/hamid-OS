@@ -29,6 +29,12 @@ import {
   Trees,
   Users,
   Quote,
+  BriefcaseBusiness,
+  Contact,
+  FileText,
+  Receipt,
+  Wallet,
+  Package,
 } from "lucide-react";
 import { useWorkspace } from "./provider";
 import {
@@ -65,7 +71,7 @@ export function Brand({ large = false }: { large?: boolean }) {
     </span>
   );
 }
-const nav = [
+const personalNav = [
   { href: "/", label: "Overview", icon: House },
   { href: "/today", label: "My Day", icon: CalendarCheck },
   { href: "/tasks", label: "Tasks", icon: CheckSquare },
@@ -74,6 +80,22 @@ const nav = [
   { href: "/analytics", label: "Analytics", icon: ChartNoAxesColumn },
   { href: "/goals", label: "Goals", icon: Flag },
   { href: "/assistant", label: "AI Assistant", icon: Sparkles },
+];
+const businessNav = [
+  { href: "/business", label: "Business Overview", icon: BriefcaseBusiness },
+  { href: "/business/leads", label: "CRM & Leads", icon: Contact },
+  { href: "/business/clients", label: "Clients", icon: Users },
+  { href: "/business/invoices", label: "Invoices", icon: Receipt },
+  {
+    href: "/business/revenue",
+    label: "Revenue & Expenses",
+    icon: ChartNoAxesColumn,
+  },
+  { href: "/business/services", label: "Services", icon: Package },
+  { href: "/business/quotes", label: "Quotations", icon: FileText },
+  { href: "/business/projects", label: "Client Projects", icon: Layers },
+  { href: "/business/payments", label: "Payments", icon: Wallet },
+  { href: "/business/assistant", label: "HAMID AI", icon: Sparkles },
 ];
 const quotes = [
   "Build with purpose.",
@@ -153,6 +175,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const { data, now, ready, notice, notify, setEditTask, intelligenceCommand } =
     useWorkspace();
   const pathname = usePathname();
+  const business = pathname.startsWith("/business"),
+    nav = business ? businessNav : personalNav;
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -286,7 +310,11 @@ export function Shell({ children }: { children: ReactNode }) {
             title={label}
             aria-label={label}
             aria-current={
-              (href === "/" ? pathname === "/" : pathname.startsWith(href))
+              (
+                href === "/" || href === "/business"
+                  ? pathname === href
+                  : pathname.startsWith(href)
+              )
                 ? "page"
                 : undefined
             }
@@ -323,13 +351,16 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="nav-tooltip">Settings</span>
         </Link>
         <Link
-          href="/settings#workspace"
+          href={business ? "/" : "/business"}
           className="workspace-switch"
-          aria-label="Founder workspace"
+          aria-label={
+            business ? "Switch to Personal OS" : "Switch to Business workspace"
+          }
         >
-          <Trees size={31} />
+          {business ? <Trees size={31} /> : <BriefcaseBusiness size={31} />}
           <span className="nav-tooltip">
-            Founder’s<small>Workspace</small>
+            {business ? "Personal OS" : "Business"}
+            <small>Switch workspace</small>
           </span>
           <ChevronDown size={14} />
         </Link>
@@ -538,6 +569,11 @@ export function Shell({ children }: { children: ReactNode }) {
             </Dialog.Close>
             {[
               ...nav,
+              {
+                href: business ? "/" : "/business",
+                label: business ? "Personal OS" : "Business workspace",
+                icon: BriefcaseBusiness,
+              },
               { href: "/settings", label: "Settings", icon: Settings },
             ].map((n) => (
               <Link

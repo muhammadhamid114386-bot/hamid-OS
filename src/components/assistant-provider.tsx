@@ -13,6 +13,7 @@ import { useWorkspace } from "./provider";
 import { useWeather } from "./weather-provider";
 import { assistantContext, localCommand } from "@/lib/intelligence";
 import { localPlanningCommand } from "@/lib/planning-copilot";
+import { businessIntent } from "@/lib/business/copilot-schema";
 import {
   Proposal,
   proposalSchema,
@@ -117,9 +118,10 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         reply: string;
         route?: string;
         proposal?: Proposal;
-      } | null =
-        localPlanningCommand(text, data, now) ??
-        localCommand(text, data, now, fresh);
+      } | null = businessIntent(text)
+        ? null
+        : (localPlanningCommand(text, data, now) ??
+          localCommand(text, data, now, fresh));
       if (local) {
         answer = {
           reply: local.reply,
@@ -128,7 +130,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         };
         if (local.route) router.push(local.route);
       } else {
-        if (data.preferences.aiEnabled === false)
+        if (data.preferences.aiEnabled === false && !businessIntent(text))
           throw Error(
             "Gemini is disabled in Settings. Local commands are still available.",
           );
@@ -139,7 +141,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           context,
           detailed: !!data.preferences.detailedPlanning,
         });
-        answer = cache.current.get(key) ?? null;
+        answer = businessIntent(text) ? null : (cache.current.get(key) ?? null);
         if (answer) answer = { ...answer, source: "cache" };
         else {
           setPhase("thinking-ai");
@@ -164,7 +166,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           answer = {
             reply: result.reply,
             proposal: result.proposal,
-            source: result.cached ? "cache" : "gemini",
+            source: result.local ? "local" : result.cached ? "cache" : "gemini",
           };
           cache.current.set(key, answer);
           if (cache.current.size > 25)
@@ -219,6 +221,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     if (!message?.proposal || message.resolved) return;
     try {
       if (!(await commitAction(edited ?? message.proposal))) return;
+      if ((edited ?? message.proposal).action.type === "business_draft")
+        window.dispatchEvent(new Event("hamid-business-changed"));
       setMessages((m) =>
         m.map((x) =>
           x.id === id

@@ -32,12 +32,14 @@ function WorkflowForm({
       setConfig((c) => ({ ...c, ...patch }));
       setConfirmed(false);
     },
-    taskTrigger = ![
-      "milestone_completed",
-      "project_progress",
-      "schedule_daily",
-      "schedule_weekly",
-    ].includes(config.trigger);
+    taskTrigger =
+      !config.trigger.startsWith("business_") &&
+      ![
+        "milestone_completed",
+        "project_progress",
+        "schedule_daily",
+        "schedule_weekly",
+      ].includes(config.trigger);
   const patchAction = (index: number, patch: Record<string, unknown>) =>
     set({
       actions: config.actions.map((a, i) =>
@@ -312,21 +314,29 @@ function WorkflowForm({
                   onChange={(e) => {
                     const type = e.target.value;
                     const action: WorkflowConfig["actions"][number] =
-                      type === "notify"
-                        ? { type, message: "Review the next step." }
-                        : type === "flag"
-                          ? { type, needsReview: true }
-                          : type === "follow_up"
-                            ? {
-                                type,
-                                title: "Follow up",
-                                minutes: 30,
-                                priority: "Medium",
-                                category: "Planning",
-                              }
-                            : type === "status"
-                              ? { type, status: "To do", confirmed: true }
-                              : { type: type as "review" | "planning" };
+                      type === "invoice_draft"
+                        ? { type: "invoice_draft" }
+                        : type === "payment_followup"
+                          ? {
+                              type: "payment_followup",
+                              message:
+                                "Please review the outstanding invoice and draft a polite follow-up. No message has been sent.",
+                            }
+                          : type === "notify"
+                            ? { type, message: "Review the next step." }
+                            : type === "flag"
+                              ? { type, needsReview: true }
+                              : type === "follow_up"
+                                ? {
+                                    type,
+                                    title: "Follow up",
+                                    minutes: 30,
+                                    priority: "Medium",
+                                    category: "Planning",
+                                  }
+                                : type === "status"
+                                  ? { type, status: "To do", confirmed: true }
+                                  : { type: type as "review" | "planning" };
                     set({
                       actions: config.actions.map((v, index) =>
                         index === i ? action : v,
@@ -336,6 +346,15 @@ function WorkflowForm({
                 >
                   {[
                     "notify",
+                    ...(config.trigger === "business_quote_accepted"
+                      ? ["invoice_draft"]
+                      : []),
+                    ...([
+                      "business_invoice_due",
+                      "business_invoice_overdue",
+                    ].includes(config.trigger)
+                      ? ["payment_followup"]
+                      : []),
                     ...(taskTrigger ? ["flag", "status"] : []),
                     "follow_up",
                     "review",
@@ -347,7 +366,7 @@ function WorkflowForm({
                   ))}
                 </select>
               </label>
-              {a.type === "notify" && (
+              {(a.type === "notify" || a.type === "payment_followup") && (
                 <label>
                   Message
                   <input

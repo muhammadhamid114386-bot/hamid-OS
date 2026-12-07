@@ -6,6 +6,8 @@ import { useWorkspace } from "./provider";
 import { Proposal } from "@/lib/assistant-actions";
 import { IntelligenceProposalCard } from "./intelligence-proposal-card";
 export function ProposalCard({ message }: { message: AssistantMessage }) {
+  if (message.proposal!.action.type === "business_draft")
+    return <BusinessProposalCard message={message} />;
   return [
     "plan_day",
     "breakdown_project",
@@ -16,6 +18,55 @@ export function ProposalCard({ message }: { message: AssistantMessage }) {
     <IntelligenceProposalCard message={message} />
   ) : (
     <BasicProposalCard message={message} />
+  );
+}
+function BusinessProposalCard({ message }: { message: AssistantMessage }) {
+  const { approve, dismiss } = useAssistant(),
+    [checked, setChecked] = useState(false),
+    [saving, setSaving] = useState(false),
+    p = message.proposal!;
+  return (
+    <div className="action-proposal">
+      <span className="eyebrow">Business draft · review required</span>
+      <h3>Review proposed business draft</h3>
+      <p className="business-prose">
+        {p.businessPreview ?? "Ask for a fresh business proposal."}
+      </p>
+      {message.resolved ? (
+        <span className="status-pill">{message.resolved}</span>
+      ) : (
+        <>
+          <label className="inline-choice">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => setChecked(e.target.checked)}
+            />{" "}
+            Save this draft for review. No document is issued and no message is
+            sent.
+          </label>
+          <div className="routine-actions">
+            <button
+              className="primary"
+              disabled={!checked || saving || !p.businessPreview}
+              onClick={async () => {
+                setSaving(true);
+                try {
+                  await approve(message.id);
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            >
+              Approve & save draft
+            </button>
+            <button disabled={saving} onClick={() => dismiss(message.id)}>
+              Dismiss
+            </button>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 function BasicProposalCard({ message: m }: { message: AssistantMessage }) {

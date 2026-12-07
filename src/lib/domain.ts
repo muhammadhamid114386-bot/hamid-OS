@@ -29,6 +29,9 @@ export interface Task {
   visibility: "personal" | "workspace";
 }
 export interface Project {
+  kind?: "personal" | "internal" | "client" | "team";
+  clientId?: string;
+  quoteId?: string;
   updatedAt?: string;
   archivedAt?: string;
   id: string;
