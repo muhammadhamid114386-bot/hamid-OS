@@ -14,7 +14,7 @@ const context = await browser.newContext({
   page = await context.newPage(),
   errors = [],
   report = [];
-page.setDefaultTimeout(20000);
+page.setDefaultTimeout(60000);
 page.setDefaultNavigationTimeout(60000);
 page.on("pageerror", (e) => errors.push(e.message));
 await mkdir(folder, { recursive: true });
@@ -25,10 +25,20 @@ await page.route("**/api/speech/synthesize", (r) =>
   }),
 );
 const settle = async (path) => {
-  await page.goto(base + path);
+  await page.goto(base + path, { waitUntil: "domcontentloaded" });
   await page.locator(".main-content h1").first().waitFor();
-  const skip = page.getByRole("button", { name: /Skip introduction/ });
-  if (await skip.isVisible()) await skip.click();
+  // Compare the settled weather theme, rather than the initial loading palette.
+  await page.waitForFunction(() => {
+    const status = document.querySelector(".weather-status")?.textContent;
+    return status && status !== "Connecting" && !status.endsWith("loading");
+  });
+  await page.waitForFunction(() => {
+    const image = document.querySelector(".forest-current img");
+    return image?.complete && image.naturalWidth > 0;
+  });
+  if (path.startsWith("/business"))
+    await page.locator(".business-loading").waitFor({ state: "hidden" });
+  await page.locator(".intro").waitFor({ state: "hidden" });
   const stop = page.getByRole("button", { name: "Stop speaking", exact: true });
   if (await stop.isVisible()) await stop.click();
   await page.mouse.move(900, 30);
@@ -220,6 +230,7 @@ try {
           "Overview fits one screen",
         );
     }
+    console.log("Checked " + path);
   }
   if (!before) {
     await settle("/");
@@ -325,6 +336,10 @@ try {
       " routes.",
   );
 } catch (e) {
+  await writeFile(
+    folder + "/partial-results.json",
+    JSON.stringify({ base, pages: report, errors }, null, 2),
+  );
   await page
     .screenshot({ path: folder + "/failure.png", fullPage: true })
     .catch(() => {});
