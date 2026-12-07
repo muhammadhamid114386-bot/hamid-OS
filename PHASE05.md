@@ -57,7 +57,7 @@ CRM board structure references [Arun's native drag/drop Kanban](https://21st.dev
 | 05.11 | business copilot, existing assistant/action API/cards    | Local financial questions, bounded Gemini facts, draft-only approval; live gemini-3.5-flash-lite business response verified without approving a mutation                   |
 | 05.12 | native business CSS and existing shell                   | 1366×768, 768×1024 and 390×844 browser coverage; conversion, quote, shared delivery project, confirmed allocation, unsaved drafts, mobile width and original overview pass |
 | 05.13 | business test suite and hosted rollback scripts          | 58 total tests pass; hosted invoice/payment/refund and Storage policy transactions pass and roll back; no synthetic commercial records retained                            |
-| 05.14 | existing GitHub / Vercel project                         | Release verification recorded below after deployment                                                                                                                       |
+| 05.14 | existing GitHub / Vercel project                         | Production Ready and live API/browser verification passed; release details below                                                                                           |
 
 ## Data model and API boundary
 
@@ -181,7 +181,19 @@ Recovery: run scripts/phase05-disable-business.sql as the authorized operator an
 | 20  | Security               | Completed and tested for changed boundaries. Hosted Storage policy rollback passes; full production blob cycle remains unverified                                                                        |
 | 21  | Responsive UI          | Completed and tested. 1366/768/390 widths, complete core browser workflow, no page/drawer overflow and original overview retained                                                                        |
 | 22  | Production build       | Completed and tested. Next 16.5 build, TypeScript and lint pass; final release build recorded below                                                                                                      |
-| 23  | Vercel deployment      | Implemented but not fully verified. Existing-project rollout result will be recorded after release verification                                                                                          |
+| 23  | Vercel deployment      | Completed and tested. Existing production deployment is Ready; live founder Auth/API and full desktop/tablet/mobile isolated browser workflow pass                                                       |
 | 24  | Known limitations      | Documented. Production real-file/PDF cycle, manual physical microphone/playback, bounded options (profiles 100, clients/services/projects 200), global 50-row list paging and pre-existing Auth advisory |
 | 25  | Deferred integrations  | Deferred as intended. Bank/payment processing, email/WhatsApp sending, client portal/public share, e-signature/certified tax invoices, accounting/FX and future team finance roles                       |
 | 26  | Recommended next phase | Founder uses genuine sender/client records, then a separate scoped client portal and authorized payment reconciliation/import; no automated external sending until explicitly configured                 |
+
+## 05.14 production rollout — verified
+
+On **7 December 2026**, application commit **dfcd893** was pushed to both GitHub main and codex/phase05-business. The existing Vercel hamid-os project deployed it with state **READY** to [hamid-os.vercel.app](https://hamid-os.vercel.app/) (deployment dpl_4qVdwJiHPgPiH49eZSZzsCkpowfD). No second hosting or Supabase project was created.
+
+Production passed scripts/phase05-live-check.mjs: anonymous denial, verified founder login, all 17 business resources, private no-store responses, a local business money question, malformed-command rejection, foreign-origin rejection, missing-file handling and logout denial. The full Phase 05 browser suite also passed against the production site at **1366×768, 768×1024 and 390×844**, with all fixture business operations isolated in PostgreSQL inside the test process. It exercised CRM changes/conversion, draft issue/acceptance, shared project creation, verified payment allocation, mobile page/drawer width, unsaved draft protection and the original one-screen desktop overview. No browser errors were recorded.
+
+The final local production build, TypeScript and lint checks pass. All **58 tests** pass. A tracked-file secret scan and a scan of **23 generated browser JavaScript files** found no configured private credentials. Next's production trace includes both local Noto Sans fonts and their OFL license for the PDF route.
+
+Supabase migration histories align through **20261207142007**. The one existing minute Cron job remains active; automatic business-worker runs at **19:30 and 19:31 Islamabad time** completed with **zero errors**. Production still has **2 actual tasks, zero projects, zero clients and zero commercial documents** after all rollback checks. The Storage bucket remains private. Genuine billing/client records are intentionally left for the founder to enter.
+
+The pre-existing Auth leaked-password-protection advisory remains documented. Authenticated SECURITY DEFINER notices correspond to the deliberately exposed, owner-checked RPC boundary; no anonymous business RPC execution is granted. No external communication or payment-processing integration was enabled.
