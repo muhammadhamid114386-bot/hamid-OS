@@ -3,63 +3,68 @@ body {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-button,
-select {
-  font-weight: 600;
+.reference-shell button,
+.reference-shell select {
+  font-weight: 550;
 }
 .reference-shell p,
 .reference-shell label,
 .reference-shell small {
-  font-weight: 550;
+  font-weight: 500;
 }
 .reference-shell .nav-item,
 .reference-shell .search-trigger {
   font-weight: 600;
 }
 .reference-dashboard .greeting h1 {
-  font-weight: 750;
+  font-weight: 650;
   letter-spacing: -1.05px;
 }
 .reference-dashboard .greeting > p {
-  font-weight: 550;
+  font-weight: 500;
 }
 .reference-dashboard .glass {
-  background:
-    radial-gradient(ellipse at 4% 0%, #65dcec17, transparent 58%),
-    linear-gradient(135deg, #102c38ed, #051b25ef 72%);
-  border: 1px solid #79c9e348;
-  box-shadow:
-    inset 0 1px 0 #cbf6ff24,
-    inset 0 -1px 0 #72dffb09,
-    0 12px 32px #00121d35;
+  background: var(--glass);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
   backdrop-filter: blur(22px);
-  border-radius: 23px;
+  border-radius: var(--card-radius);
+}
+.reference-shell .glass h2,
+.reference-shell .page-heading h1 {
+  font-weight: 650;
+}
+.reference-shell .glass h3 {
+  font-weight: 600;
+}
+.reference-shell strong {
+  font-weight: 650;
 }
 .reference-dashboard .card-heading h2 {
-  font-weight: 750;
+  font-weight: 650;
   letter-spacing: -0.55px;
 }
 .reference-dashboard .card-heading p {
   color: #afd2e0;
-  font-weight: 600;
+  font-weight: 500;
 }
 .reference-dashboard .scene-copy strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 .reference-dashboard .scene-copy small {
-  font-weight: 600;
+  font-weight: 500;
 }
 .reference-dashboard .chart-legend span,
 .reference-dashboard .chart-foot {
-  font-weight: 600;
+  font-weight: 550;
 }
 .reference-dashboard .chart-legend strong,
 .donut-center strong,
 .progress-ring > strong {
-  font-weight: 750;
+  font-weight: 650;
 }
 .reference-dashboard .project-name-row h3 {
-  font-weight: 750;
+  font-weight: 650;
   font-size: 21px;
 }
 .reference-dashboard .project-main p {

@@ -67,10 +67,9 @@
 .business-table-head,
 .business-table-row {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(
-      100px,
-      1.2fr
-    ) 34px;
+  grid-template-columns:
+    minmax(0, 2fr) minmax(0, 1.3fr) minmax(100px, 1.2fr)
+    34px;
   gap: 18px;
   align-items: center;
 }
@@ -86,7 +85,7 @@
   font-size: 13px;
 }
 .business-table-row strong {
-  font-weight: 650;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 .business-table-row small {
@@ -148,7 +147,7 @@
 }
 .business-drawer > h2 {
   font-size: 24px;
-  font-weight: 650;
+  font-weight: 600;
   padding-right: 25px;
 }
 .business-drawer > p {
@@ -172,7 +171,7 @@
 }
 .business-advanced > summary {
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 .business-advanced > .form-grid {
@@ -239,7 +238,7 @@
 }
 .business-amount {
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .business-detail-tabs {
@@ -366,7 +365,7 @@
 .business-summary-grid strong,
 .business-metrics strong {
   font-size: 21px;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -475,7 +474,7 @@
 .business-page h3 {
   text-transform: none;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .business-area .eyebrow {
   font-weight: 600;
@@ -495,7 +494,7 @@
   min-width: 0;
 }
 .business-heading h1 {
-  font-weight: 650;
+  font-weight: 600;
 }
 .business-heading p {
   max-width: 680px;

@@ -19,6 +19,7 @@
     "test:voice:live": "node scripts/google-voice-live.mjs",
     "test:voice:browser": "node scripts/google-voice-browser.mjs",
     "test:dashboard": "node scripts/dashboard-check.mjs",
+    "test:surfaces": "node scripts/dashboard-surface-check.mjs",
     "test:live": "node scripts/live-check.mjs",
     "test:production": "node scripts/production-check.mjs",
     "format": "prettier --write src tests scripts"

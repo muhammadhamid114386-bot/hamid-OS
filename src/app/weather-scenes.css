@@ -37,6 +37,11 @@
   --scene-accent-end: #4ec6e9;
   --scene-glass: #233e4dcc;
   --scene-glass-deep: #0a202bd6;
+  --glass: linear-gradient(
+    120deg,
+    var(--scene-glass),
+    var(--scene-glass-deep) 80%
+  );
   --accent: var(--scene-accent);
 }
 .reference-shell[data-scene="sunny"] {

@@ -1447,3 +1447,70 @@
     top: 100%;
   }
 }
+/* The fixed rail and the workspace reserve the same width throughout expansion. */
+@media (min-width: 701px) {
+  .reference-shell {
+    --rail-width: 67px;
+    --rail-expanded-width: 178px;
+    --workspace-inset: calc(13px + var(--rail-width) + 16px);
+    --rail-motion-duration: 460ms;
+    --rail-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reference-shell:has(> .nav-rail :focus-visible) {
+    --rail-width: var(--rail-expanded-width);
+  }
+  .reference-shell .main-content,
+  .reference-shell.is-overview .overview-content {
+    padding-left: var(--workspace-inset);
+    transition: padding-left var(--rail-motion-duration) var(--rail-motion-ease);
+  }
+  .reference-shell .nav-rail,
+  .reference-shell .nav-rail:hover,
+  .reference-shell .nav-rail:has(:focus-visible) {
+    width: var(--rail-width);
+    transition:
+      width var(--rail-motion-duration) var(--rail-motion-ease),
+      box-shadow var(--rail-motion-duration) var(--rail-motion-ease);
+  }
+  .reference-shell .nav-rail .nav-tooltip {
+    transition:
+      opacity 220ms ease,
+      transform var(--rail-motion-duration) var(--rail-motion-ease);
+  }
+}
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) {
+  .reference-shell:has(> .nav-rail:hover) {
+    --rail-width: var(--rail-expanded-width);
+  }
+}
+@media (min-width: 1001px) {
+  .reference-shell.is-overview .distribution-body {
+    min-width: 0;
+  }
+  .reference-shell.is-overview .distribution-donut {
+    max-width: min(44%, calc(100% - 105px));
+  }
+  .reference-shell.is-overview .chart-legend {
+    gap: 4px;
+    line-height: 1.2;
+  }
+  .reference-shell.is-overview .chart-legend > div {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .reference-shell.is-overview .chart-legend strong {
+    margin-left: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reference-shell .main-content,
+  .reference-shell .nav-rail,
+  .reference-shell .nav-rail .nav-tooltip {
+    transition: none !important;
+  }
+}
+.reference-shell.reduce-motion .main-content,
+.reference-shell.reduce-motion .nav-rail,
+.reference-shell.reduce-motion .nav-rail .nav-tooltip {
+  transition: none !important;
+}
