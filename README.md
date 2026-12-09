@@ -57,3 +57,7 @@ Earlier `test:browser`, `test:dashboard`, `test:phase02` and voice scripts descr
 Forest scenes are local AI-generated WebP illustrations adapted from the approved reference, not photographs of Islamabad. Weather selects an existing scene; the app never calls image generation at runtime. The monogram/motion are SVG/CSS, Manrope is self-hosted through `next/font`, and icons are Lucide. The Auth form structure was adapted from [PrebuiltUI Form on 21st.dev](https://21st.dev/@prebuiltui/components/form-1) using HAMID OS styles.
 
 The live project is [hamid-os.vercel.app](https://hamid-os.vercel.app/). Production deploys from the repository's `main` branch.
+
+## Native Android app — Phase 07
+
+The separate [mobile application](mobile/README.md) uses Expo/React Native with the approved snowy-forest Home, secure founder login, shared Supabase records, encrypted personal offline storage and protected AI/voice endpoints. See [native verification](mobile/PHASE07.md) and [design specifications](mobile/DESIGN.md). It is not a WebView. Local APK build instructions and the limits around Expo/Firebase remote push and untested iOS are documented there.

@@ -10,6 +10,9 @@ export async function proxy(request: NextRequest) {
   const publicPage = pathname === "/login" || pathname.startsWith("/auth/");
   const publicApi =
     pathname.startsWith("/api/weather") || pathname.startsWith("/api/auth/");
+  // Native API clients use a verified bearer session in each route, not a browser cookie refresh.
+  if (pathname.startsWith("/api/") && request.headers.has("authorization"))
+    return NextResponse.next({ request, headers: privateHeaders });
   if (!config) {
     if (!publicPage && !pathname.startsWith("/api/"))
       return NextResponse.redirect(new URL("/login", request.url));

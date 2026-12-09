@@ -1,3 +1,5 @@
+// Generated from the actual migration catalogue by scripts/generate-database-types.mjs.
+// Hosted verification/regeneration: npx supabase gen types --remote=sdpzblhoweupdcnopzrk --schema public
 export type Json =
   | string
   | number
@@ -5,55 +7,41 @@ export type Json =
   | null
   | { [key: string]: Json | undefined }
   | Json[];
-
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "17.1";
-  };
   public: {
     Tables: {
       activity_events: {
         Row: {
-          action: string;
-          actor_id: string;
-          created_at: string;
-          entity_id: string | null;
-          entity_type: string;
           id: string;
-          metadata: NonNullable<Json>;
           workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          action: string;
           actor_id: string;
-          created_at?: string;
-          entity_id?: string | null;
           entity_type: string;
+          entity_id: string | null;
+          action: string;
+          metadata: Json;
+          created_at: string;
+        };
+        Insert: {
           id?: string;
-          metadata?: NonNullable<Json>;
           workspace_id: string;
+          actor_id: string;
+          entity_type: string;
+          entity_id?: string | null;
+          action: string;
+          metadata?: Json;
+          created_at?: string;
         };
         Update: {
-          action?: string;
-          actor_id?: string;
-          created_at?: string;
-          entity_id?: string | null;
-          entity_type?: string;
           id?: string;
-          metadata?: NonNullable<Json>;
           workspace_id?: string;
+          actor_id?: string;
+          entity_type?: string;
+          entity_id?: string | null;
+          action?: string;
+          metadata?: Json;
+          created_at?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "activity_events_actor_id_fkey";
-            columns: ["actor_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "activity_events_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -61,71 +49,77 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "activity_events_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
       };
       business_expenses: {
         Row: {
-          amount: number;
-          category: string;
-          client_id: string | null;
-          created_at: string;
-          created_by: string;
-          currency: string;
-          date: string;
-          decision_reason: string | null;
-          details: NonNullable<Json>;
           id: string;
+          workspace_id: string;
+          created_by: string;
           name: string;
+          category: string;
+          currency: string;
+          amount: number;
+          date: string;
           paid_date: string | null;
-          project_id: string | null;
           status: string;
+          client_id: string | null;
+          project_id: string | null;
+          details: Json;
+          decision_reason: string | null;
+          created_at: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          amount: number;
-          category: string;
-          client_id?: string | null;
-          created_at?: string;
-          created_by: string;
-          currency: string;
-          date: string;
-          decision_reason?: string | null;
-          details?: NonNullable<Json>;
           id: string;
-          name: string;
-          paid_date?: string | null;
-          project_id?: string | null;
-          status?: string;
-          updated_at?: string;
           workspace_id: string;
+          created_by: string;
+          name: string;
+          category: string;
+          currency: string;
+          amount: number;
+          date: string;
+          paid_date?: string | null;
+          status?: string;
+          client_id?: string | null;
+          project_id?: string | null;
+          details?: Json;
+          decision_reason?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          amount?: number;
-          category?: string;
-          client_id?: string | null;
-          created_at?: string;
-          created_by?: string;
-          currency?: string;
-          date?: string;
-          decision_reason?: string | null;
-          details?: NonNullable<Json>;
           id?: string;
-          name?: string;
-          paid_date?: string | null;
-          project_id?: string | null;
-          status?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          name?: string;
+          category?: string;
+          currency?: string;
+          amount?: number;
+          date?: string;
+          paid_date?: string | null;
+          status?: string;
+          client_id?: string | null;
+          project_id?: string | null;
+          details?: Json;
+          decision_reason?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "business_expenses_client_id_workspace_id_fkey";
-            columns: ["client_id", "workspace_id"];
+            foreignKeyName: "business_expenses_workspace_id_fkey";
+            columns: ["workspace_id"];
             isOneToOne: false;
-            referencedRelation: "clients";
-            referencedColumns: ["id", "workspace_id"];
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "business_expenses_created_by_fkey";
@@ -135,67 +129,59 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "business_expenses_client_id_workspace_id_fkey";
+            columns: ["client_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "clients";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
             foreignKeyName: "business_expenses_project_id_workspace_id_fkey";
             columns: ["project_id", "workspace_id"];
             isOneToOne: false;
             referencedRelation: "projects";
             referencedColumns: ["id", "workspace_id"];
           },
-          {
-            foreignKeyName: "business_expenses_workspace_id_fkey";
-            columns: ["workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
-          },
         ];
       };
       business_profiles: {
         Row: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          name: string;
+          currency: string;
+          prefix: string;
           active: boolean;
+          details: Json;
           created_at: string;
-          created_by: string;
-          currency: string;
-          details: NonNullable<Json>;
-          id: string;
-          name: string;
-          prefix: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          active?: boolean;
-          created_at?: string;
-          created_by: string;
-          currency: string;
-          details?: NonNullable<Json>;
           id: string;
-          name: string;
-          prefix: string;
-          updated_at?: string;
           workspace_id: string;
+          created_by: string;
+          name: string;
+          currency: string;
+          prefix: string;
+          active?: boolean;
+          details?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          active?: boolean;
-          created_at?: string;
-          created_by?: string;
-          currency?: string;
-          details?: NonNullable<Json>;
           id?: string;
-          name?: string;
-          prefix?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          name?: string;
+          currency?: string;
+          prefix?: string;
+          active?: boolean;
+          details?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "business_profiles_created_by_fkey";
-            columns: ["created_by"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "business_profiles_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -203,92 +189,105 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "business_profiles_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
       };
       business_recurring: {
         Row: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          name: string;
+          kind: string;
+          currency: string;
           amount: number;
+          profile_id: string | null;
+          client_id: string | null;
+          project_id: string | null;
+          category: string;
+          starts_on: string;
+          next_due: string;
+          ends_on: string | null;
+          cadence: string;
           anchor_day: number;
           anchor_month: number;
-          cadence: string;
-          category: string;
-          client_id: string | null;
-          created_at: string;
-          created_by: string;
-          currency: string;
-          details: NonNullable<Json>;
           enabled: boolean;
-          ends_on: string | null;
-          id: string;
-          kind: string;
+          details: Json;
           last_error: string | null;
           last_run_at: string | null;
-          name: string;
-          next_due: string;
-          profile_id: string | null;
-          project_id: string | null;
-          starts_on: string;
+          created_at: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          name: string;
+          kind: string;
+          currency: string;
           amount: number;
+          profile_id?: string | null;
+          client_id?: string | null;
+          project_id?: string | null;
+          category?: string;
+          starts_on: string;
+          next_due: string;
+          ends_on?: string | null;
+          cadence: string;
           anchor_day: number;
           anchor_month: number;
-          cadence: string;
-          category?: string;
-          client_id?: string | null;
-          created_at?: string;
-          created_by: string;
-          currency: string;
-          details?: NonNullable<Json>;
           enabled?: boolean;
-          ends_on?: string | null;
-          id: string;
-          kind: string;
+          details?: Json;
           last_error?: string | null;
           last_run_at?: string | null;
-          name: string;
-          next_due: string;
-          profile_id?: string | null;
-          project_id?: string | null;
-          starts_on: string;
+          created_at?: string;
           updated_at?: string;
-          workspace_id: string;
         };
         Update: {
+          id?: string;
+          workspace_id?: string;
+          created_by?: string;
+          name?: string;
+          kind?: string;
+          currency?: string;
           amount?: number;
+          profile_id?: string | null;
+          client_id?: string | null;
+          project_id?: string | null;
+          category?: string;
+          starts_on?: string;
+          next_due?: string;
+          ends_on?: string | null;
+          cadence?: string;
           anchor_day?: number;
           anchor_month?: number;
-          cadence?: string;
-          category?: string;
-          client_id?: string | null;
-          created_at?: string;
-          created_by?: string;
-          currency?: string;
-          details?: NonNullable<Json>;
           enabled?: boolean;
-          ends_on?: string | null;
-          id?: string;
-          kind?: string;
+          details?: Json;
           last_error?: string | null;
           last_run_at?: string | null;
-          name?: string;
-          next_due?: string;
-          profile_id?: string | null;
-          project_id?: string | null;
-          starts_on?: string;
+          created_at?: string;
           updated_at?: string;
-          workspace_id?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "business_recurring_client_id_workspace_id_fkey";
-            columns: ["client_id", "workspace_id"];
+            foreignKeyName: "business_recurring_project_id_workspace_id_fkey";
+            columns: ["project_id", "workspace_id"];
             isOneToOne: false;
-            referencedRelation: "clients";
+            referencedRelation: "projects";
             referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "business_recurring_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "business_recurring_created_by_fkey";
@@ -305,66 +304,65 @@ export type Database = {
             referencedColumns: ["id", "workspace_id"];
           },
           {
-            foreignKeyName: "business_recurring_project_id_workspace_id_fkey";
-            columns: ["project_id", "workspace_id"];
+            foreignKeyName: "business_recurring_client_id_workspace_id_fkey";
+            columns: ["client_id", "workspace_id"];
             isOneToOne: false;
-            referencedRelation: "projects";
+            referencedRelation: "clients";
             referencedColumns: ["id", "workspace_id"];
-          },
-          {
-            foreignKeyName: "business_recurring_workspace_id_fkey";
-            columns: ["workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
           },
         ];
       };
       business_recurring_runs: {
         Row: {
-          attempts: number;
-          created_at: string;
-          created_by: string;
-          error: string | null;
           id: string;
-          name: string;
-          occurrence: string;
-          recurring_id: string;
-          result_id: string | null;
-          status: string;
-          updated_at: string;
           workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          attempts?: number;
-          created_at?: string;
           created_by: string;
-          error?: string | null;
-          id?: string;
-          name?: string;
-          occurrence: string;
           recurring_id: string;
-          result_id?: string | null;
+          occurrence: string;
+          name: string;
           status: string;
-          updated_at?: string;
+          attempts: number;
+          error: string | null;
+          result_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
           workspace_id: string;
+          created_by: string;
+          recurring_id: string;
+          occurrence: string;
+          name?: string;
+          status: string;
+          attempts?: number;
+          error?: string | null;
+          result_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          attempts?: number;
-          created_at?: string;
-          created_by?: string;
-          error?: string | null;
           id?: string;
-          name?: string;
-          occurrence?: string;
-          recurring_id?: string;
-          result_id?: string | null;
-          status?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          recurring_id?: string;
+          occurrence?: string;
+          name?: string;
+          status?: string;
+          attempts?: number;
+          error?: string | null;
+          result_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "business_recurring_runs_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "business_recurring_runs_created_by_fkey";
             columns: ["created_by"];
@@ -379,46 +377,38 @@ export type Database = {
             referencedRelation: "business_recurring";
             referencedColumns: ["id", "workspace_id"];
           },
-          {
-            foreignKeyName: "business_recurring_runs_workspace_id_fkey";
-            columns: ["workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
-          },
         ];
       };
       business_settings: {
         Row: {
-          currency: string;
-          enabled: boolean;
+          workspace_id: string;
           revision: number;
+          currency: string;
           timezone: string;
+          enabled: boolean;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          currency?: string;
-          enabled?: boolean;
-          revision?: number;
-          timezone?: string;
-          updated_at?: string;
           workspace_id: string;
+          revision?: number;
+          currency?: string;
+          timezone?: string;
+          enabled?: boolean;
+          updated_at?: string;
         };
         Update: {
-          currency?: string;
-          enabled?: boolean;
-          revision?: number;
-          timezone?: string;
-          updated_at?: string;
           workspace_id?: string;
+          revision?: number;
+          currency?: string;
+          timezone?: string;
+          enabled?: boolean;
+          updated_at?: string;
         };
         Relationships: [
           {
             foreignKeyName: "business_settings_workspace_id_fkey";
             columns: ["workspace_id"];
-            isOneToOne: true;
+            isOneToOne: false;
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
@@ -426,43 +416,42 @@ export type Database = {
       };
       client_contacts: {
         Row: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
           client_id: string;
+          name: string;
+          details: Json;
           created_at: string;
-          created_by: string;
-          details: NonNullable<Json>;
-          id: string;
-          name: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          client_id: string;
-          created_at?: string;
-          created_by: string;
-          details?: NonNullable<Json>;
           id: string;
-          name: string;
-          updated_at?: string;
           workspace_id: string;
+          created_by: string;
+          client_id: string;
+          name: string;
+          details?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          client_id?: string;
-          created_at?: string;
-          created_by?: string;
-          details?: NonNullable<Json>;
           id?: string;
-          name?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          client_id?: string;
+          name?: string;
+          details?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "client_contacts_client_id_workspace_id_fkey";
-            columns: ["client_id", "workspace_id"];
+            foreignKeyName: "client_contacts_workspace_id_fkey";
+            columns: ["workspace_id"];
             isOneToOne: false;
-            referencedRelation: "clients";
-            referencedColumns: ["id", "workspace_id"];
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "client_contacts_created_by_fkey";
@@ -472,77 +461,76 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "client_contacts_workspace_id_fkey";
-            columns: ["workspace_id"];
+            foreignKeyName: "client_contacts_client_id_workspace_id_fkey";
+            columns: ["client_id", "workspace_id"];
             isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
+            referencedRelation: "clients";
+            referencedColumns: ["id", "workspace_id"];
           },
         ];
       };
       client_documents: {
         Row: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          name: string;
+          entity_type: string;
+          entity_id: string;
           client_id: string | null;
-          content_type: string;
-          created_at: string;
-          created_by: string;
-          details: NonNullable<Json>;
-          entity_id: string;
-          entity_type: string;
-          id: string;
-          name: string;
-          object_path: string;
           project_id: string | null;
-          sha256: string;
-          size_bytes: number;
-          state: string;
-          updated_at: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          client_id?: string | null;
-          content_type: string;
-          created_at?: string;
-          created_by: string;
-          details?: NonNullable<Json>;
-          entity_id: string;
-          entity_type: string;
-          id: string;
-          name: string;
           object_path: string;
-          project_id?: string | null;
-          sha256: string;
+          content_type: string;
           size_bytes: number;
-          state?: string;
-          updated_at?: string;
+          sha256: string;
+          state: string;
+          details: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
           workspace_id: string;
+          created_by: string;
+          name: string;
+          entity_type: string;
+          entity_id: string;
+          client_id?: string | null;
+          project_id?: string | null;
+          object_path: string;
+          content_type: string;
+          size_bytes: number;
+          sha256: string;
+          state?: string;
+          details?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          client_id?: string | null;
-          content_type?: string;
-          created_at?: string;
-          created_by?: string;
-          details?: NonNullable<Json>;
-          entity_id?: string;
-          entity_type?: string;
           id?: string;
-          name?: string;
-          object_path?: string;
-          project_id?: string | null;
-          sha256?: string;
-          size_bytes?: number;
-          state?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          name?: string;
+          entity_type?: string;
+          entity_id?: string;
+          client_id?: string | null;
+          project_id?: string | null;
+          object_path?: string;
+          content_type?: string;
+          size_bytes?: number;
+          sha256?: string;
+          state?: string;
+          details?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "client_documents_client_id_workspace_id_fkey";
-            columns: ["client_id", "workspace_id"];
+            foreignKeyName: "client_documents_workspace_id_fkey";
+            columns: ["workspace_id"];
             isOneToOne: false;
-            referencedRelation: "clients";
-            referencedColumns: ["id", "workspace_id"];
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "client_documents_created_by_fkey";
@@ -552,64 +540,56 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "client_documents_client_id_workspace_id_fkey";
+            columns: ["client_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "clients";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
             foreignKeyName: "client_documents_project_id_workspace_id_fkey";
             columns: ["project_id", "workspace_id"];
             isOneToOne: false;
             referencedRelation: "projects";
             referencedColumns: ["id", "workspace_id"];
           },
-          {
-            foreignKeyName: "client_documents_workspace_id_fkey";
-            columns: ["workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
-          },
         ];
       };
       clients: {
         Row: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          name: string;
+          kind: string;
+          status: string;
+          details: Json;
           created_at: string;
-          created_by: string;
-          details: NonNullable<Json>;
-          id: string;
-          kind: string;
-          name: string;
-          status: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          created_at?: string;
-          created_by: string;
-          details?: NonNullable<Json>;
           id: string;
-          kind: string;
-          name: string;
-          status: string;
-          updated_at?: string;
           workspace_id: string;
+          created_by: string;
+          name: string;
+          kind: string;
+          status: string;
+          details?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          created_at?: string;
-          created_by?: string;
-          details?: NonNullable<Json>;
           id?: string;
-          kind?: string;
-          name?: string;
-          status?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          name?: string;
+          kind?: string;
+          status?: string;
+          details?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "clients_created_by_fkey";
-            columns: ["created_by"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "clients_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -617,127 +597,119 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
-        ];
-      };
-      commercial_documents: {
-        Row: {
-          accepted_at: string | null;
-          client_id: string;
-          created_at: string;
-          created_by: string;
-          currency: string;
-          date: string;
-          decision_reason: string | null;
-          details: NonNullable<Json>;
-          discount_rate: number;
-          discount_total: number;
-          document_number: string | null;
-          due_date: string | null;
-          grand_total: number;
-          id: string;
-          invoice_type: string;
-          issued_at: string | null;
-          kind: string;
-          lead_id: string | null;
-          name: string;
-          previous_id: string | null;
-          profile_id: string;
-          project_id: string | null;
-          root_id: string;
-          snapshot: Json | null;
-          source_id: string | null;
-          status: string;
-          subtotal: number;
-          tax_total: number;
-          updated_at: string;
-          version: number;
-          voided_at: string | null;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          accepted_at?: string | null;
-          client_id: string;
-          created_at?: string;
-          created_by: string;
-          currency: string;
-          date: string;
-          decision_reason?: string | null;
-          details?: NonNullable<Json>;
-          discount_rate?: number;
-          discount_total?: number;
-          document_number?: string | null;
-          due_date?: string | null;
-          grand_total?: number;
-          id: string;
-          invoice_type?: string;
-          issued_at?: string | null;
-          kind: string;
-          lead_id?: string | null;
-          name?: string;
-          previous_id?: string | null;
-          profile_id: string;
-          project_id?: string | null;
-          root_id: string;
-          snapshot?: Json | null;
-          source_id?: string | null;
-          status?: string;
-          subtotal?: number;
-          tax_total?: number;
-          updated_at?: string;
-          version?: number;
-          voided_at?: string | null;
-          workspace_id: string;
-        };
-        Update: {
-          accepted_at?: string | null;
-          client_id?: string;
-          created_at?: string;
-          created_by?: string;
-          currency?: string;
-          date?: string;
-          decision_reason?: string | null;
-          details?: NonNullable<Json>;
-          discount_rate?: number;
-          discount_total?: number;
-          document_number?: string | null;
-          due_date?: string | null;
-          grand_total?: number;
-          id?: string;
-          invoice_type?: string;
-          issued_at?: string | null;
-          kind?: string;
-          lead_id?: string | null;
-          name?: string;
-          previous_id?: string | null;
-          profile_id?: string;
-          project_id?: string | null;
-          root_id?: string;
-          snapshot?: Json | null;
-          source_id?: string | null;
-          status?: string;
-          subtotal?: number;
-          tax_total?: number;
-          updated_at?: string;
-          version?: number;
-          voided_at?: string | null;
-          workspace_id?: string;
-        };
-        Relationships: [
           {
-            foreignKeyName: "commercial_documents_client_id_workspace_id_fkey";
-            columns: ["client_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "clients";
-            referencedColumns: ["id", "workspace_id"];
-          },
-          {
-            foreignKeyName: "commercial_documents_created_by_fkey";
+            foreignKeyName: "clients_created_by_fkey";
             columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
+        ];
+      };
+      commercial_documents: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          kind: string;
+          name: string;
+          profile_id: string;
+          client_id: string;
+          project_id: string | null;
+          lead_id: string | null;
+          source_id: string | null;
+          root_id: string;
+          version: number;
+          previous_id: string | null;
+          status: string;
+          document_number: string | null;
+          currency: string;
+          date: string;
+          due_date: string | null;
+          invoice_type: string;
+          discount_rate: number;
+          subtotal: number;
+          discount_total: number;
+          tax_total: number;
+          grand_total: number;
+          details: Json;
+          snapshot: Json | null;
+          issued_at: string | null;
+          accepted_at: string | null;
+          voided_at: string | null;
+          decision_reason: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          kind: string;
+          name?: string;
+          profile_id: string;
+          client_id: string;
+          project_id?: string | null;
+          lead_id?: string | null;
+          source_id?: string | null;
+          root_id: string;
+          version?: number;
+          previous_id?: string | null;
+          status?: string;
+          document_number?: string | null;
+          currency: string;
+          date: string;
+          due_date?: string | null;
+          invoice_type?: string;
+          discount_rate?: number;
+          subtotal?: number;
+          discount_total?: number;
+          tax_total?: number;
+          grand_total?: number;
+          details?: Json;
+          snapshot?: Json | null;
+          issued_at?: string | null;
+          accepted_at?: string | null;
+          voided_at?: string | null;
+          decision_reason?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string;
+          created_by?: string;
+          kind?: string;
+          name?: string;
+          profile_id?: string;
+          client_id?: string;
+          project_id?: string | null;
+          lead_id?: string | null;
+          source_id?: string | null;
+          root_id?: string;
+          version?: number;
+          previous_id?: string | null;
+          status?: string;
+          document_number?: string | null;
+          currency?: string;
+          date?: string;
+          due_date?: string | null;
+          invoice_type?: string;
+          discount_rate?: number;
+          subtotal?: number;
+          discount_total?: number;
+          tax_total?: number;
+          grand_total?: number;
+          details?: Json;
+          snapshot?: Json | null;
+          issued_at?: string | null;
+          accepted_at?: string | null;
+          voided_at?: string | null;
+          decision_reason?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
           {
             foreignKeyName: "commercial_documents_lead_id_workspace_id_fkey";
             columns: ["lead_id", "workspace_id"];
@@ -746,24 +718,10 @@ export type Database = {
             referencedColumns: ["id", "workspace_id"];
           },
           {
-            foreignKeyName: "commercial_documents_previous_id_workspace_id_fkey";
-            columns: ["previous_id", "workspace_id"];
+            foreignKeyName: "commercial_documents_source_id_workspace_id_fkey";
+            columns: ["source_id", "workspace_id"];
             isOneToOne: false;
             referencedRelation: "commercial_documents";
-            referencedColumns: ["id", "workspace_id"];
-          },
-          {
-            foreignKeyName: "commercial_documents_profile_id_workspace_id_fkey";
-            columns: ["profile_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "business_profiles";
-            referencedColumns: ["id", "workspace_id"];
-          },
-          {
-            foreignKeyName: "commercial_documents_project_id_workspace_id_fkey";
-            columns: ["project_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "projects";
             referencedColumns: ["id", "workspace_id"];
           },
           {
@@ -774,8 +732,8 @@ export type Database = {
             referencedColumns: ["id", "workspace_id"];
           },
           {
-            foreignKeyName: "commercial_documents_source_id_workspace_id_fkey";
-            columns: ["source_id", "workspace_id"];
+            foreignKeyName: "commercial_documents_previous_id_workspace_id_fkey";
+            columns: ["previous_id", "workspace_id"];
             isOneToOne: false;
             referencedRelation: "commercial_documents";
             referencedColumns: ["id", "workspace_id"];
@@ -787,62 +745,96 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "commercial_documents_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commercial_documents_profile_id_workspace_id_fkey";
+            columns: ["profile_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "business_profiles";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "commercial_documents_client_id_workspace_id_fkey";
+            columns: ["client_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "clients";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "commercial_documents_project_id_workspace_id_fkey";
+            columns: ["project_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id", "workspace_id"];
+          },
         ];
       };
       commercial_items: {
         Row: {
-          created_at: string;
-          created_by: string;
-          description: string;
-          document_id: string;
           id: string;
-          line_discount: number;
-          line_total: number;
-          position: number;
-          quantity: number;
+          workspace_id: string;
+          created_by: string;
+          document_id: string;
           service_id: string | null;
-          tax_rate: number;
+          description: string;
+          quantity: number;
           unit: string;
           unit_price: number;
-          updated_at: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          created_by: string;
-          description: string;
-          document_id: string;
-          id: string;
           line_discount: number;
+          tax_rate: number;
           line_total: number;
           position: number;
-          quantity: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          document_id: string;
           service_id?: string | null;
-          tax_rate: number;
+          description: string;
+          quantity: number;
           unit: string;
           unit_price: number;
+          line_discount: number;
+          tax_rate: number;
+          line_total: number;
+          position: number;
+          created_at?: string;
           updated_at?: string;
-          workspace_id: string;
         };
         Update: {
-          created_at?: string;
-          created_by?: string;
-          description?: string;
-          document_id?: string;
           id?: string;
-          line_discount?: number;
-          line_total?: number;
-          position?: number;
-          quantity?: number;
+          workspace_id?: string;
+          created_by?: string;
+          document_id?: string;
           service_id?: string | null;
-          tax_rate?: number;
+          description?: string;
+          quantity?: number;
           unit?: string;
           unit_price?: number;
+          line_discount?: number;
+          tax_rate?: number;
+          line_total?: number;
+          position?: number;
+          created_at?: string;
           updated_at?: string;
-          workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "commercial_items_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "commercial_items_created_by_fkey";
             columns: ["created_by"];
@@ -864,63 +856,55 @@ export type Database = {
             referencedRelation: "service_catalog";
             referencedColumns: ["id", "workspace_id"];
           },
-          {
-            foreignKeyName: "commercial_items_workspace_id_fkey";
-            columns: ["workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
-          },
         ];
       };
       crm_activities: {
         Row: {
-          client_id: string | null;
-          created_at: string;
-          created_by: string;
-          follow_up_at: string | null;
           id: string;
+          workspace_id: string;
+          created_by: string;
           lead_id: string | null;
+          client_id: string | null;
           name: string;
-          occurred_at: string;
           type: string;
+          occurred_at: string;
+          follow_up_at: string | null;
+          created_at: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          client_id?: string | null;
-          created_at?: string;
-          created_by: string;
-          follow_up_at?: string | null;
           id: string;
-          lead_id?: string | null;
-          name: string;
-          occurred_at: string;
-          type: string;
-          updated_at?: string;
           workspace_id: string;
+          created_by: string;
+          lead_id?: string | null;
+          client_id?: string | null;
+          name: string;
+          type: string;
+          occurred_at: string;
+          follow_up_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          client_id?: string | null;
-          created_at?: string;
-          created_by?: string;
-          follow_up_at?: string | null;
           id?: string;
-          lead_id?: string | null;
-          name?: string;
-          occurred_at?: string;
-          type?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          lead_id?: string | null;
+          client_id?: string | null;
+          name?: string;
+          type?: string;
+          occurred_at?: string;
+          follow_up_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "crm_activities_client_id_workspace_id_fkey";
-            columns: ["client_id", "workspace_id"];
+            foreignKeyName: "crm_activities_workspace_id_fkey";
+            columns: ["workspace_id"];
             isOneToOne: false;
-            referencedRelation: "clients";
-            referencedColumns: ["id", "workspace_id"];
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "crm_activities_created_by_fkey";
@@ -937,56 +921,62 @@ export type Database = {
             referencedColumns: ["id", "workspace_id"];
           },
           {
-            foreignKeyName: "crm_activities_workspace_id_fkey";
-            columns: ["workspace_id"];
+            foreignKeyName: "crm_activities_client_id_workspace_id_fkey";
+            columns: ["client_id", "workspace_id"];
             isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
+            referencedRelation: "clients";
+            referencedColumns: ["id", "workspace_id"];
           },
         ];
       };
       daily_plan_blocks: {
         Row: {
-          created_at: string;
-          ends_at: string;
           id: string;
-          kind: string;
-          locked: boolean;
+          workspace_id: string;
           plan_id: string;
-          starts_at: string;
           task_id: string | null;
-          title: string;
-          updated_at: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          ends_at: string;
-          id: string;
           kind: string;
-          locked?: boolean;
-          plan_id: string;
-          starts_at: string;
-          task_id?: string | null;
           title: string;
-          updated_at?: string;
+          starts_at: string;
+          ends_at: string;
+          locked: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
           workspace_id: string;
+          plan_id: string;
+          task_id?: string | null;
+          kind: string;
+          title: string;
+          starts_at: string;
+          ends_at: string;
+          locked?: boolean;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          created_at?: string;
-          ends_at?: string;
           id?: string;
-          kind?: string;
-          locked?: boolean;
-          plan_id?: string;
-          starts_at?: string;
-          task_id?: string | null;
-          title?: string;
-          updated_at?: string;
           workspace_id?: string;
+          plan_id?: string;
+          task_id?: string | null;
+          kind?: string;
+          title?: string;
+          starts_at?: string;
+          ends_at?: string;
+          locked?: boolean;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "daily_plan_blocks_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "daily_plan_blocks_plan_id_workspace_id_fkey";
             columns: ["plan_id", "workspace_id"];
@@ -1001,58 +991,43 @@ export type Database = {
             referencedRelation: "tasks";
             referencedColumns: ["id", "workspace_id"];
           },
-          {
-            foreignKeyName: "daily_plan_blocks_workspace_id_fkey";
-            columns: ["workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
-          },
         ];
       };
       daily_plans: {
         Row: {
+          id: string;
+          workspace_id: string;
+          user_id: string;
+          plan_date: string;
+          timezone: string;
+          revision: number;
           capacity: number;
           created_at: string;
-          id: string;
-          plan_date: string;
-          revision: number;
-          timezone: string;
           updated_at: string;
-          user_id: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
+          id?: string;
+          workspace_id: string;
+          user_id: string;
+          plan_date: string;
+          timezone: string;
+          revision?: number;
           capacity: number;
           created_at?: string;
-          id?: string;
-          plan_date: string;
-          revision?: number;
-          timezone: string;
           updated_at?: string;
-          user_id: string;
-          workspace_id: string;
         };
         Update: {
+          id?: string;
+          workspace_id?: string;
+          user_id?: string;
+          plan_date?: string;
+          timezone?: string;
+          revision?: number;
           capacity?: number;
           created_at?: string;
-          id?: string;
-          plan_date?: string;
-          revision?: number;
-          timezone?: string;
           updated_at?: string;
-          user_id?: string;
-          workspace_id?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "daily_plans_user_id_fkey";
-            columns: ["user_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "daily_plans_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -1060,48 +1035,47 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
-        ];
-      };
-      daily_reflections: {
-        Row: {
-          carry_forward: string[];
-          created_at: string;
-          id: string;
-          notes: string;
-          reflection_date: string;
-          updated_at: string;
-          user_id: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          carry_forward?: string[];
-          created_at?: string;
-          id?: string;
-          notes?: string;
-          reflection_date: string;
-          updated_at?: string;
-          user_id: string;
-          workspace_id: string;
-        };
-        Update: {
-          carry_forward?: string[];
-          created_at?: string;
-          id?: string;
-          notes?: string;
-          reflection_date?: string;
-          updated_at?: string;
-          user_id?: string;
-          workspace_id?: string;
-        };
-        Relationships: [
           {
-            foreignKeyName: "daily_reflections_user_id_fkey";
+            foreignKeyName: "daily_plans_user_id_fkey";
             columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
+        ];
+      };
+      daily_reflections: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          user_id: string;
+          reflection_date: string;
+          notes: string;
+          carry_forward: string[];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
+          user_id: string;
+          reflection_date: string;
+          notes?: string;
+          carry_forward?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string;
+          user_id?: string;
+          reflection_date?: string;
+          notes?: string;
+          carry_forward?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
           {
             foreignKeyName: "daily_reflections_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -1109,48 +1083,47 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
-        ];
-      };
-      financial_audit_events: {
-        Row: {
-          action: string;
-          actor_id: string | null;
-          created_at: string;
-          entity_id: string | null;
-          entity_type: string;
-          id: string;
-          metadata: NonNullable<Json>;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          action: string;
-          actor_id?: string | null;
-          created_at?: string;
-          entity_id?: string | null;
-          entity_type: string;
-          id?: string;
-          metadata?: NonNullable<Json>;
-          workspace_id: string;
-        };
-        Update: {
-          action?: string;
-          actor_id?: string | null;
-          created_at?: string;
-          entity_id?: string | null;
-          entity_type?: string;
-          id?: string;
-          metadata?: NonNullable<Json>;
-          workspace_id?: string;
-        };
-        Relationships: [
           {
-            foreignKeyName: "financial_audit_events_actor_id_fkey";
-            columns: ["actor_id"];
+            foreignKeyName: "daily_reflections_user_id_fkey";
+            columns: ["user_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
+        ];
+      };
+      financial_audit_events: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          actor_id: string | null;
+          entity_type: string;
+          entity_id: string | null;
+          action: string;
+          metadata: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
+          actor_id?: string | null;
+          entity_type: string;
+          entity_id?: string | null;
+          action: string;
+          metadata?: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string;
+          actor_id?: string | null;
+          entity_type?: string;
+          entity_id?: string | null;
+          action?: string;
+          metadata?: Json;
+          created_at?: string;
+        };
+        Relationships: [
           {
             foreignKeyName: "financial_audit_events_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -1158,33 +1131,39 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "financial_audit_events_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
       };
       focus_segments: {
         Row: {
-          duration_seconds: number;
-          ended_at: string;
           id: string;
+          workspace_id: string;
           session_id: string;
           started_at: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          duration_seconds: number;
           ended_at: string;
+          duration_seconds: number;
+        };
+        Insert: {
           id?: string;
+          workspace_id: string;
           session_id: string;
           started_at: string;
-          workspace_id: string;
+          ended_at: string;
+          duration_seconds: number;
         };
         Update: {
-          duration_seconds?: number;
-          ended_at?: string;
           id?: string;
+          workspace_id?: string;
           session_id?: string;
           started_at?: string;
-          workspace_id?: string;
+          ended_at?: string;
+          duration_seconds?: number;
         };
         Relationships: [
           {
@@ -1205,64 +1184,63 @@ export type Database = {
       };
       focus_sessions: {
         Row: {
-          created_at: string;
-          duration_seconds: number;
-          ended_at: string | null;
           id: string;
+          workspace_id: string;
+          user_id: string;
+          task_id: string | null;
+          status: string;
+          started_at: string;
+          ended_at: string | null;
+          running_since: string | null;
           lease_until: string | null;
           planned_seconds: number;
-          recorded_date: string | null;
-          running_since: string | null;
+          duration_seconds: number;
           source: string;
-          started_at: string;
-          status: string;
-          task_id: string | null;
+          recorded_date: string | null;
+          created_at: string;
           updated_at: string;
-          user_id: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          created_at?: string;
-          duration_seconds?: number;
-          ended_at?: string | null;
           id?: string;
+          workspace_id: string;
+          user_id: string;
+          task_id?: string | null;
+          status?: string;
+          started_at?: string;
+          ended_at?: string | null;
+          running_since?: string | null;
           lease_until?: string | null;
           planned_seconds?: number;
-          recorded_date?: string | null;
-          running_since?: string | null;
+          duration_seconds?: number;
           source?: string;
-          started_at?: string;
-          status?: string;
-          task_id?: string | null;
+          recorded_date?: string | null;
+          created_at?: string;
           updated_at?: string;
-          user_id: string;
-          workspace_id: string;
         };
         Update: {
-          created_at?: string;
-          duration_seconds?: number;
-          ended_at?: string | null;
           id?: string;
+          workspace_id?: string;
+          user_id?: string;
+          task_id?: string | null;
+          status?: string;
+          started_at?: string;
+          ended_at?: string | null;
+          running_since?: string | null;
           lease_until?: string | null;
           planned_seconds?: number;
-          recorded_date?: string | null;
-          running_since?: string | null;
+          duration_seconds?: number;
           source?: string;
-          started_at?: string;
-          status?: string;
-          task_id?: string | null;
+          recorded_date?: string | null;
+          created_at?: string;
           updated_at?: string;
-          user_id?: string;
-          workspace_id?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "focus_sessions_task_id_workspace_id_fkey";
-            columns: ["task_id", "workspace_id"];
+            foreignKeyName: "focus_sessions_workspace_id_fkey";
+            columns: ["workspace_id"];
             isOneToOne: false;
-            referencedRelation: "tasks";
-            referencedColumns: ["id", "workspace_id"];
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "focus_sessions_user_id_fkey";
@@ -1272,62 +1250,68 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "focus_sessions_workspace_id_fkey";
-            columns: ["workspace_id"];
+            foreignKeyName: "focus_sessions_task_id_workspace_id_fkey";
+            columns: ["task_id", "workspace_id"];
             isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
+            referencedRelation: "tasks";
+            referencedColumns: ["id", "workspace_id"];
           },
         ];
       };
       goals: {
         Row: {
-          category: string;
-          created_at: string;
-          created_by: string;
-          current_value: number;
-          description: string;
           id: string;
-          status: string;
-          target_date: string | null;
-          target_value: number;
-          title: string;
-          unit: string;
-          updated_at: string;
           workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
+          created_by: string;
+          title: string;
+          description: string;
           category: string;
-          created_at?: string;
-          created_by?: string;
-          current_value?: number;
-          description?: string;
-          id?: string;
-          status?: string;
-          target_date?: string | null;
+          current_value: number;
           target_value: number;
-          title: string;
           unit: string;
-          updated_at?: string;
+          target_date: string | null;
+          status: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
           workspace_id: string;
+          created_by?: string;
+          title: string;
+          description?: string;
+          category: string;
+          current_value?: number;
+          target_value: number;
+          unit: string;
+          target_date?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          category?: string;
-          created_at?: string;
-          created_by?: string;
-          current_value?: number;
-          description?: string;
           id?: string;
-          status?: string;
-          target_date?: string | null;
-          target_value?: number;
-          title?: string;
-          unit?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          title?: string;
+          description?: string;
+          category?: string;
+          current_value?: number;
+          target_value?: number;
+          unit?: string;
+          target_date?: string | null;
+          status?: string;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "goals_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "goals_created_by_fkey";
             columns: ["created_by"];
@@ -1335,8 +1319,43 @@ export type Database = {
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
+        ];
+      };
+      mobile_devices: {
+        Row: {
+          user_id: string;
+          workspace_id: string;
+          installation_id: string;
+          expo_push_token: string;
+          platform: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          workspace_id: string;
+          installation_id: string;
+          expo_push_token: string;
+          platform: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          workspace_id?: string;
+          installation_id?: string;
+          expo_push_token?: string;
+          platform?: string;
+          updated_at?: string;
+        };
+        Relationships: [
           {
-            foreignKeyName: "goals_workspace_id_fkey";
+            foreignKeyName: "mobile_devices_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "mobile_devices_workspace_id_fkey";
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
@@ -1346,49 +1365,48 @@ export type Database = {
       };
       notification_actions: {
         Row: {
-          action: string;
-          created_at: string;
-          event_id: string;
           id: string;
-          until_at: string | null;
-          updated_at: string;
-          user_id: string;
           workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          action: string;
-          created_at?: string;
           event_id: string;
-          id?: string;
-          until_at?: string | null;
-          updated_at?: string;
           user_id: string;
+          action: string;
+          until_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
           workspace_id: string;
+          event_id: string;
+          user_id: string;
+          action: string;
+          until_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          action?: string;
-          created_at?: string;
-          event_id?: string;
           id?: string;
-          until_at?: string | null;
-          updated_at?: string;
-          user_id?: string;
           workspace_id?: string;
+          event_id?: string;
+          user_id?: string;
+          action?: string;
+          until_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "notification_actions_user_id_fkey";
-            columns: ["user_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "notification_actions_workspace_id_fkey";
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notification_actions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
           {
@@ -1402,38 +1420,30 @@ export type Database = {
       };
       notification_preferences: {
         Row: {
-          created_at: string;
           id: string;
+          workspace_id: string;
+          user_id: string;
+          values: Json;
+          created_at: string;
           updated_at: string;
-          user_id: string;
-          values: NonNullable<Json>;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          created_at?: string;
           id?: string;
-          updated_at?: string;
-          user_id: string;
-          values?: NonNullable<Json>;
           workspace_id: string;
+          user_id: string;
+          values?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          created_at?: string;
           id?: string;
-          updated_at?: string;
-          user_id?: string;
-          values?: NonNullable<Json>;
           workspace_id?: string;
+          user_id?: string;
+          values?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "notification_preferences_user_id_fkey";
-            columns: ["user_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "notification_preferences_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -1441,71 +1451,77 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "notification_preferences_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
       };
       opportunities: {
         Row: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          name: string;
+          stage: string;
+          currency: string;
           amount: number;
+          priority: string;
+          follow_up_at: string | null;
+          last_interaction_at: string | null;
           client_id: string | null;
           converted_at: string | null;
-          created_at: string;
-          created_by: string;
-          currency: string;
-          details: NonNullable<Json>;
-          follow_up_at: string | null;
-          id: string;
-          last_interaction_at: string | null;
           lost_at: string | null;
-          name: string;
-          priority: string;
-          stage: string;
+          details: Json;
+          created_at: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          name: string;
+          stage: string;
+          currency: string;
           amount?: number;
+          priority?: string;
+          follow_up_at?: string | null;
+          last_interaction_at?: string | null;
           client_id?: string | null;
           converted_at?: string | null;
-          created_at?: string;
-          created_by: string;
-          currency: string;
-          details?: NonNullable<Json>;
-          follow_up_at?: string | null;
-          id: string;
-          last_interaction_at?: string | null;
           lost_at?: string | null;
-          name: string;
-          priority?: string;
-          stage: string;
+          details?: Json;
+          created_at?: string;
           updated_at?: string;
-          workspace_id: string;
         };
         Update: {
+          id?: string;
+          workspace_id?: string;
+          created_by?: string;
+          name?: string;
+          stage?: string;
+          currency?: string;
           amount?: number;
+          priority?: string;
+          follow_up_at?: string | null;
+          last_interaction_at?: string | null;
           client_id?: string | null;
           converted_at?: string | null;
-          created_at?: string;
-          created_by?: string;
-          currency?: string;
-          details?: NonNullable<Json>;
-          follow_up_at?: string | null;
-          id?: string;
-          last_interaction_at?: string | null;
           lost_at?: string | null;
-          name?: string;
-          priority?: string;
-          stage?: string;
+          details?: Json;
+          created_at?: string;
           updated_at?: string;
-          workspace_id?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "opportunities_client_id_workspace_id_fkey";
-            columns: ["client_id", "workspace_id"];
+            foreignKeyName: "opportunities_workspace_id_fkey";
+            columns: ["workspace_id"];
             isOneToOne: false;
-            referencedRelation: "clients";
-            referencedColumns: ["id", "workspace_id"];
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "opportunities_created_by_fkey";
@@ -1515,60 +1531,59 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "opportunities_workspace_id_fkey";
-            columns: ["workspace_id"];
+            foreignKeyName: "opportunities_client_id_workspace_id_fkey";
+            columns: ["client_id", "workspace_id"];
             isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
+            referencedRelation: "clients";
+            referencedColumns: ["id", "workspace_id"];
           },
         ];
       };
       payment_allocations: {
         Row: {
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          payment_id: string;
+          invoice_id: string;
           amount: number;
           created_at: string;
-          created_by: string;
-          id: string;
-          invoice_id: string;
-          payment_id: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
+          id?: string;
+          workspace_id: string;
+          created_by: string;
+          payment_id: string;
+          invoice_id: string;
           amount: number;
           created_at?: string;
-          created_by: string;
-          id?: string;
-          invoice_id: string;
-          payment_id: string;
           updated_at?: string;
-          workspace_id: string;
         };
         Update: {
+          id?: string;
+          workspace_id?: string;
+          created_by?: string;
+          payment_id?: string;
+          invoice_id?: string;
           amount?: number;
           created_at?: string;
-          created_by?: string;
-          id?: string;
-          invoice_id?: string;
-          payment_id?: string;
           updated_at?: string;
-          workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "payment_allocations_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "payment_allocations_created_by_fkey";
             columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "payment_allocations_invoice_id_workspace_id_fkey";
-            columns: ["invoice_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "commercial_documents";
-            referencedColumns: ["id", "workspace_id"];
           },
           {
             foreignKeyName: "payment_allocations_payment_id_workspace_id_fkey";
@@ -1578,65 +1593,71 @@ export type Database = {
             referencedColumns: ["id", "workspace_id"];
           },
           {
-            foreignKeyName: "payment_allocations_workspace_id_fkey";
-            columns: ["workspace_id"];
+            foreignKeyName: "payment_allocations_invoice_id_workspace_id_fkey";
+            columns: ["invoice_id", "workspace_id"];
             isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
+            referencedRelation: "commercial_documents";
+            referencedColumns: ["id", "workspace_id"];
           },
         ];
       };
       payment_refunds: {
         Row: {
-          amount: number;
-          created_at: string;
+          id: string;
+          workspace_id: string;
           created_by: string;
+          payment_id: string;
+          name: string;
+          amount: number;
           currency: string;
           date: string;
-          details: NonNullable<Json>;
-          id: string;
-          is_reversal: boolean;
-          name: string;
-          payment_id: string;
           reason: string;
           reference: string;
+          is_reversal: boolean;
+          details: Json;
+          created_at: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          amount: number;
-          created_at?: string;
+          id: string;
+          workspace_id: string;
           created_by: string;
+          payment_id: string;
+          name?: string;
+          amount: number;
           currency: string;
           date: string;
-          details?: NonNullable<Json>;
-          id: string;
-          is_reversal?: boolean;
-          name?: string;
-          payment_id: string;
           reason: string;
           reference?: string;
+          is_reversal?: boolean;
+          details?: Json;
+          created_at?: string;
           updated_at?: string;
-          workspace_id: string;
         };
         Update: {
-          amount?: number;
-          created_at?: string;
+          id?: string;
+          workspace_id?: string;
           created_by?: string;
+          payment_id?: string;
+          name?: string;
+          amount?: number;
           currency?: string;
           date?: string;
-          details?: NonNullable<Json>;
-          id?: string;
-          is_reversal?: boolean;
-          name?: string;
-          payment_id?: string;
           reason?: string;
           reference?: string;
+          is_reversal?: boolean;
+          details?: Json;
+          created_at?: string;
           updated_at?: string;
-          workspace_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "payment_refunds_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "payment_refunds_created_by_fkey";
             columns: ["created_by"];
@@ -1651,84 +1672,76 @@ export type Database = {
             referencedRelation: "payments";
             referencedColumns: ["id", "workspace_id"];
           },
-          {
-            foreignKeyName: "payment_refunds_workspace_id_fkey";
-            columns: ["workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
-          },
         ];
       };
       payments: {
         Row: {
-          amount: number;
-          client_id: string;
-          confirmed_at: string | null;
-          created_at: string;
-          created_by: string;
-          currency: string;
-          details: NonNullable<Json>;
-          fee: number;
           id: string;
-          method: string;
-          name: string;
+          workspace_id: string;
+          created_by: string;
+          client_id: string;
           profile_id: string;
-          received_at: string;
-          reference: string;
-          snapshot: Json | null;
+          name: string;
           status: string;
-          updated_at: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          amount: number;
-          client_id: string;
-          confirmed_at?: string | null;
-          created_at?: string;
-          created_by: string;
           currency: string;
-          details?: NonNullable<Json>;
-          fee?: number;
-          id: string;
+          amount: number;
+          fee: number;
           method: string;
-          name: string;
-          profile_id: string;
+          reference: string;
           received_at: string;
-          reference?: string;
-          snapshot?: Json | null;
-          status?: string;
-          updated_at?: string;
+          confirmed_at: string | null;
+          details: Json;
+          snapshot: Json | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
           workspace_id: string;
+          created_by: string;
+          client_id: string;
+          profile_id: string;
+          name: string;
+          status?: string;
+          currency: string;
+          amount: number;
+          fee?: number;
+          method: string;
+          reference?: string;
+          received_at: string;
+          confirmed_at?: string | null;
+          details?: Json;
+          snapshot?: Json | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          amount?: number;
-          client_id?: string;
-          confirmed_at?: string | null;
-          created_at?: string;
-          created_by?: string;
-          currency?: string;
-          details?: NonNullable<Json>;
-          fee?: number;
           id?: string;
-          method?: string;
-          name?: string;
-          profile_id?: string;
-          received_at?: string;
-          reference?: string;
-          snapshot?: Json | null;
-          status?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          client_id?: string;
+          profile_id?: string;
+          name?: string;
+          status?: string;
+          currency?: string;
+          amount?: number;
+          fee?: number;
+          method?: string;
+          reference?: string;
+          received_at?: string;
+          confirmed_at?: string | null;
+          details?: Json;
+          snapshot?: Json | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "payments_client_id_workspace_id_fkey";
-            columns: ["client_id", "workspace_id"];
+            foreignKeyName: "payments_workspace_id_fkey";
+            columns: ["workspace_id"];
             isOneToOne: false;
-            referencedRelation: "clients";
-            referencedColumns: ["id", "workspace_id"];
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "payments_created_by_fkey";
@@ -1738,55 +1751,47 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "payments_client_id_workspace_id_fkey";
+            columns: ["client_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "clients";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
             foreignKeyName: "payments_profile_id_workspace_id_fkey";
             columns: ["profile_id", "workspace_id"];
             isOneToOne: false;
             referencedRelation: "business_profiles";
             referencedColumns: ["id", "workspace_id"];
           },
-          {
-            foreignKeyName: "payments_workspace_id_fkey";
-            columns: ["workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
-          },
         ];
       };
       planning_settings: {
         Row: {
-          created_at: string;
           id: string;
+          workspace_id: string;
+          user_id: string;
+          values: Json;
+          created_at: string;
           updated_at: string;
-          user_id: string;
-          values: NonNullable<Json>;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          created_at?: string;
           id?: string;
-          updated_at?: string;
-          user_id: string;
-          values?: NonNullable<Json>;
           workspace_id: string;
+          user_id: string;
+          values?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          created_at?: string;
           id?: string;
-          updated_at?: string;
-          user_id?: string;
-          values?: NonNullable<Json>;
           workspace_id?: string;
+          user_id?: string;
+          values?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "planning_settings_user_id_fkey";
-            columns: ["user_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "planning_settings_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -1794,90 +1799,110 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "planning_settings_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
       };
       profiles: {
         Row: {
-          avatar_url: string | null;
-          created_at: string;
-          display_name: string;
           id: string;
+          display_name: string;
+          avatar_url: string | null;
           timezone: string;
+          created_at: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
-          avatar_url?: string | null;
-          created_at?: string;
-          display_name: string;
           id: string;
+          display_name: string;
+          avatar_url?: string | null;
           timezone?: string;
+          created_at?: string;
           updated_at?: string;
         };
         Update: {
-          avatar_url?: string | null;
-          created_at?: string;
-          display_name?: string;
           id?: string;
+          display_name?: string;
+          avatar_url?: string | null;
           timezone?: string;
+          created_at?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "profiles_id_fkey";
+            columns: ["id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       project_change_requests: {
         Row: {
-          amount: number;
-          approval_reason: string | null;
-          approved_at: string | null;
-          created_at: string;
-          created_by: string;
-          currency: string;
-          deadline: string | null;
-          details: NonNullable<Json>;
-          estimated_minutes: number;
           id: string;
-          name: string;
+          workspace_id: string;
+          created_by: string;
           project_id: string;
+          name: string;
           status: string;
-          updated_at: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          amount: number;
-          approval_reason?: string | null;
-          approved_at?: string | null;
-          created_at?: string;
-          created_by: string;
           currency: string;
-          deadline?: string | null;
-          details?: NonNullable<Json>;
-          estimated_minutes?: number;
+          amount: number;
+          estimated_minutes: number;
+          deadline: string | null;
+          details: Json;
+          approved_at: string | null;
+          approval_reason: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
           id: string;
-          name: string;
-          project_id: string;
-          status?: string;
-          updated_at?: string;
           workspace_id: string;
+          created_by: string;
+          project_id: string;
+          name: string;
+          status?: string;
+          currency: string;
+          amount: number;
+          estimated_minutes?: number;
+          deadline?: string | null;
+          details?: Json;
+          approved_at?: string | null;
+          approval_reason?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          amount?: number;
-          approval_reason?: string | null;
-          approved_at?: string | null;
-          created_at?: string;
-          created_by?: string;
-          currency?: string;
-          deadline?: string | null;
-          details?: NonNullable<Json>;
-          estimated_minutes?: number;
           id?: string;
-          name?: string;
-          project_id?: string;
-          status?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          project_id?: string;
+          name?: string;
+          status?: string;
+          currency?: string;
+          amount?: number;
+          estimated_minutes?: number;
+          deadline?: string | null;
+          details?: Json;
+          approved_at?: string | null;
+          approval_reason?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "project_change_requests_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "project_change_requests_created_by_fkey";
             columns: ["created_by"];
@@ -1892,67 +1917,52 @@ export type Database = {
             referencedRelation: "projects";
             referencedColumns: ["id", "workspace_id"];
           },
-          {
-            foreignKeyName: "project_change_requests_workspace_id_fkey";
-            columns: ["workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
-          },
         ];
       };
       project_milestones: {
         Row: {
+          id: string;
+          workspace_id: string;
+          project_id: string;
+          title: string;
+          description: string;
+          status: string;
+          weight: number;
+          due_date: string | null;
+          position: number;
           completed_at: string | null;
           created_at: string;
-          description: string;
-          due_date: string | null;
-          id: string;
-          position: number;
-          project_id: string;
-          status: string;
-          title: string;
           updated_at: string;
-          weight: number;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
+          id?: string;
+          workspace_id: string;
+          project_id: string;
+          title: string;
+          description?: string;
+          status?: string;
+          weight?: number;
+          due_date?: string | null;
+          position?: number;
           completed_at?: string | null;
           created_at?: string;
-          description?: string;
-          due_date?: string | null;
-          id?: string;
-          position?: number;
-          project_id: string;
-          status?: string;
-          title: string;
           updated_at?: string;
-          weight?: number;
-          workspace_id: string;
         };
         Update: {
+          id?: string;
+          workspace_id?: string;
+          project_id?: string;
+          title?: string;
+          description?: string;
+          status?: string;
+          weight?: number;
+          due_date?: string | null;
+          position?: number;
           completed_at?: string | null;
           created_at?: string;
-          description?: string;
-          due_date?: string | null;
-          id?: string;
-          position?: number;
-          project_id?: string;
-          status?: string;
-          title?: string;
           updated_at?: string;
-          weight?: number;
-          workspace_id?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "project_milestones_project_id_workspace_id_fkey";
-            columns: ["project_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "projects";
-            referencedColumns: ["id", "workspace_id"];
-          },
           {
             foreignKeyName: "project_milestones_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -1960,77 +1970,97 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "project_milestones_project_id_workspace_id_fkey";
+            columns: ["project_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id", "workspace_id"];
+          },
         ];
       };
       projects: {
         Row: {
-          archived_at: string | null;
-          base_contract_value: number | null;
-          category: string;
-          client_id: string | null;
-          completed_at: string | null;
-          contract_currency: string | null;
-          created_at: string;
-          created_by: string;
-          description: string;
           id: string;
-          kind: string;
+          workspace_id: string;
+          created_by: string;
           name: string;
-          notes: string;
-          priority: string;
-          quote_id: string | null;
-          start_date: string | null;
+          description: string;
+          category: string;
           status: string;
+          priority: string;
+          start_date: string | null;
           target_date: string | null;
+          completed_at: string | null;
+          archived_at: string | null;
+          notes: string;
+          created_at: string;
           updated_at: string;
-          workspace_id: string;
+          kind: string;
+          client_id: string | null;
+          quote_id: string | null;
+          contract_currency: string | null;
+          base_contract_value: number | null;
         };
-        ComputedFields: never;
         Insert: {
-          archived_at?: string | null;
-          base_contract_value?: number | null;
-          category?: string;
-          client_id?: string | null;
-          completed_at?: string | null;
-          contract_currency?: string | null;
-          created_at?: string;
-          created_by?: string;
-          description?: string;
           id?: string;
-          kind?: string;
-          name: string;
-          notes?: string;
-          priority?: string;
-          quote_id?: string | null;
-          start_date?: string | null;
-          status?: string;
-          target_date?: string | null;
-          updated_at?: string;
           workspace_id: string;
+          created_by?: string;
+          name: string;
+          description?: string;
+          category?: string;
+          status?: string;
+          priority?: string;
+          start_date?: string | null;
+          target_date?: string | null;
+          completed_at?: string | null;
+          archived_at?: string | null;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+          kind?: string;
+          client_id?: string | null;
+          quote_id?: string | null;
+          contract_currency?: string | null;
+          base_contract_value?: number | null;
         };
         Update: {
-          archived_at?: string | null;
-          base_contract_value?: number | null;
-          category?: string;
-          client_id?: string | null;
-          completed_at?: string | null;
-          contract_currency?: string | null;
-          created_at?: string;
-          created_by?: string;
-          description?: string;
           id?: string;
-          kind?: string;
-          name?: string;
-          notes?: string;
-          priority?: string;
-          quote_id?: string | null;
-          start_date?: string | null;
-          status?: string;
-          target_date?: string | null;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          name?: string;
+          description?: string;
+          category?: string;
+          status?: string;
+          priority?: string;
+          start_date?: string | null;
+          target_date?: string | null;
+          completed_at?: string | null;
+          archived_at?: string | null;
+          notes?: string;
+          created_at?: string;
+          updated_at?: string;
+          kind?: string;
+          client_id?: string | null;
+          quote_id?: string | null;
+          contract_currency?: string | null;
+          base_contract_value?: number | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "projects_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "projects_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "project_client_scope";
             columns: ["client_id", "workspace_id"];
@@ -2045,62 +2075,40 @@ export type Database = {
             referencedRelation: "commercial_documents";
             referencedColumns: ["id", "workspace_id"];
           },
-          {
-            foreignKeyName: "projects_created_by_fkey";
-            columns: ["created_by"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "projects_workspace_id_fkey";
-            columns: ["workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
-          },
         ];
       };
       recurrence_exceptions: {
         Row: {
-          action: string;
-          created_at: string;
           id: string;
-          occurrence_key: string;
-          rescheduled_at: string | null;
-          rule_id: string;
-          updated_at: string;
           workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
+          rule_id: string;
+          occurrence_key: string;
           action: string;
-          created_at?: string;
+          rescheduled_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
           id?: string;
-          occurrence_key: string;
-          rescheduled_at?: string | null;
-          rule_id: string;
-          updated_at?: string;
           workspace_id: string;
+          rule_id: string;
+          occurrence_key: string;
+          action: string;
+          rescheduled_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          action?: string;
-          created_at?: string;
           id?: string;
-          occurrence_key?: string;
-          rescheduled_at?: string | null;
-          rule_id?: string;
-          updated_at?: string;
           workspace_id?: string;
+          rule_id?: string;
+          occurrence_key?: string;
+          action?: string;
+          rescheduled_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "recurrence_exceptions_rule_id_workspace_id_fkey";
-            columns: ["rule_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "recurrence_rules";
-            referencedColumns: ["id", "workspace_id"];
-          },
           {
             foreignKeyName: "recurrence_exceptions_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -2108,62 +2116,75 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "recurrence_exceptions_rule_id_workspace_id_fkey";
+            columns: ["rule_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "recurrence_rules";
+            referencedColumns: ["id", "workspace_id"];
+          },
         ];
       };
       recurrence_rules: {
         Row: {
-          archived_at: string | null;
-          config: NonNullable<Json>;
-          created_at: string;
-          created_by: string;
-          enabled: boolean;
-          failure_count: number;
-          generated_count: number;
           id: string;
-          last_error: string | null;
-          next_date: string | null;
-          project_id: string | null;
-          retry_at: string | null;
-          template: NonNullable<Json>;
-          updated_at: string;
           workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          archived_at?: string | null;
-          config: NonNullable<Json>;
-          created_at?: string;
           created_by: string;
-          enabled?: boolean;
-          failure_count?: number;
-          generated_count?: number;
+          project_id: string | null;
+          template: Json;
+          config: Json;
+          enabled: boolean;
+          archived_at: string | null;
+          generated_count: number;
+          next_date: string | null;
+          failure_count: number;
+          retry_at: string | null;
+          last_error: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
           id?: string;
-          last_error?: string | null;
-          next_date?: string | null;
-          project_id?: string | null;
-          retry_at?: string | null;
-          template: NonNullable<Json>;
-          updated_at?: string;
           workspace_id: string;
+          created_by: string;
+          project_id?: string | null;
+          template: Json;
+          config: Json;
+          enabled?: boolean;
+          archived_at?: string | null;
+          generated_count?: number;
+          next_date?: string | null;
+          failure_count?: number;
+          retry_at?: string | null;
+          last_error?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          archived_at?: string | null;
-          config?: NonNullable<Json>;
-          created_at?: string;
-          created_by?: string;
-          enabled?: boolean;
-          failure_count?: number;
-          generated_count?: number;
           id?: string;
-          last_error?: string | null;
-          next_date?: string | null;
-          project_id?: string | null;
-          retry_at?: string | null;
-          template?: NonNullable<Json>;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          project_id?: string | null;
+          template?: Json;
+          config?: Json;
+          enabled?: boolean;
+          archived_at?: string | null;
+          generated_count?: number;
+          next_date?: string | null;
+          failure_count?: number;
+          retry_at?: string | null;
+          last_error?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "recurrence_rules_workspace_id_fkey";
+            columns: ["workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "recurrence_rules_created_by_fkey";
             columns: ["created_by"];
@@ -2178,93 +2199,113 @@ export type Database = {
             referencedRelation: "projects";
             referencedColumns: ["id", "workspace_id"];
           },
+        ];
+      };
+      reminder_events: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          user_id: string;
+          logical_key: string;
+          kind: string;
+          title: string;
+          detail: string;
+          href: string;
+          task_id: string | null;
+          project_id: string | null;
+          milestone_id: string | null;
+          plan_id: string | null;
+          task_epoch: number | null;
+          score: number;
+          status: string;
+          scheduled_at: string;
+          delivered_at: string | null;
+          read_at: string | null;
+          snoozed_until: string | null;
+          browser_claimed_at: string | null;
+          expires_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
+          user_id: string;
+          logical_key: string;
+          kind: string;
+          title: string;
+          detail: string;
+          href: string;
+          task_id?: string | null;
+          project_id?: string | null;
+          milestone_id?: string | null;
+          plan_id?: string | null;
+          task_epoch?: number | null;
+          score?: number;
+          status?: string;
+          scheduled_at: string;
+          delivered_at?: string | null;
+          read_at?: string | null;
+          snoozed_until?: string | null;
+          browser_claimed_at?: string | null;
+          expires_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string;
+          user_id?: string;
+          logical_key?: string;
+          kind?: string;
+          title?: string;
+          detail?: string;
+          href?: string;
+          task_id?: string | null;
+          project_id?: string | null;
+          milestone_id?: string | null;
+          plan_id?: string | null;
+          task_epoch?: number | null;
+          score?: number;
+          status?: string;
+          scheduled_at?: string;
+          delivered_at?: string | null;
+          read_at?: string | null;
+          snoozed_until?: string | null;
+          browser_claimed_at?: string | null;
+          expires_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
           {
-            foreignKeyName: "recurrence_rules_workspace_id_fkey";
+            foreignKeyName: "reminder_events_workspace_id_fkey";
             columns: ["workspace_id"];
             isOneToOne: false;
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
-        ];
-      };
-      reminder_events: {
-        Row: {
-          browser_claimed_at: string | null;
-          created_at: string;
-          delivered_at: string | null;
-          detail: string;
-          expires_at: string | null;
-          href: string;
-          id: string;
-          kind: string;
-          logical_key: string;
-          milestone_id: string | null;
-          plan_id: string | null;
-          project_id: string | null;
-          read_at: string | null;
-          scheduled_at: string;
-          score: number;
-          snoozed_until: string | null;
-          status: string;
-          task_epoch: number | null;
-          task_id: string | null;
-          title: string;
-          updated_at: string;
-          user_id: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          browser_claimed_at?: string | null;
-          created_at?: string;
-          delivered_at?: string | null;
-          detail: string;
-          expires_at?: string | null;
-          href: string;
-          id?: string;
-          kind: string;
-          logical_key: string;
-          milestone_id?: string | null;
-          plan_id?: string | null;
-          project_id?: string | null;
-          read_at?: string | null;
-          scheduled_at: string;
-          score?: number;
-          snoozed_until?: string | null;
-          status?: string;
-          task_epoch?: number | null;
-          task_id?: string | null;
-          title: string;
-          updated_at?: string;
-          user_id: string;
-          workspace_id: string;
-        };
-        Update: {
-          browser_claimed_at?: string | null;
-          created_at?: string;
-          delivered_at?: string | null;
-          detail?: string;
-          expires_at?: string | null;
-          href?: string;
-          id?: string;
-          kind?: string;
-          logical_key?: string;
-          milestone_id?: string | null;
-          plan_id?: string | null;
-          project_id?: string | null;
-          read_at?: string | null;
-          scheduled_at?: string;
-          score?: number;
-          snoozed_until?: string | null;
-          status?: string;
-          task_epoch?: number | null;
-          task_id?: string | null;
-          title?: string;
-          updated_at?: string;
-          user_id?: string;
-          workspace_id?: string;
-        };
-        Relationships: [
+          {
+            foreignKeyName: "reminder_events_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "reminder_events_task_id_workspace_id_fkey";
+            columns: ["task_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "tasks";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "reminder_events_project_id_workspace_id_fkey";
+            columns: ["project_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id", "workspace_id"];
+          },
           {
             foreignKeyName: "reminder_events_milestone_id_workspace_id_fkey";
             columns: ["milestone_id", "workspace_id"];
@@ -2279,88 +2320,52 @@ export type Database = {
             referencedRelation: "daily_plans";
             referencedColumns: ["id", "workspace_id"];
           },
-          {
-            foreignKeyName: "reminder_events_project_id_workspace_id_fkey";
-            columns: ["project_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "projects";
-            referencedColumns: ["id", "workspace_id"];
-          },
-          {
-            foreignKeyName: "reminder_events_task_id_workspace_id_fkey";
-            columns: ["task_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "tasks";
-            referencedColumns: ["id", "workspace_id"];
-          },
-          {
-            foreignKeyName: "reminder_events_user_id_fkey";
-            columns: ["user_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "reminder_events_workspace_id_fkey";
-            columns: ["workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
-          },
         ];
       };
       reminder_state: {
         Row: {
-          action: string;
-          created_at: string;
           id: string;
-          project_id: string | null;
+          workspace_id: string;
+          user_id: string;
           reminder_key: string;
           task_id: string | null;
-          until_at: string;
-          updated_at: string;
-          user_id: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
+          project_id: string | null;
           action: string;
-          created_at?: string;
+          until_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
           id?: string;
-          project_id?: string | null;
+          workspace_id: string;
+          user_id: string;
           reminder_key: string;
           task_id?: string | null;
+          project_id?: string | null;
+          action: string;
           until_at: string;
+          created_at?: string;
           updated_at?: string;
-          user_id: string;
-          workspace_id: string;
         };
         Update: {
-          action?: string;
-          created_at?: string;
           id?: string;
-          project_id?: string | null;
+          workspace_id?: string;
+          user_id?: string;
           reminder_key?: string;
           task_id?: string | null;
+          project_id?: string | null;
+          action?: string;
           until_at?: string;
+          created_at?: string;
           updated_at?: string;
-          user_id?: string;
-          workspace_id?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "reminder_state_project_id_workspace_id_fkey";
-            columns: ["project_id", "workspace_id"];
+            foreignKeyName: "reminder_state_workspace_id_fkey";
+            columns: ["workspace_id"];
             isOneToOne: false;
-            referencedRelation: "projects";
-            referencedColumns: ["id", "workspace_id"];
-          },
-          {
-            foreignKeyName: "reminder_state_task_id_workspace_id_fkey";
-            columns: ["task_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "tasks";
-            referencedColumns: ["id", "workspace_id"];
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "reminder_state_user_id_fkey";
@@ -2370,66 +2375,65 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "reminder_state_workspace_id_fkey";
-            columns: ["workspace_id"];
+            foreignKeyName: "reminder_state_task_id_workspace_id_fkey";
+            columns: ["task_id", "workspace_id"];
             isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
+            referencedRelation: "tasks";
+            referencedColumns: ["id", "workspace_id"];
+          },
+          {
+            foreignKeyName: "reminder_state_project_id_workspace_id_fkey";
+            columns: ["project_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id", "workspace_id"];
           },
         ];
       };
       service_catalog: {
         Row: {
-          active: boolean;
+          id: string;
+          workspace_id: string;
+          created_by: string;
+          name: string;
+          category: string;
+          billing_model: string;
+          currency: string;
           amount: number | null;
-          billing_model: string;
-          category: string;
+          active: boolean;
+          details: Json;
           created_at: string;
-          created_by: string;
-          currency: string;
-          details: NonNullable<Json>;
-          id: string;
-          name: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          active?: boolean;
-          amount?: number | null;
-          billing_model: string;
-          category: string;
-          created_at?: string;
-          created_by: string;
-          currency: string;
-          details?: NonNullable<Json>;
           id: string;
-          name: string;
-          updated_at?: string;
           workspace_id: string;
+          created_by: string;
+          name: string;
+          category: string;
+          billing_model: string;
+          currency: string;
+          amount?: number | null;
+          active?: boolean;
+          details?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          active?: boolean;
-          amount?: number | null;
-          billing_model?: string;
-          category?: string;
-          created_at?: string;
-          created_by?: string;
-          currency?: string;
-          details?: NonNullable<Json>;
           id?: string;
-          name?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          name?: string;
+          category?: string;
+          billing_model?: string;
+          currency?: string;
+          amount?: number | null;
+          active?: boolean;
+          details?: Json;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "service_catalog_created_by_fkey";
-            columns: ["created_by"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "service_catalog_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -2437,51 +2441,50 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "service_catalog_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
       };
       subtasks: {
         Row: {
+          id: string;
+          workspace_id: string;
+          task_id: string;
+          title: string;
+          position: number;
+          is_completed: boolean;
           completed_at: string | null;
           created_at: string;
-          id: string;
-          is_completed: boolean;
-          position: number;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
           task_id: string;
           title: string;
-          updated_at: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
+          position: number;
+          is_completed?: boolean;
           completed_at?: string | null;
           created_at?: string;
-          id?: string;
-          is_completed?: boolean;
-          position: number;
-          task_id: string;
-          title: string;
           updated_at?: string;
-          workspace_id: string;
         };
         Update: {
-          completed_at?: string | null;
-          created_at?: string;
           id?: string;
-          is_completed?: boolean;
-          position?: number;
+          workspace_id?: string;
           task_id?: string;
           title?: string;
+          position?: number;
+          is_completed?: boolean;
+          completed_at?: string | null;
+          created_at?: string;
           updated_at?: string;
-          workspace_id?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "subtasks_task_id_workspace_id_fkey";
-            columns: ["task_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "tasks";
-            referencedColumns: ["id", "workspace_id"];
-          },
           {
             foreignKeyName: "subtasks_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -2489,47 +2492,53 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "subtasks_task_id_workspace_id_fkey";
+            columns: ["task_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "tasks";
+            referencedColumns: ["id", "workspace_id"];
+          },
         ];
       };
       task_intelligence: {
         Row: {
-          created_at: string;
           id: string;
-          milestone_id: string | null;
-          needs_review: boolean;
+          workspace_id: string;
+          task_id: string;
           pinned: boolean;
-          task_id: string;
+          needs_review: boolean;
+          milestone_id: string | null;
+          created_at: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          created_at?: string;
           id?: string;
-          milestone_id?: string | null;
-          needs_review?: boolean;
-          pinned?: boolean;
-          task_id: string;
-          updated_at?: string;
           workspace_id: string;
+          task_id: string;
+          pinned?: boolean;
+          needs_review?: boolean;
+          milestone_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          created_at?: string;
           id?: string;
-          milestone_id?: string | null;
-          needs_review?: boolean;
-          pinned?: boolean;
-          task_id?: string;
-          updated_at?: string;
           workspace_id?: string;
+          task_id?: string;
+          pinned?: boolean;
+          needs_review?: boolean;
+          milestone_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "task_intelligence_milestone_id_workspace_id_fkey";
-            columns: ["milestone_id", "workspace_id"];
+            foreignKeyName: "task_intelligence_workspace_id_fkey";
+            columns: ["workspace_id"];
             isOneToOne: false;
-            referencedRelation: "project_milestones";
-            referencedColumns: ["id", "workspace_id"];
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "task_intelligence_task_id_workspace_id_fkey";
@@ -2539,112 +2548,111 @@ export type Database = {
             referencedColumns: ["id", "workspace_id"];
           },
           {
-            foreignKeyName: "task_intelligence_workspace_id_fkey";
-            columns: ["workspace_id"];
+            foreignKeyName: "task_intelligence_milestone_id_workspace_id_fkey";
+            columns: ["milestone_id", "workspace_id"];
             isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
+            referencedRelation: "project_milestones";
+            referencedColumns: ["id", "workspace_id"];
           },
         ];
       };
       tasks: {
         Row: {
-          archived_at: string | null;
-          assigned_to: string | null;
-          category: string;
-          completed_at: string | null;
-          created_at: string;
-          created_by: string;
-          description: string;
-          due_at: string | null;
-          due_date: string | null;
-          estimated_minutes: number;
           id: string;
-          notification_epoch: number;
+          workspace_id: string;
+          created_by: string;
+          project_id: string | null;
+          assigned_to: string | null;
+          title: string;
+          description: string;
+          status: string;
+          priority: string;
+          due_date: string | null;
+          due_at: string | null;
+          estimated_minutes: number;
+          category: string;
+          tags: string[];
+          repeat: string;
+          visibility: string;
+          completed_at: string | null;
+          archived_at: string | null;
+          created_at: string;
+          updated_at: string;
+          recurrence_rule_id: string | null;
           occurrence_key: string | null;
           original_scheduled_at: string | null;
-          priority: string;
-          project_id: string | null;
-          recurrence_rule_id: string | null;
-          repeat: string;
-          status: string;
-          tags: string[];
-          title: string;
-          updated_at: string;
-          visibility: string;
-          workspace_id: string;
+          notification_epoch: number;
         };
-        ComputedFields: never;
         Insert: {
-          archived_at?: string | null;
-          assigned_to?: string | null;
-          category?: string;
-          completed_at?: string | null;
-          created_at?: string;
-          created_by?: string;
-          description?: string;
-          due_at?: string | null;
-          due_date?: string | null;
-          estimated_minutes?: number;
           id?: string;
-          notification_epoch?: number;
+          workspace_id: string;
+          created_by?: string;
+          project_id?: string | null;
+          assigned_to?: string | null;
+          title: string;
+          description?: string;
+          status?: string;
+          priority?: string;
+          due_date?: string | null;
+          due_at?: string | null;
+          estimated_minutes?: number;
+          category?: string;
+          tags?: string[];
+          repeat?: string;
+          visibility?: string;
+          completed_at?: string | null;
+          archived_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          recurrence_rule_id?: string | null;
           occurrence_key?: string | null;
           original_scheduled_at?: string | null;
-          priority?: string;
-          project_id?: string | null;
-          recurrence_rule_id?: string | null;
-          repeat?: string;
-          status?: string;
-          tags?: string[];
-          title: string;
-          updated_at?: string;
-          visibility?: string;
-          workspace_id: string;
+          notification_epoch?: number;
         };
         Update: {
-          archived_at?: string | null;
-          assigned_to?: string | null;
-          category?: string;
-          completed_at?: string | null;
-          created_at?: string;
-          created_by?: string;
-          description?: string;
-          due_at?: string | null;
-          due_date?: string | null;
-          estimated_minutes?: number;
           id?: string;
-          notification_epoch?: number;
+          workspace_id?: string;
+          created_by?: string;
+          project_id?: string | null;
+          assigned_to?: string | null;
+          title?: string;
+          description?: string;
+          status?: string;
+          priority?: string;
+          due_date?: string | null;
+          due_at?: string | null;
+          estimated_minutes?: number;
+          category?: string;
+          tags?: string[];
+          repeat?: string;
+          visibility?: string;
+          completed_at?: string | null;
+          archived_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+          recurrence_rule_id?: string | null;
           occurrence_key?: string | null;
           original_scheduled_at?: string | null;
-          priority?: string;
-          project_id?: string | null;
-          recurrence_rule_id?: string | null;
-          repeat?: string;
-          status?: string;
-          tags?: string[];
-          title?: string;
-          updated_at?: string;
-          visibility?: string;
-          workspace_id?: string;
+          notification_epoch?: number;
         };
         Relationships: [
           {
-            foreignKeyName: "task_recurrence_scope";
-            columns: ["recurrence_rule_id", "workspace_id"];
+            foreignKeyName: "tasks_workspace_id_fkey";
+            columns: ["workspace_id"];
             isOneToOne: false;
-            referencedRelation: "recurrence_rules";
-            referencedColumns: ["id", "workspace_id"];
-          },
-          {
-            foreignKeyName: "tasks_assigned_to_fkey";
-            columns: ["assigned_to"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
+            referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
           {
             foreignKeyName: "tasks_created_by_fkey";
             columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tasks_assigned_to_fkey";
+            columns: ["assigned_to"];
             isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
@@ -2657,42 +2665,41 @@ export type Database = {
             referencedColumns: ["id", "workspace_id"];
           },
           {
-            foreignKeyName: "tasks_workspace_id_fkey";
-            columns: ["workspace_id"];
+            foreignKeyName: "task_recurrence_scope";
+            columns: ["recurrence_rule_id", "workspace_id"];
             isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
+            referencedRelation: "recurrence_rules";
+            referencedColumns: ["id", "workspace_id"];
           },
         ];
       };
       user_preferences: {
         Row: {
+          user_id: string;
+          workspace_id: string;
+          values: Json;
           created_at: string;
           updated_at: string;
-          user_id: string;
-          values: NonNullable<Json>;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
+          user_id: string;
+          workspace_id: string;
+          values?: Json;
           created_at?: string;
           updated_at?: string;
-          user_id: string;
-          values?: NonNullable<Json>;
-          workspace_id: string;
         };
         Update: {
+          user_id?: string;
+          workspace_id?: string;
+          values?: Json;
           created_at?: string;
           updated_at?: string;
-          user_id?: string;
-          values?: NonNullable<Json>;
-          workspace_id?: string;
         };
         Relationships: [
           {
             foreignKeyName: "user_preferences_user_id_fkey";
             columns: ["user_id"];
-            isOneToOne: true;
+            isOneToOne: false;
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
@@ -2707,47 +2714,39 @@ export type Database = {
       };
       workflow_action_executions: {
         Row: {
-          action_index: number;
-          action_type: string;
-          created_at: string;
           id: string;
-          result_id: string | null;
-          run_id: string;
-          status: string;
-          updated_at: string;
           workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
+          run_id: string;
           action_index: number;
           action_type: string;
-          created_at?: string;
-          id?: string;
-          result_id?: string | null;
-          run_id: string;
+          result_id: string | null;
           status: string;
-          updated_at?: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
           workspace_id: string;
+          run_id: string;
+          action_index: number;
+          action_type: string;
+          result_id?: string | null;
+          status: string;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
+          id?: string;
+          workspace_id?: string;
+          run_id?: string;
           action_index?: number;
           action_type?: string;
-          created_at?: string;
-          id?: string;
           result_id?: string | null;
-          run_id?: string;
           status?: string;
+          created_at?: string;
           updated_at?: string;
-          workspace_id?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "workflow_action_executions_run_id_workspace_id_fkey";
-            columns: ["run_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workflow_runs";
-            referencedColumns: ["id", "workspace_id"];
-          },
           {
             foreignKeyName: "workflow_action_executions_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -2755,69 +2754,68 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "workflow_action_executions_run_id_workspace_id_fkey";
+            columns: ["run_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workflow_runs";
+            referencedColumns: ["id", "workspace_id"];
+          },
         ];
       };
       workflow_events: {
         Row: {
-          created_at: string;
-          depth: number;
           id: string;
-          kind: string;
-          occurred_at: string;
-          origin: string;
-          payload: NonNullable<Json>;
-          processed_at: string | null;
-          project_id: string | null;
+          workspace_id: string;
           source_key: string;
+          kind: string;
           subject_id: string | null;
           subject_type: string;
+          project_id: string | null;
           target_rule_id: string | null;
-          updated_at: string;
-          workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          depth?: number;
-          id?: string;
-          kind: string;
-          occurred_at?: string;
+          payload: Json;
           origin: string;
-          payload?: NonNullable<Json>;
-          processed_at?: string | null;
-          project_id?: string | null;
+          depth: number;
+          occurred_at: string;
+          processed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
           source_key: string;
+          kind: string;
           subject_id?: string | null;
           subject_type: string;
+          project_id?: string | null;
           target_rule_id?: string | null;
+          payload?: Json;
+          origin: string;
+          depth?: number;
+          occurred_at?: string;
+          processed_at?: string | null;
+          created_at?: string;
           updated_at?: string;
-          workspace_id: string;
         };
         Update: {
-          created_at?: string;
-          depth?: number;
           id?: string;
-          kind?: string;
-          occurred_at?: string;
-          origin?: string;
-          payload?: NonNullable<Json>;
-          processed_at?: string | null;
-          project_id?: string | null;
+          workspace_id?: string;
           source_key?: string;
+          kind?: string;
           subject_id?: string | null;
           subject_type?: string;
+          project_id?: string | null;
           target_rule_id?: string | null;
+          payload?: Json;
+          origin?: string;
+          depth?: number;
+          occurred_at?: string;
+          processed_at?: string | null;
+          created_at?: string;
           updated_at?: string;
-          workspace_id?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "workflow_events_target_rule_id_workspace_id_fkey";
-            columns: ["target_rule_id", "workspace_id"];
-            isOneToOne: false;
-            referencedRelation: "workflow_rules";
-            referencedColumns: ["id", "workspace_id"];
-          },
           {
             foreignKeyName: "workflow_events_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -2825,51 +2823,50 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "workflow_events_target_rule_id_workspace_id_fkey";
+            columns: ["target_rule_id", "workspace_id"];
+            isOneToOne: false;
+            referencedRelation: "workflow_rules";
+            referencedColumns: ["id", "workspace_id"];
+          },
         ];
       };
       workflow_rules: {
         Row: {
-          activated_at: string;
-          config: NonNullable<Json>;
-          created_at: string;
-          created_by: string;
-          enabled: boolean;
           id: string;
-          name: string;
-          updated_at: string;
           workspace_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          activated_at?: string;
-          config: NonNullable<Json>;
-          created_at?: string;
           created_by: string;
-          enabled?: boolean;
-          id?: string;
           name: string;
-          updated_at?: string;
+          config: Json;
+          enabled: boolean;
+          activated_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
           workspace_id: string;
+          created_by: string;
+          name: string;
+          config: Json;
+          enabled?: boolean;
+          activated_at?: string;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          activated_at?: string;
-          config?: NonNullable<Json>;
-          created_at?: string;
-          created_by?: string;
-          enabled?: boolean;
           id?: string;
-          name?: string;
-          updated_at?: string;
           workspace_id?: string;
+          created_by?: string;
+          name?: string;
+          config?: Json;
+          enabled?: boolean;
+          activated_at?: string;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "workflow_rules_created_by_fkey";
-            columns: ["created_by"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "workflow_rules_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -2877,68 +2874,74 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "workflow_rules_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
       };
       workflow_runs: {
         Row: {
-          action_count: number;
-          attempts: number;
-          created_at: string;
-          event_id: string | null;
-          finished_at: string | null;
           id: string;
-          reason: string | null;
-          retry_at: string | null;
+          workspace_id: string;
           rule_id: string;
+          event_id: string | null;
           source_key: string;
-          started_at: string;
+          trigger_kind: string;
           status: string;
-          trigger_kind: string;
+          attempts: number;
+          reason: string | null;
+          action_count: number;
+          started_at: string;
+          finished_at: string | null;
+          retry_at: string | null;
+          created_at: string;
           updated_at: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          action_count?: number;
-          attempts?: number;
-          created_at?: string;
-          event_id?: string | null;
-          finished_at?: string | null;
           id?: string;
-          reason?: string | null;
-          retry_at?: string | null;
-          rule_id: string;
-          source_key: string;
-          started_at?: string;
-          status?: string;
-          trigger_kind: string;
-          updated_at?: string;
           workspace_id: string;
+          rule_id: string;
+          event_id?: string | null;
+          source_key: string;
+          trigger_kind: string;
+          status?: string;
+          attempts?: number;
+          reason?: string | null;
+          action_count?: number;
+          started_at?: string;
+          finished_at?: string | null;
+          retry_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Update: {
-          action_count?: number;
-          attempts?: number;
-          created_at?: string;
-          event_id?: string | null;
-          finished_at?: string | null;
           id?: string;
-          reason?: string | null;
-          retry_at?: string | null;
-          rule_id?: string;
-          source_key?: string;
-          started_at?: string;
-          status?: string;
-          trigger_kind?: string;
-          updated_at?: string;
           workspace_id?: string;
+          rule_id?: string;
+          event_id?: string | null;
+          source_key?: string;
+          trigger_kind?: string;
+          status?: string;
+          attempts?: number;
+          reason?: string | null;
+          action_count?: number;
+          started_at?: string;
+          finished_at?: string | null;
+          retry_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "workflow_runs_event_id_workspace_id_fkey";
-            columns: ["event_id", "workspace_id"];
+            foreignKeyName: "workflow_runs_workspace_id_fkey";
+            columns: ["workspace_id"];
             isOneToOne: false;
-            referencedRelation: "workflow_events";
-            referencedColumns: ["id", "workspace_id"];
+            referencedRelation: "workspaces";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "workflow_runs_rule_id_workspace_id_fkey";
@@ -2948,51 +2951,43 @@ export type Database = {
             referencedColumns: ["id", "workspace_id"];
           },
           {
-            foreignKeyName: "workflow_runs_workspace_id_fkey";
-            columns: ["workspace_id"];
+            foreignKeyName: "workflow_runs_event_id_workspace_id_fkey";
+            columns: ["event_id", "workspace_id"];
             isOneToOne: false;
-            referencedRelation: "workspaces";
-            referencedColumns: ["id"];
+            referencedRelation: "workflow_events";
+            referencedColumns: ["id", "workspace_id"];
           },
         ];
       };
       workspace_memberships: {
         Row: {
-          created_at: string;
           id: string;
+          workspace_id: string;
+          user_id: string;
           role: string;
           status: string;
+          created_at: string;
           updated_at: string;
-          user_id: string;
-          workspace_id: string;
         };
-        ComputedFields: never;
         Insert: {
-          created_at?: string;
           id?: string;
+          workspace_id: string;
+          user_id: string;
           role: string;
           status?: string;
+          created_at?: string;
           updated_at?: string;
-          user_id: string;
-          workspace_id: string;
         };
         Update: {
-          created_at?: string;
           id?: string;
+          workspace_id?: string;
+          user_id?: string;
           role?: string;
           status?: string;
+          created_at?: string;
           updated_at?: string;
-          user_id?: string;
-          workspace_id?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "workspace_memberships_user_id_fkey";
-            columns: ["user_id"];
-            isOneToOne: false;
-            referencedRelation: "profiles";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "workspace_memberships_workspace_id_fkey";
             columns: ["workspace_id"];
@@ -3000,38 +2995,44 @@ export type Database = {
             referencedRelation: "workspaces";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "workspace_memberships_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
         ];
       };
       workspaces: {
         Row: {
-          created_at: string;
-          data_revision: number;
           id: string;
-          name: string;
           owner_id: string;
+          name: string;
           slug: string;
           type: string;
+          data_revision: number;
+          created_at: string;
           updated_at: string;
         };
-        ComputedFields: never;
         Insert: {
-          created_at?: string;
-          data_revision?: number;
           id?: string;
-          name: string;
           owner_id: string;
+          name: string;
           slug: string;
           type?: string;
+          data_revision?: number;
+          created_at?: string;
           updated_at?: string;
         };
         Update: {
-          created_at?: string;
-          data_revision?: number;
           id?: string;
-          name?: string;
           owner_id?: string;
+          name?: string;
           slug?: string;
           type?: string;
+          data_revision?: number;
+          created_at?: string;
           updated_at?: string;
         };
         Relationships: [
@@ -3045,73 +3046,71 @@ export type Database = {
         ];
       };
     };
-    Views: {
-      [_ in never]: never;
-    };
+    Views: { [_ in never]: never };
     Functions: {
       hamid_approve_intelligence: {
         Args: {
-          p_command: Json;
-          p_feature: string;
-          p_operation: string;
-          p_revision: number;
           p_workspace: string;
+          p_revision: number;
+          p_operation: string;
+          p_feature: string;
+          p_command: Json;
         };
         Returns: Json;
       };
       hamid_business_command: {
         Args: {
-          p_command: Json;
-          p_operation: string;
-          p_revision: number;
           p_workspace: string;
+          p_revision: number;
+          p_operation: string;
+          p_command: Json;
         };
         Returns: Json;
       };
       hamid_business_copilot: {
-        Args: { p_message?: string; p_workspace: string };
+        Args: { p_workspace: string; p_message?: string };
         Returns: Json;
       };
       hamid_business_read: {
         Args: {
-          p_filters?: Json;
+          p_workspace: string;
+          p_resource: string;
           p_id?: string;
           p_page?: number;
           p_query?: string;
-          p_resource: string;
+          p_filters?: Json;
           p_sort?: string;
-          p_workspace: string;
         };
         Returns: Json;
       };
       hamid_commit_workspace: {
         Args: {
+          p_workspace: string;
+          p_revision: number;
+          p_operation: string;
           p_changes: Json;
           p_kind?: string;
-          p_operation: string;
-          p_revision: number;
-          p_workspace: string;
         };
         Returns: Json;
       };
       hamid_focus_transition: {
         Args: {
+          p_workspace: string;
           p_action: string;
           p_operation: string;
-          p_planned?: number;
           p_session?: string;
           p_task?: string;
-          p_workspace: string;
+          p_planned?: number;
         };
         Returns: Json;
       };
       hamid_import_workspace: {
         Args: {
-          p_changes: Json;
-          p_operation: string;
-          p_revision: number;
-          p_sessions?: Json;
           p_workspace: string;
+          p_revision: number;
+          p_operation: string;
+          p_changes: Json;
+          p_sessions?: Json;
         };
         Returns: Json;
       };
@@ -3120,205 +3119,88 @@ export type Database = {
         Returns: Json;
       };
       hamid_intelligence_snapshot: {
-        Args: { p_revision: number; p_workspace: string };
+        Args: { p_workspace: string; p_revision: number };
+        Returns: Json;
+      };
+      hamid_mobile_device_command: {
+        Args: {
+          p_workspace: string;
+          p_installation: string;
+          p_action: string;
+          p_token?: string;
+          p_platform?: string;
+        };
         Returns: Json;
       };
       hamid_notification_command: {
         Args: {
-          p_command: Json;
-          p_operation: string;
-          p_revision: number;
           p_workspace: string;
+          p_revision: number;
+          p_operation: string;
+          p_command: Json;
         };
         Returns: Json;
       };
       hamid_planner_command: {
         Args: {
-          p_command: Json;
-          p_operation: string;
-          p_revision: number;
           p_workspace: string;
+          p_revision: number;
+          p_operation: string;
+          p_command: Json;
         };
         Returns: Json;
       };
       hamid_provision_founder: {
-        Args: { p_display_name: string; p_user_id: string };
+        Args: { p_user_id: string; p_display_name: string };
         Returns: string;
       };
       hamid_recurrence_command: {
         Args: {
-          p_command: Json;
-          p_operation: string;
-          p_revision: number;
           p_workspace: string;
+          p_revision: number;
+          p_operation: string;
+          p_command: Json;
         };
         Returns: Json;
       };
       hamid_reflection_command: {
         Args: {
-          p_command: Json;
-          p_operation: string;
-          p_revision: number;
           p_workspace: string;
+          p_revision: number;
+          p_operation: string;
+          p_command: Json;
         };
         Returns: Json;
       };
       hamid_workflow_command: {
         Args: {
-          p_command: Json;
-          p_operation: string;
-          p_revision: number;
           p_workspace: string;
+          p_revision: number;
+          p_operation: string;
+          p_command: Json;
         };
         Returns: Json;
       };
       hamid_workflow_history: {
         Args: {
+          p_workspace: string;
           p_before?: string;
           p_before_id?: string;
           p_limit?: number;
-          p_workspace: string;
         };
         Returns: Json;
       };
       hamid_workspace_snapshot: {
         Args: {
+          p_workspace: string;
           p_after?: string;
           p_limit?: number;
           p_revision?: number;
-          p_workspace: string;
         };
         Returns: Json;
       };
     };
-    Enums: {
-      [_ in never]: never;
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
   };
 };
-
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
-
-type DefaultSchema = DatabaseWithoutInternals[Extract<
-  keyof Database,
-  "public"
->];
-
-export type Tables<
-  DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R;
-    }
-    ? R
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R;
-      }
-      ? R
-      : never
-    : never;
-
-export type TablesInsert<
-  DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I;
-    }
-    ? I
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I;
-      }
-      ? I
-      : never
-    : never;
-
-export type TablesUpdate<
-  DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U;
-    }
-    ? U
-    : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U;
-      }
-      ? U
-      : never
-    : never;
-
-export type Enums<
-  DefaultSchemaEnumNameOrOptions extends
-    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never;
-
-export type CompositeTypes<
-  PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
-  }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never;
-
-export const Constants = {
-  public: {
-    Enums: {},
-  },
-} as const;

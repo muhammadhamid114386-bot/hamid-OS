@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { nativeRequest } from "./native-auth";
 const requests = new Map<string, { count: number; until: number }>();
 export function token(password: string) {
   return createHmac("sha256", password)
@@ -46,7 +47,7 @@ export function guard(
       { error: "Unlock the private integrations in Settings.", locked: true },
       { status: 401 },
     );
-  if (req.method === "POST" && !sameOrigin(req))
+  if (req.method === "POST" && !sameOrigin(req) && !nativeRequest(req.headers))
     return NextResponse.json(
       { error: "This request origin is not allowed." },
       { status: 403 },

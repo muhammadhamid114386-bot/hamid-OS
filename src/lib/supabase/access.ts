@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { headers } from "next/headers";
+import { bearerToken } from "../native-auth";
 import { serverSupabase } from "./server";
 import { supabaseConfig } from "./config";
 export class WorkspaceError extends Error {
@@ -17,15 +19,24 @@ export type WorkspaceIdentity = {
   workspaceName: string;
   email: string;
   role: "founder";
+  timezone: string;
 };
 export const verifiedWorkspace = cache(async (): Promise<WorkspaceIdentity> => {
   if (!supabaseConfig())
     throw new WorkspaceError("Sign in is not available yet.");
+  const authorization = (await headers()).get("authorization");
+  const token = bearerToken(authorization);
+  if (authorization !== null && !token)
+    throw new WorkspaceError(
+      "Your session is not valid. Please sign in again.",
+      401,
+      "session",
+    );
   const client = await serverSupabase();
   const {
     data: { user },
     error,
-  } = await client.auth.getUser();
+  } = await client.auth.getUser(token ?? undefined);
   if (error || !user)
     throw new WorkspaceError(
       "Your session has expired. Please sign in again.",
@@ -59,5 +70,6 @@ export const verifiedWorkspace = cache(async (): Promise<WorkspaceIdentity> => {
     workspaceName: workspace.data.name,
     email: user.email ?? "",
     role: "founder",
+    timezone: profile.data.timezone ?? "Asia/Karachi",
   };
 });

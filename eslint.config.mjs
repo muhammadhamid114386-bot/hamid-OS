@@ -4,6 +4,12 @@ import ts from "eslint-config-next/typescript";
 export default defineConfig([
   ...next,
   ...ts,
-  globalIgnores([".next/**", "next-env.d.ts", "artifacts/**"]),
+  globalIgnores([
+    ".next/**",
+    "next-env.d.ts",
+    "artifacts/**",
+    "mobile/**",
+    ".tools/**",
+  ]),
   { rules: { "react-hooks/set-state-in-effect": "off" } },
 ]);

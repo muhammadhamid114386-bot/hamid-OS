@@ -9,3 +9,13 @@ playwright-report/
 artifacts/
 .hamid-private-access.txt
 .hamid-founder-login.txt
+.tools/
+mobile/android/
+mobile/ios/
+mobile/.expo/
+mobile/dist/
+mobile/builds/
+mobile/credentials.json
+*.keystore
+*.jks
+.vercel

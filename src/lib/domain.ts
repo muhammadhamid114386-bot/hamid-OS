@@ -116,6 +116,7 @@ export interface WorkspaceData {
     workspaceName: string;
     email: string;
     role: "founder";
+    timezone?: string;
   };
   revision?: number;
   serverNow?: string;
