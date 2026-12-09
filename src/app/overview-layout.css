@@ -365,7 +365,7 @@
     height: 68px;
     min-height: 0;
     padding: 7px 9px;
-    border-radius: 12px;
+    border-radius: 0;
   }
   .reference-shell.is-overview .metric-symbol {
     position: absolute;
@@ -395,18 +395,14 @@
     margin-top: 2px;
     line-height: 1.2;
   }
-  .reference-shell.is-overview .metric-spark {
-    height: 22px;
-    opacity: 0.48;
-  }
   .reference-shell.is-overview .productivity-panel {
     flex: 1;
     min-height: 104px;
     display: flex;
     flex-direction: column;
     margin-top: 8px;
-    padding: 7px 8px 5px;
-    border-radius: 13px;
+    padding: 7px 0 0;
+    border-radius: 0;
   }
   .reference-shell.is-overview .polished-overview h3 {
     font-size: 12px;
@@ -447,12 +443,12 @@
     inset: 0;
   }
   .reference-shell.is-overview .productivity-ring {
-    width: 64px;
-    height: 100%;
-    max-height: 70px;
+    width: 76px;
+    height: auto;
+    max-height: 76px;
   }
   .reference-shell.is-overview .productivity-ring strong {
-    font-size: 20px;
+    font-size: 18px;
   }
   .reference-shell.is-overview .productivity-ring span {
     font-size: 9px;
@@ -484,7 +480,7 @@
   .reference-shell.is-overview .today-focus {
     gap: 6px;
     padding: 7px;
-    border-radius: 12px;
+    border-radius: 8px;
     min-width: 0;
   }
   .reference-shell.is-overview .today-focus .gloss-icon {
@@ -898,13 +894,13 @@
     gap: 7px;
   }
   .reference-shell.is-overview .overview-metric {
-    min-height: 112px;
-    padding: 10px 8px 20px;
+    min-height: 0;
+    padding: 8px;
   }
   .reference-shell.is-overview .metric-symbol {
-    width: 24px;
-    height: 24px;
-    margin-bottom: 7px;
+    width: 18px;
+    height: 18px;
+    margin-bottom: 5px;
   }
   .reference-shell.is-overview .metric-label {
     font-size: 10px;
@@ -917,7 +913,7 @@
   }
   .reference-shell.is-overview .productivity-panel {
     margin-top: 12px;
-    padding: 12px 9px 8px;
+    padding: 12px 0 0;
   }
   .reference-shell.is-overview .flow-heading {
     gap: 9px;
@@ -1295,7 +1291,7 @@
   }
   .reference-shell.is-overview .productivity-panel {
     min-height: 82px;
-    padding: 5px 7px 4px;
+    padding: 5px 0 0;
     margin-top: 6px;
   }
   .reference-shell.is-overview .flow-tabs button {
@@ -1309,7 +1305,7 @@
     max-height: 56px;
   }
   .reference-shell.is-overview .productivity-ring strong {
-    font-size: 18px;
+    font-size: 16px;
   }
   .reference-shell.is-overview .overview-bottom {
     margin-top: 5px;

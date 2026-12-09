@@ -32,36 +32,6 @@ import {
 } from "@/lib/domain";
 
 type Window = "Today" | "Week" | "Month";
-function Sparkline({ values, id }: { values: number[]; id: string }) {
-  const maximum = Math.max(1, ...values);
-  const points = values.map(
-    (value, index) =>
-      `${(index * 100) / Math.max(1, values.length - 1)},${25 - (value / maximum) * 21}`,
-  );
-  return (
-    <svg
-      className="metric-spark"
-      viewBox="0 0 100 28"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={id} x2="0" y2="1">
-          <stop stopColor="currentColor" stopOpacity=".38" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={`M0 28 L${points.join(" L")} L100 28 Z`} fill={`url(#${id})`} />
-      <polyline
-        points={points.join(" ")}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
 
 export function TodayOverview({ featured }: { featured?: Task }) {
   const { data, now, setEditTask } = useWorkspace(),
@@ -79,16 +49,6 @@ export function TodayOverview({ featured }: { featured?: Task }) {
     ? Math.round((done / todayTasks.length) * 100)
     : 0;
   const focus = focusMinutes(data.sessions, today);
-  const history = Array.from({ length: 7 }, (_, i) => {
-    const day = shiftDate(today, i - 6),
-      tasks = data.tasks.filter((task) => task.due === day),
-      complete = tasks.filter((task) => task.status === "Done").length;
-    return {
-      complete,
-      focus: focusMinutes(data.sessions, day),
-      percent: tasks.length ? Math.round((complete / tasks.length) * 100) : 0,
-    };
-  });
   const values =
     window === "Today"
       ? Array.from({ length: 7 }, (_, i) => {
@@ -179,10 +139,6 @@ export function TodayOverview({ featured }: { featured?: Task }) {
           <span className="metric-note">
             {todayTasks.length - done} remaining
           </span>
-          <Sparkline
-            values={history.map((day) => day.complete)}
-            id={`${id}-tasks`}
-          />
         </div>
         <div className="overview-metric metric-focus">
           <span className="metric-symbol">
@@ -193,10 +149,6 @@ export function TodayOverview({ featured }: { featured?: Task }) {
             {Math.floor(focus / 60)}h {focus % 60}m
           </strong>
           <span className="metric-note">Logged today</span>
-          <Sparkline
-            values={history.map((day) => day.focus)}
-            id={`${id}-focus`}
-          />
         </div>
         <div className="overview-metric metric-productivity">
           <span className="metric-symbol">
@@ -205,10 +157,6 @@ export function TodayOverview({ featured }: { featured?: Task }) {
           <span className="metric-label">Productivity</span>
           <strong>{percent}%</strong>
           <span className="metric-note">Of tasks due</span>
-          <Sparkline
-            values={history.map((day) => day.percent)}
-            id={`${id}-productivity`}
-          />
         </div>
       </div>
       <div className="productivity-panel">
