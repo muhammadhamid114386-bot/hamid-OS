@@ -1,1 +1,1 @@
-export const softwareRelease = "Automatic updates are ready";
+export const softwareRelease = "Readability and update alerts are ready";

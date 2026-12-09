@@ -43,6 +43,13 @@ export async function configureNotifications() {
       sound: null,
       lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
     });
+  if (Platform.OS === "android")
+    await Notifications.setNotificationChannelAsync("app-updates", {
+      name: "App updates",
+      importance: AndroidImportance.DEFAULT,
+      sound: null,
+      lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
+    });
 }
 async function registerPush(
   data: WorkspaceData,
@@ -131,7 +138,7 @@ export async function enableReminders(data: WorkspaceData): Promise<string> {
     return "Local reminders enabled. Remote registration could not finish. Check your connection and try again.";
   }
   return registered
-    ? "Local reminders enabled. This device is also registered for remote notifications; delivery still needs verification."
+    ? "Reminders and update alerts are enabled. Send a test notification to check delivery on this device."
     : "Local reminders enabled. Remote notifications will be available after push setup.";
 }
 export function watchPushTokenChanges(data: WorkspaceData) {
@@ -213,9 +220,59 @@ export async function removeDeviceRegistration(online = true) {
 }
 export function safeNotificationHref(href: unknown) {
   return typeof href === "string" &&
-    /^\/(task\/[a-f0-9-]{36}|project\/[a-f0-9-]{36}|planner|notifications)$/.test(
+    /^\/(task\/[a-f0-9-]{36}|project\/[a-f0-9-]{36}|planner|notifications|updates)$/.test(
       href,
     )
     ? href
     : "/notifications";
+}
+export async function sendTestNotification(userId: string) {
+  if (!(await Notifications.getPermissionsAsync()).granted)
+    throw Error(
+      "Allow notifications in Android app settings before sending a test.",
+    );
+  if (
+    Platform.OS === "android" &&
+    (await Notifications.getNotificationChannelAsync("personal-reminders"))
+      ?.importance === AndroidImportance.NONE
+  )
+    throw Error(
+      "Turn on the Personal reminders channel in Android notification settings.",
+    );
+  const installation = await SecureStore.getItemAsync("hamid-installation");
+  if (!installation) throw Error("Enable device reminders first.");
+  const testId = Crypto.randomUUID();
+  let received!: () => void;
+  let timeout!: ReturnType<typeof setTimeout>;
+  const delivery = new Promise<void>((resolve, reject) => {
+    received = resolve;
+    timeout = setTimeout(
+      () =>
+        reject(
+          Error(
+            "The test has not arrived yet. Check Android notification settings and your connection, then try again.",
+          ),
+        ),
+      25000,
+    );
+  });
+  // Attach the rejection handler before the HTTP request so a slow request cannot leak it.
+  void delivery.catch(() => {});
+  const listener = Notifications.addNotificationReceivedListener(
+    (notification) => {
+      const data = notification.request.content.data;
+      if (data?.testId === testId && data?.userId === userId) received();
+    },
+  );
+  try {
+    await apiResponse("/api/mobile/devices", {
+      method: "POST",
+      body: JSON.stringify({ action: "test", installation, testId }),
+    });
+    await delivery;
+    return "Test notification received. Delivery works on this device.";
+  } finally {
+    clearTimeout(timeout);
+    listener.remove();
+  }
 }

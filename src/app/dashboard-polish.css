@@ -27,7 +27,7 @@ body {
   background: var(--glass);
   border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
-  backdrop-filter: blur(22px);
+  backdrop-filter: blur(8px);
   border-radius: var(--card-radius);
 }
 .reference-shell .glass h2,

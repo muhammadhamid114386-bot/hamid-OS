@@ -44,6 +44,13 @@ try {
     }
   }
   if (-not $SkipPrebuild) {
+    # A previous Windows daemon can keep native dependency JARs open across CNG regeneration.
+    if ($env:OS -eq 'Windows_NT' -and (Test-Path -LiteralPath 'android/gradlew.bat')) {
+      & ./android/gradlew.bat --stop --console=plain | Out-Null
+      if ($LASTEXITCODE -ne 0) { throw 'Stop the previous Android build before regenerating native files.' }
+      $projectCache = [regex]::Escape((Join-Path $repoRoot '.tools/gradle').Replace('/', '\'))
+      Get-CimInstance Win32_Process -Filter "Name='java.exe'" | Where-Object { $_.CommandLine -match $projectCache -and $_.CommandLine -match 'KotlinCompileDaemon' } | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }
+    }
     & npx.cmd expo prebuild --platform android --no-install
     if ($LASTEXITCODE -ne 0) { throw 'Expo prebuild failed.' }
   } elseif (-not (Test-Path -LiteralPath 'android/gradlew.bat')) {

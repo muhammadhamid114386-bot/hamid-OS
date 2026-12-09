@@ -4,7 +4,7 @@ import { useWorkspace } from "../stores/workspace";
 import { focusMinutes } from "@hamid/focus-time";
 import { shiftDate } from "@hamid/domain";
 import { localDay } from "../lib/home-metrics";
-import { colors } from "../theme";
+import { CompletionChart } from "../components/completion-chart";
 export default function Analytics() {
   const store = useWorkspace(),
     data = store.data,
@@ -28,7 +28,6 @@ export default function Analytics() {
       focus: focusMinutes(data.sessions, day),
     };
   });
-  const max = Math.max(1, ...days.map((d) => d.done));
   return (
     <Screen
       title="Analytics"
@@ -53,29 +52,8 @@ export default function Analytics() {
       </Card>
       <Card>
         <T style={styles.title}>Daily completion</T>
-        {days.map((d) => (
-          <View key={d.day} style={styles.row}>
-            <T style={[styles.caption, { width: 72 }]}>{d.day.slice(5)}</T>
-            <View
-              style={{
-                height: 8,
-                flex: 1,
-                backgroundColor: colors.track,
-                borderRadius: 8,
-              }}
-            >
-              <View
-                style={{
-                  height: 8,
-                  width: `${(d.done / max) * 100}%`,
-                  backgroundColor: colors.accent,
-                  borderRadius: 8,
-                }}
-              />
-            </View>
-            <T>{d.done}</T>
-          </View>
-        ))}
+        <T style={styles.caption}>Completed tasks · actual counts</T>
+        <CompletionChart days={days} />
       </Card>
       <Card>
         <T style={styles.title}>Focus by day</T>

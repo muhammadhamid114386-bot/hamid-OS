@@ -5,6 +5,7 @@ import { serverSupabase, privateHeaders } from "@/lib/supabase/server";
 import { guard } from "@/lib/server-access";
 import { workspaceFailure } from "../../workspace/route";
 import { databaseError } from "@/lib/supabase/workspace";
+import { testDeviceNotification } from "@/lib/mobile-push";
 const command = z.discriminatedUnion("action", [
   z
     .object({
@@ -18,6 +19,13 @@ const command = z.discriminatedUnion("action", [
     .strict(),
   z
     .object({ action: z.literal("unregister"), installation: z.uuid() })
+    .strict(),
+  z
+    .object({
+      action: z.literal("test"),
+      installation: z.uuid(),
+      testId: z.uuid(),
+    })
     .strict(),
 ]);
 export async function POST(req: NextRequest) {
@@ -33,6 +41,15 @@ export async function POST(req: NextRequest) {
       );
     const input = command.parse(JSON.parse(raw)),
       client = await serverSupabase();
+    if (input.action === "test")
+      return NextResponse.json(
+        await testDeviceNotification(
+          identity,
+          input.installation,
+          input.testId,
+        ),
+        { headers: privateHeaders },
+      );
     const { error } = await client.rpc("hamid_mobile_device_command", {
       p_workspace: identity.workspaceId,
       p_installation: input.installation,

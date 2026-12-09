@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef, useCallback, ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -57,14 +58,13 @@ import { BrowserNotificationDelivery } from "./notification-settings";
 export function Brand({ large = false }: { large?: boolean }) {
   return (
     <span className={`brand ${large ? "brand-large" : ""}`}>
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <path
-          d="M5 25L14 7M18 25L27 7"
-          stroke="currentColor"
-          strokeWidth="7"
-          strokeLinecap="round"
-        />
-      </svg>
+      <Image
+        className="brand-monogram"
+        src="/brand/monogram-icon.png"
+        width={40}
+        height={40}
+        alt=""
+      />
       <span>
         HAMID <b>OS</b>
       </span>
@@ -137,7 +137,7 @@ function Intro({ onDone }: { onDone: () => void }) {
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const timer = setTimeout(finish, reduce ? 150 : 2400);
+    const timer = setTimeout(finish, reduce ? 100 : 950);
     const escape = (e: KeyboardEvent) => {
       if (e.key === "Escape") finish();
     };

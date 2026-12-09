@@ -2,6 +2,13 @@
 import { useEffect, useState } from "react";
 import { ForestScene, forestImage } from "@/lib/forest-scenes";
 export function ForestBackground({ scene }: { scene: ForestScene }) {
+  const [active, setActive] = useState(true);
+  useEffect(() => {
+    const changed = () => setActive(document.visibilityState !== "hidden");
+    changed();
+    document.addEventListener("visibilitychange", changed);
+    return () => document.removeEventListener("visibilitychange", changed);
+  }, []);
   const [shown, setShown] = useState<{
     active: ForestScene;
     previous: ForestScene | null;
@@ -55,7 +62,7 @@ export function ForestBackground({ scene }: { scene: ForestScene }) {
     );
   }
   return (
-    <div className="forest-layers" aria-hidden="true">
+    <div className="forest-layers" aria-hidden="true" data-active={active}>
       {layer(shown.active)}
       {shown.previous && layer(shown.previous, true)}
       <div className="forest-mist" />

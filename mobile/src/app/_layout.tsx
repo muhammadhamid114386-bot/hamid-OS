@@ -21,9 +21,13 @@ import { colors } from "../theme";
 import { Card, Screen, T, Button } from "../components/ui";
 import { supabase } from "../services/supabase";
 import { safeNotificationHref } from "../services/notifications";
+import { useMotionPolicy } from "../hooks/use-motion-policy";
+import { AppUpdatesProvider } from "../stores/app-updates";
+import { UpdateNotice } from "../components/update-notice";
 void SplashScreen.preventAutoHideAsync();
 function Navigator() {
-  const { authReady, session, preview } = useWorkspace();
+  const { authReady, session, preview, data } = useWorkspace();
+  const motion = useMotionPolicy(data?.preferences.reducedMotion);
   const userId = session?.user.id;
   useEffect(() => {
     if (!userId) return;
@@ -82,7 +86,7 @@ function Navigator() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: "transparent" },
-        animation: "fade_from_bottom",
+        animation: motion.reduced ? "none" : "fade",
       }}
     >
       <Stack.Protected guard={!!session || preview}>
@@ -128,11 +132,14 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <WorkspaceProvider>
-        <View style={s.root}>
-          <ForestBackground />
-          <StatusBar style="light" />
-          <Navigator />
-        </View>
+        <AppUpdatesProvider>
+          <View style={s.root}>
+            <ForestBackground />
+            <StatusBar style="light" />
+            <Navigator />
+            <UpdateNotice />
+          </View>
+        </AppUpdatesProvider>
       </WorkspaceProvider>
     </SafeAreaProvider>
   );

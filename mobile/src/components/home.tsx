@@ -1,4 +1,4 @@
-import { useId, useEffect } from "react";
+import { useId, useEffect, useMemo } from "react";
 import {
   View,
   Pressable,
@@ -25,6 +25,11 @@ import {
   CloudRain,
   Snowflake,
   Cloud,
+  CloudFog,
+  CloudLightning,
+  CloudMoon,
+  Sun,
+  Moon,
   WifiOff,
   Plus,
 } from "lucide-react-native";
@@ -36,6 +41,8 @@ import Svg, {
   Circle,
 } from "react-native-svg";
 import { LinearGradient as Gradient } from "expo-linear-gradient";
+import { Image } from "expo-image";
+import { useAppUpdates } from "../stores/app-updates";
 import type { WorkspaceData, Task } from "@hamid/domain";
 import type { CurrentWeather } from "@hamid/weather";
 import { homeMetrics, greeting, taskContext } from "../lib/home-metrics";
@@ -49,22 +56,17 @@ export function HamidBrandHeader({
   name: string;
   unread: number;
 }) {
+  const appUpdate = useAppUpdates();
+  const notifications = unread + (appUpdate.available ? 1 : 0);
   return (
     <View style={s.brandHeader}>
       <View style={s.brand}>
-        <Svg
-          width={29}
-          height={29}
-          viewBox="0 0 32 32"
+        <Image
+          source={require("../../assets/brand/monogram-header.webp")}
+          style={{ width: 42, height: 42, borderRadius: 11 }}
+          contentFit="contain"
           accessibilityLabel="HAMID OS logo"
-        >
-          <Path
-            d="M5 25L14 7M18 25L27 7"
-            stroke={colors.accent}
-            strokeWidth={5.5}
-            strokeLinecap="round"
-          />
-        </Svg>
+        />
         <T style={s.wordmark} maxFontSizeMultiplier={1.15}>
           HAMID OS
         </T>
@@ -72,12 +74,16 @@ export function HamidBrandHeader({
       <View style={{ flexDirection: "row", gap: 10 }}>
         <View>
           <IconButton
-            label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+            label={
+              notifications
+                ? `Notifications, ${notifications} unread`
+                : "Notifications"
+            }
             onPress={() => router.push("/notifications")}
           >
             <Bell size={22} color={colors.text} strokeWidth={1.5} />
           </IconButton>
-          {unread > 0 && <View style={s.unread} />}
+          {notifications > 0 && <View style={s.unread} />}
         </View>
         <Pressable
           accessibilityRole="button"
@@ -104,9 +110,19 @@ export function WeatherCapsule({
       ? CloudRain
       : weather?.category === "snow"
         ? Snowflake
-        : weather?.category === "cloudy"
-          ? Cloud
-          : CloudSun;
+        : weather?.category === "fog"
+          ? CloudFog
+          : weather?.category === "storm"
+            ? CloudLightning
+            : weather?.category === "clear"
+              ? weather.isDay
+                ? Sun
+                : Moon
+              : weather?.category === "partly-cloudy"
+                ? weather.isDay
+                  ? CloudSun
+                  : CloudMoon
+                : Cloud;
   return (
     <Pressable
       accessibilityRole="button"
@@ -118,7 +134,7 @@ export function WeatherCapsule({
       onPress={() => router.push("/weather")}
     >
       <Gradient
-        colors={["#36566bbd", "#112a3ce8"]}
+        colors={["#294a60fa", "#102a3cfc"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[s.weather, fontScale > 1.2 && { width: 180 }]}
@@ -132,7 +148,7 @@ export function WeatherCapsule({
             {weather ? `${Math.round(weather.temperatureC)}°C` : "—"}
           </T>
           <T
-            style={{ fontSize: 10, color: colors.secondary }}
+            style={{ fontSize: 12, color: colors.secondary }}
             numberOfLines={1}
           >
             {weather?.location ?? "Unavailable"}
@@ -700,13 +716,13 @@ export function HomeDashboard({
   preview?: boolean;
 }) {
   const insets = useSafeAreaInsets(),
-    metrics = homeMetrics(data, now),
+    metrics = useMemo(() => homeMetrics(data, now), [data, now]),
     name = data.identity?.displayName?.trim() || "Founder";
   const reveal = useAnimatedValue(data.preferences.reducedMotion ? 1 : 0);
   useEffect(() => {
     Animated.timing(reveal, {
       toValue: 1,
-      duration: data.preferences.reducedMotion ? 0 : 450,
+      duration: data.preferences.reducedMotion ? 0 : 200,
       useNativeDriver: true,
     }).start();
   }, [reveal, data.preferences.reducedMotion]);
@@ -844,7 +860,7 @@ const s = StyleSheet.create({
     marginTop: 2,
   },
   weather: {
-    width: 132,
+    width: 152,
     minHeight: 54,
     paddingVertical: 9,
     paddingHorizontal: 10,

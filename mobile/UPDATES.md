@@ -10,11 +10,11 @@ No paid plan, billing account, Play Store submission, or automatic CI publisher 
 
 ## Install once
 
-The update-enabled release is **1.0.2, Android build 3**. Earlier APKs do not include Expo Update and need this one installation. Open the private Firebase release link with the invited Google account, accept the invitation, and allow installation if Android asks. Keep the existing HAMID OS installation; do not uninstall it before updating.
+The current release is **1.0.3, Android build 4**, with the HO icon and readability improvements. Install it once for the new native icon. Earlier APKs before 1.0.2 also lack Expo Update. Open the private Firebase release link with the invited Google account, accept the invitation, and allow installation if Android asks. Keep the existing HAMID OS installation; do not uninstall it before updating.
 
 The app still uses the existing private Supabase founder login. Your Google tester account grants access to the install page, not to workspace data.
 
-[Install Android 1.0.2 from Firebase](https://appdistribution.firebase.google.com/testerapps/1:494484008412:android:d7e80c6e8667a603cbb319/releases/3snt8idvt73p0). The owner-selected tester account has been added and the release distributed. Invitation acceptance and installation on the owner's physical phone remain a user step.
+[Install Android 1.0.3 from Firebase](https://appdistribution.firebase.google.com/testerapps/1:494484008412:android:d7e80c6e8667a603cbb319/releases/06u8p548o9u98). The owner-selected tester account has been added and the release distributed. Invitation acceptance and installation on the owner's physical phone remain a user step.
 
 ## Compatible changes
 
@@ -41,12 +41,18 @@ Increase `version` and `android.versionCode` in `app.config.ts`, then build with
 ```powershell
 cd mobile
 ./scripts/build-android.ps1 -Configuration Preview -UpdateChannel production -Architectures 'arm64-v8a,x86_64'
-./scripts/distribute-android.ps1 -ReleaseNotesFile ./releases/1.0.2.txt -TestersFile ../.tools/firebase/testers.txt
+./scripts/distribute-android.ps1 -ReleaseNotesFile ./releases/1.0.3.txt -TestersFile ../.tools/firebase/testers.txt
 ```
 
 The tester file is private and ignored. Supply only explicitly authorized recipients; distribution sends invitation/release emails. Alternatively use an existing authorized tester group with `-Groups`. The distribution helper stores Firebase's JSON result under ignored `builds/firebase-release.json`; use its `testingUri`, never its short-lived signed binary URL.
 
-After successful upload, update `src/lib/mobile-release.ts` at the repository root with the new native version, build number and Firebase tester URL, then deploy the web backend. The App updates screen uses this metadata to offer the new Android build. Firebase emails invited testers about distributed releases. Android requires installation confirmation for a new APK; it cannot be silently replaced like a compatible Expo update.
+The publish/distribute helpers call `scripts/notify-mobile-update.mjs` after a successful production publication. It authenticates with the private local founder login (or an explicitly supplied `HAMID_RELEASE_ACCESS_TOKEN`) and calls the protected release endpoint. Keep the login file and tokens out of Git/Expo bundles. `-SkipNotification` opts out for an operator-only publication; preview OTA updates do not alert production devices.
+
+The endpoint keeps native release metadata and a latest announcement in the existing free Redis store, protects native build order, and deduplicates accepted push deliveries per release/token. It sends generic previews only to that founder's registered Android devices. The app shows an update notice, bell indicator and Notifications entry; the device also receives a remote push even while the app is backgrounded. Retrying the same successful CLI result retries failed devices and skips accepted ones. Firebase separately emails invited testers about distributed native releases.
+
+Keep `src/lib/mobile-release.ts` at the repository root current as an offline-store fallback, then deploy the web backend. Android requires installation confirmation for a new APK; it cannot be silently replaced like a compatible Expo update. Using only the Firebase console does not invoke the private push publisher; use the supplied command for the complete release workflow.
+
+In Notifications, **Enable device reminders** registers that installation. **Send test notification** waits for the actual matching device callback, rather than equating a server ticket with delivery. A test is limited to once per 30 seconds per installation. Another phone must opt in and run its own delivery test.
 
 ## Free service limits
 
@@ -56,7 +62,7 @@ Expo's Free plan currently includes updates for **1,000 monthly active users** a
 
 ## Verification
 
-Verified on 9 December 2026:
+Initial 1.0.2 setup verified on 9 December 2026:
 
 - Signed standalone Android **1.0.2 / build 3**, arm64-v8a and x86_64. It installs over the previous APK with the existing signing certificate.
 - APK size: **78,042,548 bytes**. SHA-256: `DD8449A25537E4BF4D82B1912440AAA73B72E2E540141A65346DFDC0D92AB201`.
@@ -69,3 +75,5 @@ Verified on 9 December 2026:
 - APK signing verification and private FCM/server-secret scans pass. No provider secret or signing material is committed or bundled.
 
 Operator logs and private screenshots remain under ignored `artifacts/`; APKs and CLI results remain under ignored `mobile/builds/`. This acceptance used an Android Google APIs emulator. Physical-phone installation/network/power-saving behavior is not claimed as tested.
+
+Current 1.0.3 build: **78,778,629 bytes**, arm64-v8a/x86_64, same signing certificate. SHA-256: `5DDD117D318587191A482E4B6A28CA78C20013E3B52205A93A2D4910E00D0550`. Runtime: `595861dc1463c76fb5592cd1291ccbdd055e96a0`. Firebase release: `06u8p548o9u98`. The installed app received its remote test and confirmed delivery; the native release announcement was accepted for three owner registrations. Web's 62 tests, native's 11 tests, both typecheck/lint checks, the production build and live protected-route smoke pass. See [READABILITY.md](READABILITY.md) for visual/performance changes.

@@ -9,8 +9,8 @@ export const colors = {
   bright: "#B6F0FF",
   blue: "#51BDEB",
   text: "#F3F8FC",
-  secondary: "#B0C5D1",
-  muted: "#839DAE",
+  secondary: "#C0D1DB",
+  muted: "#9BB2C2",
   track: "#294657",
   separator: "rgba(166,204,222,0.16)",
   success: "#8BCEB5",
@@ -34,3 +34,8 @@ export const space = {
   wide: 28,
 };
 export const radii = { small: 12, control: 16, card: 22, pill: 40 };
+export const motion = {
+  feedback: 120,
+  transition: 200,
+  ease: [0.22, 1, 0.36, 1] as const,
+};

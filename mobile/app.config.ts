@@ -4,7 +4,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: "HAMID OS",
   slug: "hamid-os-mobile",
   owner: "hamid4386",
-  version: "1.0.2",
+  version: "1.0.3",
   runtimeVersion: { policy: "fingerprint" },
   updates: {
     url: "https://u.expo.dev/935795a7-bb25-41ae-8e66-af0b80fb0483",
@@ -17,7 +17,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   scheme: "hamidos",
   orientation: "portrait",
   userInterfaceStyle: "dark",
-  icon: "./assets/images/icon.png",
+  icon: "./assets/brand/monogram-icon.png",
   ios: {
     bundleIdentifier: "com.hamidos.app",
     supportsTablet: false,
@@ -25,10 +25,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: "com.hamidos.app",
-    versionCode: 3,
+    versionCode: 4,
     allowBackup: false,
     adaptiveIcon: {
-      foregroundImage: "./assets/images/android-icon-foreground.png",
+      foregroundImage: "./assets/brand/monogram-icon.png",
       backgroundColor: "#04121E",
     },
     ...(process.env.GOOGLE_SERVICES_JSON
@@ -64,7 +64,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       "expo-splash-screen",
       {
         backgroundColor: "#04121E",
-        image: "./assets/images/splash-icon.png",
+        image: "./assets/brand/monogram-icon.png",
         imageWidth: 92,
       },
     ],

@@ -2,7 +2,8 @@ param(
   [string]$ApkPath = '',
   [Parameter(Mandatory = $true)][ValidateNotNullOrEmpty()][string]$ReleaseNotesFile,
   [string]$TestersFile = '',
-  [string]$Groups = ''
+  [string]$Groups = '',
+  [switch]$SkipNotification
 )
 $ErrorActionPreference = 'Stop'
 $mobileRoot = Split-Path $PSScriptRoot -Parent
@@ -27,3 +28,7 @@ $json | Set-Content -LiteralPath $resultPath -Encoding utf8
 Write-Output "Distributed the Android release. Result: $resultPath"
 # Do not print the temporary, signed binaryDownloadUri.
 $parsed.result | Select-Object displayVersion, buildVersion, testingUri, firebaseConsoleUri
+if (-not $SkipNotification) {
+  & node ../scripts/notify-mobile-update.mjs --source firebase --file $resultPath
+  if ($LASTEXITCODE -ne 0) { Write-Warning "The APK is distributed. Retry only its alert with: node ../scripts/notify-mobile-update.mjs --source firebase --file $resultPath" }
+}

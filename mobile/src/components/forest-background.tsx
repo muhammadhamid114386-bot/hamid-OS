@@ -1,7 +1,13 @@
 import { StyleSheet } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import { useWorkspace } from "../stores/workspace";
+import { useMotionPolicy } from "../hooks/use-motion-policy";
+import { mistDensity } from "../lib/atmosphere";
+import { WeatherMist } from "./weather-mist";
 export function ForestBackground() {
+  const { weather, data } = useWorkspace();
+  const motion = useMotionPolicy(data?.preferences.reducedMotion);
   return (
     <>
       <Image
@@ -17,6 +23,16 @@ export function ForestBackground() {
         locations={[0, 0.35, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
+      />
+      <WeatherMist
+        density={
+          mistDensity(weather?.category) *
+          Math.max(
+            0,
+            Math.min(1, (data?.preferences.effectsIntensity ?? 35) / 35),
+          )
+        }
+        moving={motion.active && !motion.reduced}
       />
     </>
   );

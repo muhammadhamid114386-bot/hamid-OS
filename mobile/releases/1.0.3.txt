@@ -1,0 +1,9 @@
+HAMID OS 1.0.3
+
+New silver HO monogram on the existing navy app icon and header.
+More solid navy cards, clearer secondary text, and a more readable weather capsule.
+Faster screen transitions and a compact logo asset.
+Subtle weather-driven mist that pauses for reduced motion and when backgrounded.
+A clearer daily completion chart using your actual task counts.
+App update alerts in Notifications and on registered devices.
+Send test notification now checks actual delivery on your device.

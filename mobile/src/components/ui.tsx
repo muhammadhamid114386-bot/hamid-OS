@@ -35,7 +35,7 @@ export function Card({
   return (
     <LinearGradient
       testID={testID}
-      colors={["rgba(27,53,70,0.96)", "rgba(12,33,47,0.96)"]}
+      colors={["rgba(25,49,65,0.995)", "rgba(11,30,44,0.995)"]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={[styles.card, style]}
@@ -137,7 +137,7 @@ export function Button({
         secondary ? styles.secondary : {},
         destructive ? { backgroundColor: "#582f3b" } : {},
         (disabled || busy) && { opacity: 0.45 },
-        pressed && { opacity: 0.7 },
+        pressed && { opacity: 0.86 },
       ]}
     >
       {busy ? (
@@ -246,14 +246,20 @@ export function Divider() {
   return <View style={{ height: 1, backgroundColor: colors.separator }} />;
 }
 export const styles = StyleSheet.create({
-  text: { fontFamily: fonts.regular, fontSize: 14, color: colors.text },
-  caption: {
+  text: {
     fontFamily: fonts.regular,
+    fontSize: 14,
+    color: colors.text,
+    fontVariant: ["tabular-nums"],
+  },
+  caption: {
+    fontFamily: fonts.medium,
     fontSize: 12,
     color: colors.secondary,
     lineHeight: 19,
   },
   card: {
+    backgroundColor: colors.cardDark,
     padding: 18,
     borderRadius: 22,
     borderWidth: 1,
@@ -288,7 +294,7 @@ export const styles = StyleSheet.create({
     borderRadius: 23,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(25,53,70,.75)",
+    backgroundColor: "rgba(25,53,70,.96)",
   },
   label: { fontFamily: fonts.medium, fontSize: 13, color: colors.secondary },
   input: {
@@ -300,7 +306,7 @@ export const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: fonts.regular,
     fontSize: 15,
-    backgroundColor: "rgba(7,26,41,.85)",
+    backgroundColor: "rgba(7,26,41,.98)",
   },
   error: { color: colors.danger, fontSize: 13, lineHeight: 20 },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },

@@ -1,6 +1,7 @@
 param(
   [Parameter(Mandatory = $true)][ValidateNotNullOrEmpty()][string]$Message,
-  [ValidateSet('production', 'preview')][string]$Channel = 'production'
+  [ValidateSet('production', 'preview')][string]$Channel = 'production',
+  [switch]$SkipNotification
 )
 $ErrorActionPreference = 'Stop'
 $mobileRoot = Split-Path $PSScriptRoot -Parent
@@ -28,3 +29,7 @@ $parsed = ($json -join "`n") | ConvertFrom-Json
 $json | Set-Content -LiteralPath $resultPath -Encoding utf8
 Write-Output "Published Android improvements to $Channel. Result: $resultPath"
 $parsed | Select-Object group, platform, runtimeVersion, id
+if ($Channel -eq 'production' -and -not $SkipNotification) {
+  & node ../scripts/notify-mobile-update.mjs --source eas --file $resultPath
+  if ($LASTEXITCODE -ne 0) { Write-Warning "The update is published. Retry only its alert with: node ../scripts/notify-mobile-update.mjs --source eas --file $resultPath" }
+}

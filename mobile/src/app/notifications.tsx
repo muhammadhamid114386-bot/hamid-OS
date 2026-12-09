@@ -14,9 +14,12 @@ import { useWorkspace } from "../stores/workspace";
 import {
   enableReminders,
   safeNotificationHref,
+  sendTestNotification,
 } from "../services/notifications";
+import { useAppUpdates } from "../stores/app-updates";
 import { colors } from "../theme";
 export default function Notifications() {
+  const update = useAppUpdates();
   const store = useWorkspace(),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
@@ -63,6 +66,22 @@ export default function Notifications() {
         <Message>{message}</Message>
         <Button
           secondary
+          busy={busy}
+          disabled={!store.online || store.preview || !store.session}
+          onPress={() => {
+            if (!store.session) return;
+            setBusy(true);
+            setMessage("Sending a test notification…");
+            void sendTestNotification(store.session.user.id)
+              .then(setMessage)
+              .catch((e) => setMessage(e.message))
+              .finally(() => setBusy(false));
+          }}
+        >
+          Send test notification
+        </Button>
+        <Button
+          secondary
           disabled={!store.online}
           onPress={() =>
             void store
@@ -73,6 +92,20 @@ export default function Notifications() {
           Mark all read
         </Button>
       </Card>
+      {update.announcement && (
+        <Card>
+          <T style={styles.title}>
+            {update.available ? "App update available" : "Latest app update"}
+          </T>
+          <T style={styles.caption}>
+            HAMID OS {update.announcement.version} ·{" "}
+            {new Date(update.announcement.createdAt).toLocaleDateString()}
+          </T>
+          <Button secondary onPress={() => router.push("/updates")}>
+            View app update
+          </Button>
+        </Card>
+      )}
       {events.map((event) => (
         <Card key={event.id}>
           <Pressable
@@ -139,7 +172,7 @@ export default function Notifications() {
           </View>
         </Card>
       ))}
-      {!events.length && (
+      {!events.length && !update.announcement && (
         <Card>
           <Empty
             title="You’re up to date."

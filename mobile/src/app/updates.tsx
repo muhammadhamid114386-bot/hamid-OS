@@ -17,6 +17,7 @@ export default function AppUpdates() {
   const store = useWorkspace();
   const update = Updates.useUpdates();
   const [latest, setLatest] = useState<AppRelease | null>(null);
+  const [nativeLoading, setNativeLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -38,7 +39,15 @@ export default function AppUpdates() {
         .then((value) => {
           if (active) setLatest(releaseSchema.parse(value).android);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (active)
+            setError(
+              "The Android install link could not be loaded. Try checking again.",
+            );
+        })
+        .finally(() => {
+          if (active) setNativeLoading(false);
+        });
     return () => {
       active = false;
     };
@@ -73,6 +82,10 @@ export default function AppUpdates() {
     if (native.status === "rejected" && compatible.status === "rejected")
       setError(
         "Connection unavailable. Try checking again when you’re online.",
+      );
+    else if (native.status === "rejected")
+      setError(
+        "Android releases could not be loaded. Try checking again shortly.",
       );
     setBusy(false);
   };
@@ -188,7 +201,7 @@ export default function AppUpdates() {
           </Message>
           <Button
             secondary
-            disabled={!store.online || store.preview}
+            disabled={!store.online || store.preview || !latest}
             onPress={() => {
               const url =
                 latest?.installUrl ??
@@ -200,7 +213,13 @@ export default function AppUpdates() {
               );
             }}
           >
-            {newerBuild ? "Update Android app" : "Open private install page"}
+            {newerBuild
+              ? "Update Android app"
+              : latest
+                ? "Open private install page"
+                : nativeLoading
+                  ? "Loading install link…"
+                  : "Install link unavailable"}
           </Button>
         </Card>
       )}

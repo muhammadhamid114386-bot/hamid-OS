@@ -1,0 +1,77 @@
+/* The approved forest remains atmospheric; interaction stays quick and quiet. */
+:root {
+  --motion-feedback: 120ms;
+  --motion-state: 200ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brand .brand-monogram {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: contain;
+}
+.brand-large .brand-monogram {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+}
+.reference-shell button,
+.reference-shell input,
+.reference-shell select,
+.reference-shell textarea {
+  transition:
+    color var(--motion-feedback) var(--motion-ease),
+    background-color var(--motion-feedback) var(--motion-ease),
+    border-color var(--motion-feedback) var(--motion-ease),
+    box-shadow var(--motion-feedback) var(--motion-ease);
+}
+.reference-shell button:active:not(:disabled) {
+  filter: brightness(0.94);
+}
+.reference-shell .workspace-page {
+  animation-timing-function: var(--motion-ease);
+}
+.reference-shell .glass p,
+.reference-shell .glass label,
+.reference-shell .glass small {
+  text-shadow: none;
+}
+.forest-layers[data-active="false"] .forest-mist::before,
+.forest-layers[data-active="false"] .forest-mist::after {
+  animation-play-state: paused;
+}
+.intro {
+  animation-duration: 200ms;
+  animation-delay: 700ms;
+}
+.intro-center .brand {
+  animation-duration: 280ms;
+}
+.intro-center p {
+  animation-duration: 240ms;
+  animation-delay: 100ms;
+}
+.intro-track i {
+  animation-duration: 650ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reference-shell .workspace-page,
+  .reference-shell .glass,
+  .intro,
+  .intro-center .brand,
+  .intro-center p,
+  .intro-track i {
+    animation: none !important;
+  }
+  .reference-shell button,
+  .reference-shell input,
+  .reference-shell select,
+  .reference-shell textarea {
+    transition: none;
+  }
+}
+.reference-shell.reduce-motion .workspace-page,
+.reference-shell.reduce-motion .glass {
+  animation: none !important;
+}

@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { safeReturnPath } from "@/lib/auth-path";
 // Field structure adapted from PrebuiltUI Form: https://21st.dev/@prebuiltui/components/form-1
@@ -53,15 +54,13 @@ export function AuthForm({
       <div className="auth-forest" aria-hidden="true" />
       <section className="auth-card panel">
         <Link href="/login" className="brand">
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path
-              d="M5 25L14 7M18 25L27 7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="7"
-              strokeLinecap="round"
-            />
-          </svg>
+          <Image
+            className="brand-monogram"
+            src="/brand/monogram-icon.png"
+            width={40}
+            height={40}
+            alt=""
+          />
           <span>
             HAMID <b>OS</b>
           </span>

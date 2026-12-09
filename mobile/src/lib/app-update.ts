@@ -23,8 +23,23 @@ export const releaseSchema = z.object({
     build: z.number().int().positive().max(2147483647),
     installUrl: testerUrl,
   }),
+  announcement: z
+    .object({
+      id: z.string(),
+      kind: z.enum(["android", "ota"]),
+      version: z.string(),
+      build: z.number().int().positive().optional(),
+      runtimeVersion: z.string().optional(),
+      updateId: z.string().optional(),
+      createdAt: z.iso.datetime(),
+    })
+    .nullable()
+    .optional(),
 });
 export type AppRelease = z.infer<typeof releaseSchema>["android"];
+export type AppAnnouncement = NonNullable<
+  z.infer<typeof releaseSchema>["announcement"]
+>;
 export function newerAndroidBuild(
   installedBuild: string | null,
   release: AppRelease | null,

@@ -13,9 +13,10 @@ const context = await browser.newContext({
 });
 const page = await context.newPage(),
   errors = [];
+page.setDefaultNavigationTimeout(60000);
 page.on("pageerror", (e) => errors.push(e.message));
 try {
-  await page.goto(base + "/tasks");
+  await page.goto(base + "/tasks", { waitUntil: "domcontentloaded" });
   await page.waitForURL(/\/login/);
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
@@ -41,6 +42,11 @@ try {
   const installUrl = new URL(android.installUrl);
   assert.equal(installUrl.protocol, "https:");
   assert.equal(installUrl.hostname, "appdistribution.firebase.google.com");
+  const releaseValidation = await context.request.post(
+    base + "/api/mobile/release",
+    { headers: { origin: base }, data: {} },
+  );
+  assert.equal(releaseValidation.status(), 422);
   const speech = await context.request.get(base + "/api/speech/status");
   assert.equal(speech.status(), 200);
   // Exercise the deployed nested route without registering a device.
