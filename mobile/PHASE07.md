@@ -35,6 +35,7 @@ Android 16 (API36) x86_64 emulator, native development build and standalone sign
 - The centered orb opened the assistant without microphone permission. A real authenticated Gemini request returned a Roman Urdu focus tip; ElevenLabs output entered native Speaking playback. An explicit mic tap prompted permission; denial showed a useful error and retained typed chat.
 - Authenticated standalone Home captures at 320/360/390/430dp preserved all four dock destinations and scroll reachability of Project Progress. At 360dp/140% font the corrected weather pill, wrapping content and dock remained readable; no blank/loading captures were counted. See `DESIGN.md` for the reference comparison and documented differences.
 - A personal task reminder was delivered by Android while the signed app was in the background. Its generic preview exposed no task text; tapping it opened the matching authorized task. The requested time was 15:47:20 PKT and the inexact Android delivery window ended around 15:49:30; delivery was observed at 15:49:43. This is not an exact-time alarm or remote-push guarantee. Refresh preserves pending delayed alarms instead of cancelling them at the deadline. The temporary reminder task was removed and the original preference restored.
+- A repeated acceptance run on the final APK delivered a fresh background reminder, opened its matching task, removed only that temporary task, signed out with an empty personal cache, and signed back in directly to Home. The stored notification response is cleared after handling and on logout; duplicate callbacks are ignored. The old notification did not replay after login. The emulator was signed out again after testing.
 
 Local operator evidence is under ignored `artifacts/phase07-native/` so personal snapshots and credentials are not committed. Pure fixture tests live in `mobile/tests/` (sync/cache scope, Home metrics, stale form guards and reminder retention); backend tests in `tests/native-auth.test.ts` and `tests/mobile-devices.test.ts`.
 
@@ -48,9 +49,9 @@ Security advisors report 17 authenticated SECURITY DEFINER RPC notices and one e
 
 ## Android delivery
 
-The local internal preview is `mobile/builds/HAMID-OS-preview.apk` (77,324,458 bytes), version 1.0.0, package `com.hamidos.app`, Android minimum API24 / target API36, with arm64-v8a and x86_64 libraries. It contains its JavaScript/assets and opens without a development server. The private local signing identity uses APK Signature Scheme v2; signing files and APKs are ignored by Git. The compiled release bundle was checked against configured server credentials and contained none of them.
+The local internal preview is `mobile/builds/HAMID-OS-preview.apk` (77,324,622 bytes), version 1.0.0, package `com.hamidos.app`, Android minimum API24 / target API36, with arm64-v8a and x86_64 libraries. It contains its JavaScript/assets and opens without a development server. The private local signing identity uses APK Signature Scheme v2; signing files and APKs are ignored by Git. The compiled release bundle was checked against configured server credentials and contained none of them.
 
-SHA-256: `C52387868BF337CB3A9002A8B39BD8FA246F804F87318CBB6932B6DA3A2D01C1`.
+SHA-256: `E2CCCF110C954AD0A4AEF268FCC42B6FD90999E0242D21B16D325F2664E351FE`.
 
 Build command: `./scripts/build-android.ps1 -Configuration Preview -Architectures 'arm64-v8a,x86_64'`. After generating native files once, JavaScript-only rebuilds may add `-SkipPrebuild`. Windows native compilation uses CMake 3.31.6 and shortened object paths through a config plugin; no OS long-path policy change was required.
 

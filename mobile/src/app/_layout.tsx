@@ -27,7 +27,13 @@ function Navigator() {
   const userId = session?.user.id;
   useEffect(() => {
     if (!userId) return;
+    const handled = new Set<string>();
     const consume = (response: Notifications.NotificationResponse) => {
+      const key = `${response.notification.request.identifier}:${response.notification.date}:${response.actionIdentifier}`;
+      if (handled.has(key)) return;
+      handled.add(key);
+      // A consumed tap must not redirect a later login or activity restart.
+      Notifications.clearLastNotificationResponse();
       const data = response.notification.request.content.data;
       if (data?.userId === userId)
         router.push(
@@ -35,9 +41,8 @@ function Navigator() {
         );
     };
     const sub = Notifications.addNotificationResponseReceivedListener(consume);
-    void Notifications.getLastNotificationResponseAsync().then((response) => {
-      if (response) consume(response);
-    });
+    const response = Notifications.getLastNotificationResponse();
+    if (response) consume(response);
     return () => sub.remove();
   }, [userId]);
   useEffect(() => {

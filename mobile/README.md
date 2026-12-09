@@ -66,6 +66,8 @@ Enable reminders requests permission explicitly. Local personal task/plan schedu
 
 Android schedules are inexact and may arrive after the requested time. Refreshing preserves an unchanged pending alarm for up to 15 minutes after its deadline, rather than cancelling it while Android is delaying delivery. Delivered/past reminders are never rescheduled in the past; completed, removed or disabled reminders are cancelled.
 
+Notification taps are consumed once. Handling a tap and signing out clear Expo's stored response so an old task link cannot redirect the next login. Duplicate callbacks for the same notification/action are ignored.
+
 Remote push is not configured: the owner has no Expo/Firebase project yet. Add the authorized EAS project ID/Firebase credentials, register a physical device and enable an authorized sender before claiming assignment/mention/business push delivery. A saved token does not prove delivery. iOS also needs Apple/APNs credentials and device validation.
 
 ## Android builds

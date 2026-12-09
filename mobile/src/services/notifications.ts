@@ -143,6 +143,7 @@ export async function removeDeviceRegistration(online = true) {
   await serialNotificationWork(async () => {
     await Notifications.cancelAllScheduledNotificationsAsync();
     await Notifications.dismissAllNotificationsAsync();
+    Notifications.clearLastNotificationResponse();
   });
 }
 export function safeNotificationHref(href: unknown) {
