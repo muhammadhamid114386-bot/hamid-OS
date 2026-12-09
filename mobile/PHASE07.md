@@ -2,6 +2,8 @@
 
 Configured capabilities, observed acceptance results and remaining external integration limits are distinguished below.
 
+Android Expo/Firebase setup was added after the initial Phase 07 acceptance. See [PUSH-SETUP.md](PUSH-SETUP.md) for the current connected projects and remote delivery evidence; the original missing-project limitation below records the state at initial APK delivery.
+
 | Stage                  | Functionality / files                                                                                                     | Database                                                | Tests / visual comparison                                                                                           | Security / next work                                                                            |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | 07-A Audit             | Existing web, assets, domain, Phase04/05 services audited; `DESIGN.md` extracts locked reference.                         | Existing Supabase project reused.                       | Baseline inspected; clean forest assets reviewed.                                                                   | Phase06 Team absent; no fake team controls.                                                     |
@@ -49,7 +51,7 @@ Security advisors report 17 authenticated SECURITY DEFINER RPC notices and one e
 
 ## Android delivery
 
-The local internal preview is `mobile/builds/HAMID-OS-preview.apk` (77,324,622 bytes), version 1.0.0, package `com.hamidos.app`, Android minimum API24 / target API36, with arm64-v8a and x86_64 libraries. It contains its JavaScript/assets and opens without a development server. The private local signing identity uses APK Signature Scheme v2; signing files and APKs are ignored by Git. The compiled release bundle was checked against configured server credentials and contained none of them.
+The initial internal preview was `mobile/builds/HAMID-OS-preview.apk` (77,324,622 bytes), version 1.0.0, package `com.hamidos.app`, Android minimum API24 / target API36, with arm64-v8a and x86_64 libraries. It contained its JavaScript/assets and opened without a development server. The current APK supersedes this initial binary; see [PUSH-SETUP.md](PUSH-SETUP.md) for the updated version and hash. The private local signing identity uses APK Signature Scheme v2; signing files and APKs are ignored by Git. The compiled release bundle was checked against configured server credentials and contained none of them.
 
 SHA-256: `E2CCCF110C954AD0A4AEF268FCC42B6FD90999E0242D21B16D325F2664E351FE`.
 

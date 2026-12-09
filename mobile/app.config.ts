@@ -3,7 +3,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "HAMID OS",
   slug: "hamid-os-mobile",
-  version: "1.0.0",
+  owner: "hamid4386",
+  version: "1.0.1",
   scheme: "hamidos",
   orientation: "portrait",
   userInterfaceStyle: "dark",
@@ -15,7 +16,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: "com.hamidos.app",
-    versionCode: 1,
+    versionCode: 2,
     allowBackup: false,
     adaptiveIcon: {
       foregroundImage: "./assets/images/android-icon-foreground.png",
@@ -77,8 +78,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ],
   experiments: { typedRoutes: true },
   extra: {
-    ...(process.env.EXPO_PUBLIC_EAS_PROJECT_ID
-      ? { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } }
-      : {}),
+    eas: { projectId: "935795a7-bb25-41ae-8e66-af0b80fb0483" },
   },
 });

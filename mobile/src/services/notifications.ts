@@ -3,16 +3,24 @@ import {
   AndroidImportance,
   AndroidNotificationVisibility,
 } from "expo-notifications";
-import * as Device from "expo-device";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import type { WorkspaceData } from "@hamid/domain";
-import { api, apiResponse } from "./api";
+import { apiResponse } from "./api";
 import { supabase } from "./supabase";
 import { personalReminders, reminderChanges } from "../lib/reminder-plan";
 let notificationWork: Promise<void> = Promise.resolve();
+let deviceWork: Promise<unknown> = Promise.resolve();
+let deviceEpoch = 0;
+let lastRegisteredDevice: { userId: string; token: string; at: number } | null =
+  null;
+function serialDeviceWork<T>(work: () => Promise<T>): Promise<T> {
+  const result = deviceWork.then(work, work);
+  deviceWork = result.catch(() => {});
+  return result;
+}
 function serialNotificationWork(work: () => Promise<void>) {
   const result = notificationWork.then(work, work);
   notificationWork = result.catch(() => {});
@@ -36,12 +44,33 @@ export async function configureNotifications() {
       lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
     });
 }
-async function registerPush(data: WorkspaceData) {
+async function registerPush(
+  data: WorkspaceData,
+  devicePushToken?: Notifications.DevicePushToken,
+) {
+  const epoch = deviceEpoch;
   const projectId =
     Constants.expoConfig?.extra?.eas?.projectId ??
     Constants.easConfig?.projectId;
-  if (!projectId || !Device.isDevice) return false;
-  const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+  // Expo supports Android emulators with Google Play services as well as phones.
+  if (!projectId || Platform.OS === "web") return false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let token: string;
+  try {
+    token = (
+      await Promise.race([
+        Notifications.getExpoPushTokenAsync({ projectId, devicePushToken }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(Error("Push registration timed out.")),
+            25000,
+          );
+        }),
+      ])
+    ).data;
+  } finally {
+    clearTimeout(timer);
+  }
   let installation = await SecureStore.getItemAsync("hamid-installation");
   if (!installation) {
     installation = Crypto.randomUUID();
@@ -49,17 +78,43 @@ async function registerPush(data: WorkspaceData) {
   }
   const session = (await supabase.auth.getSession()).data.session;
   if (!data.identity || session?.user.id !== data.identity.userId) return false;
-  await api(
-    "/api/mobile/devices",
-    {
-      action: "register",
-      installation,
-      token,
-      platform: Platform.OS,
-    },
-    session.access_token,
-  );
-  return true;
+  return serialDeviceWork(async () => {
+    if (epoch !== deviceEpoch) return false;
+    const current = (await supabase.auth.getSession()).data.session;
+    if (!current || current.user.id !== data.identity?.userId) return false;
+    if (
+      lastRegisteredDevice?.userId === current.user.id &&
+      lastRegisteredDevice.token === token &&
+      Date.now() - lastRegisteredDevice.at < 10 * 60000
+    )
+      return true;
+    const response = await apiResponse(
+      "/api/mobile/devices",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          action: "register",
+          installation,
+          token,
+          platform: Platform.OS,
+        }),
+        signal: AbortSignal.timeout(10000),
+      },
+      current.access_token,
+    );
+    if (!response.headers.get("content-type")?.includes("application/json"))
+      throw Error("The device registration service is unavailable.");
+    const result: unknown = await response.json();
+    if (
+      !result ||
+      typeof result !== "object" ||
+      !("ok" in result) ||
+      result.ok !== true
+    )
+      throw Error("The device registration was not confirmed.");
+    lastRegisteredDevice = { userId: current.user.id, token, at: Date.now() };
+    return true;
+  });
 }
 export async function enableReminders(data: WorkspaceData): Promise<string> {
   await configureNotifications();
@@ -69,23 +124,28 @@ export async function enableReminders(data: WorkspaceData): Promise<string> {
       "Notifications are off. You can enable them from Android app settings.",
     );
   await schedulePersonalReminders(data);
-  const registered = await registerPush(data);
+  let registered: boolean;
+  try {
+    registered = await registerPush(data);
+  } catch {
+    return "Local reminders enabled. Remote registration could not finish. Check your connection and try again.";
+  }
   return registered
     ? "Local reminders enabled. This device is also registered for remote notifications; delivery still needs verification."
     : "Local reminders enabled. Remote notifications will be available after push setup.";
 }
 export function watchPushTokenChanges(data: WorkspaceData) {
-  if (Platform.OS === "web" || !data.identity || !Device.isDevice)
-    return () => {};
+  if (Platform.OS === "web" || !data.identity) return () => {};
   let disposed = false;
-  const update = async () => {
+  const update = async (devicePushToken?: Notifications.DevicePushToken) => {
     if (disposed || !(await Notifications.getPermissionsAsync()).granted)
       return;
-    await registerPush(data);
+    await registerPush(data, devicePushToken);
   };
   void update().catch(() => {});
-  const subscription = Notifications.addPushTokenListener(() => {
-    void update().catch(() => {});
+  const subscription = Notifications.addPushTokenListener((token) => {
+    // Reuse the emitted token: asking the native module for it emits this event again.
+    void update(token).catch(() => {});
   });
   return () => {
     disposed = true;
@@ -133,13 +193,18 @@ async function scheduleReminders(data: WorkspaceData) {
 }
 export async function removeDeviceRegistration(online = true) {
   if (Platform.OS === "web") return;
+  // Invalidate slow token lookups before waiting for any pending registration.
+  deviceEpoch++;
+  lastRegisteredDevice = null;
   const installation = await SecureStore.getItemAsync("hamid-installation");
-  if (installation && online)
-    await apiResponse("/api/mobile/devices", {
-      method: "POST",
-      body: JSON.stringify({ action: "unregister", installation }),
-      signal: AbortSignal.timeout(5000),
-    }).catch(() => {});
+  await serialDeviceWork(async () => {
+    if (installation && online)
+      await apiResponse("/api/mobile/devices", {
+        method: "POST",
+        body: JSON.stringify({ action: "unregister", installation }),
+        signal: AbortSignal.timeout(5000),
+      }).catch(() => {});
+  });
   await serialNotificationWork(async () => {
     await Notifications.cancelAllScheduledNotificationsAsync();
     await Notifications.dismissAllNotificationsAsync();

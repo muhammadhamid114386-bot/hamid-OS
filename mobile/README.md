@@ -68,7 +68,7 @@ Android schedules are inexact and may arrive after the requested time. Refreshin
 
 Notification taps are consumed once. Handling a tap and signing out clear Expo's stored response so an old task link cannot redirect the next login. Duplicate callbacks for the same notification/action are ignored.
 
-Remote push is not configured: the owner has no Expo/Firebase project yet. Add the authorized EAS project ID/Firebase credentials, register a physical device and enable an authorized sender before claiming assignment/mention/business push delivery. A saved token does not prove delivery. iOS also needs Apple/APNs credentials and device validation.
+Android push is connected to the owner's Expo and Firebase projects. The FCM v1 credential is stored in Expo, while the ignored Android client configuration is provided through `GOOGLE_SERVICES_JSON` locally and as an Expo secret file variable. See [PUSH-SETUP.md](PUSH-SETUP.md) for project IDs and current delivery evidence. A registered token alone does not prove device delivery. Automatic assignment/mention/business dispatch and iOS/APNs are separate integrations.
 
 ## Android builds
 
@@ -81,7 +81,7 @@ With a supported JDK/Android SDK installed, run from `mobile`:
 
 The helper uses `JAVA_HOME`/`ANDROID_HOME`, or this workstation's ignored `.tools` installation. Internal preview signing is generated once under `.tools/signing`; its password uses Windows DPAPI for the current account. Before moving machines, securely export the signing password from this Windows account and back up the keystore; copying the DPAPI file alone to another account cannot restore it. Never commit signing material. APKs go to ignored `mobile/builds/`. Release builds force design preview off.
 
-`eas.json` also provides development, internal APK preview and production AAB profiles. EAS requires an authorized Expo account/project and signing setup. No cloud build is claimed without those credentials.
+`eas.json` also provides development, internal APK preview and production AAB profiles. The project is linked to `@hamid4386/hamid-os-mobile`; the existing internal Android signing key is also saved in Expo. Public configuration and the Firebase client file are assigned to the matching Expo environments. Cloud builds and store submissions have not been run; the verified preview is built locally.
 
 For later JavaScript-only changes, `-SkipPrebuild` reuses the generated native project and compiler outputs. Regenerate after changing native packages, app configuration, plugins or signing mode; the preview helper checks that internal signing is already configured before allowing this option.
 

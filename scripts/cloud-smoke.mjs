@@ -33,6 +33,18 @@ try {
   assert.ok(response.headers()["cache-control"].includes("no-store"));
   const speech = await context.request.get(base + "/api/speech/status");
   assert.equal(speech.status(), 200);
+  // Exercise the deployed nested route without registering a device.
+  const deviceValidation = await context.request.post(
+    base + "/api/mobile/devices",
+    {
+      headers: { origin: base },
+      data: {},
+    },
+  );
+  assert.equal(deviceValidation.status(), 422);
+  assert.ok(
+    deviceValidation.headers()["content-type"].includes("application/json"),
+  );
   await mkdir("artifacts", { recursive: true });
   await page.screenshot({ path: "artifacts/cloud-desktop.png" });
   for (const path of [
@@ -63,7 +75,7 @@ try {
   assert.equal(privateResponse.status(), 401);
   assert.deepEqual(errors, []);
   console.log(
-    "Cloud smoke passed: protected routes, founder sign in, workspace read, speech gate, all pages, mobile width, logout. No records created.",
+    "Cloud smoke passed: protected routes, founder sign in, workspace read, speech gate, mobile device route validation, all pages, mobile width, logout. No records created.",
   );
 } finally {
   await browser.close();

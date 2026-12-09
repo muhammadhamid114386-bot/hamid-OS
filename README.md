@@ -60,4 +60,4 @@ The live project is [hamid-os.vercel.app](https://hamid-os.vercel.app/). Product
 
 ## Native Android app — Phase 07
 
-The separate [mobile application](mobile/README.md) uses Expo/React Native with the approved snowy-forest Home, secure founder login, shared Supabase records, encrypted personal offline storage and protected AI/voice endpoints. See [native verification](mobile/PHASE07.md) and [design specifications](mobile/DESIGN.md). It is not a WebView. Local APK build instructions and the limits around Expo/Firebase remote push and untested iOS are documented there.
+The separate [mobile application](mobile/README.md) uses Expo/React Native with the approved snowy-forest Home, secure founder login, shared Supabase records, encrypted personal offline storage and protected AI/voice endpoints. See [native verification](mobile/PHASE07.md), [design specifications](mobile/DESIGN.md) and the connected [Expo/Firebase Android push setup](mobile/PUSH-SETUP.md). It is not a WebView. Local APK build instructions and the remaining limits around automatic push dispatch and untested iOS are documented there.

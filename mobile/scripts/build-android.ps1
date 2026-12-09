@@ -1,7 +1,9 @@
 param(
   [ValidateSet('Development', 'Preview')][string]$Configuration = 'Preview',
   [ValidatePattern('^(arm64-v8a|x86_64)(,(arm64-v8a|x86_64))*$')][string]$Architectures = 'arm64-v8a,x86_64',
-  [switch]$SkipPrebuild
+  [switch]$SkipPrebuild,
+  [ValidateRange(2048, 16384)][int]$JavaHeapMB = 4096,
+  [ValidateRange(512, 4096)][int]$JavaMetaspaceMB = 1024
 )
 $ErrorActionPreference = 'Stop'
 $mobileRoot = Split-Path $PSScriptRoot -Parent
@@ -48,7 +50,8 @@ try {
     throw 'Regenerate the native project to configure internal preview signing.'
   }
   $variant = if ($Configuration -eq 'Preview') { 'Release' } else { 'Debug' }
-  & ./android/gradlew.bat -p android "app:assemble$variant" "-PreactNativeArchitectures=$Architectures" --max-workers=2 --console=plain
+  $gradleMemory = "-Dorg.gradle.jvmargs=-Xmx${JavaHeapMB}m -XX:MaxMetaspaceSize=${JavaMetaspaceMB}m"
+  & ./android/gradlew.bat -p android "app:assemble$variant" "-PreactNativeArchitectures=$Architectures" $gradleMemory --max-workers=2 --console=plain
   if ($LASTEXITCODE -ne 0) { throw 'Android compilation failed.' }
   $buildFolder = Join-Path $mobileRoot 'builds'
   New-Item -ItemType Directory -Path $buildFolder -Force | Out-Null

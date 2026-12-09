@@ -41,3 +41,9 @@ example
 # generated native folders
 /ios
 /android
+
+# Firebase Android config is supplied locally or as an Expo file variable.
+google-services.json
+*-service-account*.json
+*-adminsdk-*.json
+firebase-debug.log*
