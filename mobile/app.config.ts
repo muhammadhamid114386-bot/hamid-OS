@@ -4,7 +4,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: "HAMID OS",
   slug: "hamid-os-mobile",
   owner: "hamid4386",
-  version: "1.0.1",
+  version: "1.0.2",
+  runtimeVersion: { policy: "fingerprint" },
+  updates: {
+    url: "https://u.expo.dev/935795a7-bb25-41ae-8e66-af0b80fb0483",
+    checkAutomatically: "ON_LOAD",
+    fallbackToCacheTimeout: 0,
+    requestHeaders: {
+      "expo-channel-name": process.env.EXPO_UPDATE_CHANNEL ?? "production",
+    },
+  },
   scheme: "hamidos",
   orientation: "portrait",
   userInterfaceStyle: "dark",
@@ -16,7 +25,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   android: {
     package: "com.hamidos.app",
-    versionCode: 2,
+    versionCode: 3,
     allowBackup: false,
     adaptiveIcon: {
       foregroundImage: "./assets/images/android-icon-foreground.png",

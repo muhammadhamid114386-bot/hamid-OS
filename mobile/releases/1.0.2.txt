@@ -1,0 +1,6 @@
+HAMID OS 1.0.2
+
+Automatic compatible app updates are now supported. Improvements download when the app opens and apply on a later launch.
+Open More > App updates to check, download, or restart when your work is saved.
+Android app releases use this private Firebase install page. Native Android changes still require installation confirmation.
+Your existing founder login, encrypted personal cache, reminders, and workspace remain available.

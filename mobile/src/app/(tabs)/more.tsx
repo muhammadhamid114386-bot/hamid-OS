@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   LogOut,
   ChevronRight,
+  DownloadCloud,
 } from "lucide-react-native";
 import { Screen, Card, T, styles } from "../../components/ui";
 import { useWorkspace } from "../../stores/workspace";
@@ -51,6 +52,7 @@ export default function More() {
         { label: "Profile & preferences", path: "/profile", Icon: UserRound },
         { label: "Notifications", path: "/notifications", Icon: Bell },
         { label: "Offline & sync", path: "/sync", Icon: RefreshCw },
+        { label: "App updates", path: "/updates", Icon: DownloadCloud },
         {
           label: "Privacy & security",
           path: "/profile?section=security",

@@ -67,6 +67,15 @@ export default function Profile() {
         </Button>
       </Card>
       <Card>
+        <T style={styles.title}>App updates</T>
+        <Message>
+          Check for improvements or open your private Android install page.
+        </Message>
+        <Button secondary onPress={() => router.push("/updates")}>
+          Manage app updates
+        </Button>
+      </Card>
+      <Card>
         <T style={styles.title}>Appearance & voice</T>
         <View style={styles.row}>
           <T style={{ flex: 1 }}>Reduce motion</T>

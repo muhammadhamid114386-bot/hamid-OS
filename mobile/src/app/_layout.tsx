@@ -97,6 +97,7 @@ function Navigator() {
         <Stack.Screen name="assistant" options={{ presentation: "modal" }} />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="profile" />
+        <Stack.Screen name="updates" />
         <Stack.Screen name="weather" />
         <Stack.Screen name="sync" />
         <Stack.Screen name="goals" />

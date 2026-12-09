@@ -16,7 +16,7 @@ The Firebase account/project was verified through Firebase MCP. Billing is disab
 
 ## Credentials and builds
 
-- `app.config.ts` pins the Expo owner/project and Android version 1.0.1 (versionCode 2).
+- `app.config.ts` pins the Expo owner/project. Push was first verified on Android 1.0.1 (versionCode 2); the current update-enabled release is documented in [UPDATES.md](UPDATES.md).
 - The existing internal Android signing identity is uploaded to Expo, preserving the certificate used by the previous local APK. Local signing material remains under ignored `.tools/signing/`.
 - A dedicated `expo-push-sender` service account has only `roles/firebasecloudmessaging.admin` on this Firebase project. Its FCM v1 key is assigned to `com.hamidos.app` in Expo credentials. It is not an app credential or a Supabase service-role key.
 - The private JSON is saved under ignored `.tools/firebase/hamid-expo-fcm.json`. Never commit, bundle or print it.
@@ -53,7 +53,7 @@ Verified on the standalone signed Android APK:
 
 Local operator evidence stays under ignored `artifacts/`, including `firebase-push-receipt.json`, `firebase-device-delivery.json` and `phase07-native/firebase-remote-notification.png`.
 
-The active APK is `mobile/builds/HAMID-OS-preview.apk`, 77,323,098 bytes, with arm64-v8a/x86_64 libraries. SHA-256: `EE4E8AD2260F7794603E38D45E62AE3A8926D0591E470368500CDCDC47FB8BB0`.
+The original push acceptance APK was 77,323,098 bytes, with arm64-v8a/x86_64 libraries. SHA-256: `EE4E8AD2260F7794603E38D45E62AE3A8926D0591E470368500CDCDC47FB8BB0`. The current artifact remains `mobile/builds/HAMID-OS-preview.apk`; see [UPDATES.md](UPDATES.md) for its latest verified version and hash.
 
 ## Reliability fixes verified during setup
 

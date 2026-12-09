@@ -3,7 +3,8 @@ param(
   [ValidatePattern('^(arm64-v8a|x86_64)(,(arm64-v8a|x86_64))*$')][string]$Architectures = 'arm64-v8a,x86_64',
   [switch]$SkipPrebuild,
   [ValidateRange(2048, 16384)][int]$JavaHeapMB = 4096,
-  [ValidateRange(512, 4096)][int]$JavaMetaspaceMB = 1024
+  [ValidateRange(512, 4096)][int]$JavaMetaspaceMB = 1024,
+  [ValidateSet('production', 'preview')][string]$UpdateChannel = 'production'
 )
 $ErrorActionPreference = 'Stop'
 $mobileRoot = Split-Path $PSScriptRoot -Parent
@@ -20,6 +21,7 @@ $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 $env:GRADLE_USER_HOME = Join-Path $repoRoot '.tools/gradle'
 $env:EXPO_PUBLIC_DESIGN_PREVIEW = 'false'
+$env:EXPO_UPDATE_CHANNEL = $UpdateChannel
 try {
   if ($Configuration -eq 'Preview') {
     $signingRoot = Join-Path $repoRoot '.tools/signing'

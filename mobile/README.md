@@ -4,6 +4,8 @@ Expo SDK 58, React Native and TypeScript. This is a native application using Exp
 
 The owner-approved snowy forest Home is the visual specification. See [DESIGN.md](DESIGN.md) for extraction/metrics and [PHASE07.md](PHASE07.md) for verification and limitations.
 
+Android private installation, compatible automatic updates, release commands and service limits are documented in [UPDATES.md](UPDATES.md). App updates are accessible from More and Profile.
+
 ## Setup
 
 Install root and mobile dependencies because native screens share pure domain/planning/validation modules from `../src/lib`.

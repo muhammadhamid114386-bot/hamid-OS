@@ -31,6 +31,16 @@ try {
   assert.ok(workspace.identity?.workspaceId);
   assert.ok(Number.isInteger(workspace.revision));
   assert.ok(response.headers()["cache-control"].includes("no-store"));
+  const release = await context.request.get(base + "/api/mobile/release");
+  assert.equal(release.status(), 200);
+  assert.ok(release.headers()["content-type"].includes("application/json"));
+  assert.ok(release.headers()["cache-control"].includes("no-store"));
+  const android = (await release.json()).android;
+  assert.match(android.version, /^\d+\.\d+\.\d+$/);
+  assert.ok(Number.isInteger(android.build) && android.build > 0);
+  const installUrl = new URL(android.installUrl);
+  assert.equal(installUrl.protocol, "https:");
+  assert.equal(installUrl.hostname, "appdistribution.firebase.google.com");
   const speech = await context.request.get(base + "/api/speech/status");
   assert.equal(speech.status(), 200);
   // Exercise the deployed nested route without registering a device.
@@ -73,9 +83,13 @@ try {
   });
   const privateResponse = await context.request.get(base + "/api/workspace");
   assert.equal(privateResponse.status(), 401);
+  assert.equal(
+    (await context.request.get(base + "/api/mobile/release")).status(),
+    401,
+  );
   assert.deepEqual(errors, []);
   console.log(
-    "Cloud smoke passed: protected routes, founder sign in, workspace read, speech gate, mobile device route validation, all pages, mobile width, logout. No records created.",
+    "Cloud smoke passed: protected routes, founder sign in, workspace read, speech gate, mobile release access, mobile device route validation, all pages, mobile width, logout. No records created.",
   );
 } finally {
   await browser.close();
